@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(git status:*)",
+      "PowerShell(git log:*)",
+      "PowerShell(git diff:*)",
+      "PowerShell(git branch:*)",
+      "PowerShell(git worktree list:*)",
+      "PowerShell(git show:*)",
+      "PowerShell(git rev-parse:*)"
+    ],
+    "deny": [
+      "PowerShell(git reset --hard:*)",
+      "PowerShell(git clean:*)",
+      "PowerShell(git checkout --:*)",
+      "PowerShell(git push --force:*)"
+    ]
+  }
+}

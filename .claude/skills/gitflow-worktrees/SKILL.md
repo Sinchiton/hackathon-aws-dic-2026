@@ -1,0 +1,80 @@
+---
+name: gitflow-worktrees
+description: GitFlow con worktrees aislados, commits convencionales sin atribución de IA y merges --no-ff. Usar al crear ramas, abrir/retirar worktrees, commitear o integrar trabajo de un agente.
+---
+
+# GitFlow + Worktrees
+
+## Ramas
+
+| Rama | Rol |
+| --- | --- |
+| `main` | solo hitos estables |
+| `develop` | integración diaria; recibe merges `--no-ff` |
+| `feature/<corto>` | una funcionalidad |
+| `bugfix/<corto>` | un defecto |
+| `audit/<corto>` | inventario / evidencia, sin código vivo |
+
+**Una tarea = una rama = un worktree = un agente.** Si dos tareas rozan el mismo archivo,
+se serializan. Es la regla que hace que el paralelismo funcione.
+
+## Antes de tocar nada
+
+```powershell
+git status --short --branch
+git worktree list
+git branch --no-merged develop
+git log --oneline -15
+```
+
+**Sobras primero**: si un worktree quedó sucio de la ronda anterior, verificar → commitear
+→ mergear (o documentar por qué no) ANTES de abrir trabajo nuevo. Nunca descartar trabajo
+ajeno.
+
+## Crear un worktree
+
+```powershell
+git worktree add ..\worktrees\<corto> -b feature/<corto> develop
+```
+
+- **Un worktree solo ve lo que está commiteado.** Todo archivo que el agente necesite
+  (briefs, scripts, configs) se commitea en `develop` ANTES de crear el worktree. Si el
+  worktree ya existía: `git merge --ff-only develop` dentro de él.
+- Lo gitignoreado **no existe** en el worktree (referencias pesadas, assets, binarios).
+  Pasalo por ruta absoluta del repo principal, solo lectura.
+- Reusar worktrees existentes si están limpios y apuntan a `develop`.
+
+## Commits
+
+Conventional commits con prefijo GitFlow: `feature:` `fix:` `audit:` `docs:` `chore:`
+`refactor:` `test:`.
+
+- **Sin `Co-Authored-By` ni líneas de atribución de IA** (regla del usuario).
+- Mensaje corto, en imperativo, dice el *qué* observable.
+- Un commit = un cambio lógico. No mezclar fix con refactor.
+
+## Integrar (de a una rama)
+
+```powershell
+git -C <worktree> add -A
+git -C <worktree> commit -m "feature: <descripcion corta>"
+git checkout develop
+git merge --no-ff feature/<corto> -m "Merge feature/<corto>"
+```
+
+Después: verificar `develop`, actualizar el task board, y retirar worktree + rama **solo si
+quedó limpia e integrada**.
+
+## Prohibido
+
+`git reset --hard` · `git checkout --` · `git clean` · `git push --force` · `--no-verify`
+· borrar cambios que no son tuyos. Si un hook falla, se arregla la causa.
+
+## Conflictos
+
+`develop` se mueve bajo los pies de los worktrees vivos. Si un merge posterior toca
+archivos de un slot en vuelo, **se resuelve al integrar ese slot**, nunca tocando su
+worktree desde afuera.
+
+Cuando dos cambios son compatibles, conservar ambos y dejarlo escrito en el commit de
+merge. Y anotar por qué ocurrió: casi siempre fue un ownership mal repartido.

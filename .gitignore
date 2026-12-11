@@ -1,0 +1,27 @@
+.codex/orchestration/logs/
+
+# emulador: solo el README con el link al repo oficial se versiona
+aws-emulator-main/*
+!aws-emulator-main/README.md
+aws-emulator-main.zip
+
+# kit original (plantilla fuente, ya instalado en la raíz) y captura de la landing
+agent-kit/
+image.png
+
+# artefactos del stack (pesados, se regeneran)
+node_modules/
+dist/
+.venv/
+__pycache__/
+.pytest_cache/
+.aws-sam/
+
+# secretos (ver skill secrets-env)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.aws/
+credentials
