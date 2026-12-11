@@ -8,25 +8,64 @@ description: Mantener el costo de AWS al mínimo y evitar facturas sorpresa (bud
 El costo es un **requisito**, no un deseo. Un recurso olvidado puede costar más que todos
 los premios.
 
+## Presupuesto (decisión del usuario)
+
+- Los organizadores **confirmaron que no hay créditos de AWS** para la hackathon.
+- **Objetivo: US$0 de plata propia.** Máximo absoluto: **~US$10 entre los dos**, solo como
+  último recurso ("estirando todo") y con decisión explícita.
+- El colchón real es el **crédito del Free plan de una cuenta nueva**, no la hackathon.
+
+## Datos oficiales del Free plan (FAQ, Términos y /free de AWS)
+
+- **Solo clientes nuevos.** Quien ya tuvo cuenta no tiene Free plan ni créditos. Un crédito
+  por cuenta, no transferible.
+- US$100 al registrarse + hasta US$100 más con las actividades de **"Explore AWS"** (dentro
+  de los 6 meses). Total: hasta US$200.
+- Dura **6 meses o hasta agotar el crédito**, lo que pase primero. No se extiende.
+- Al terminar: la cuenta se suspende/cierra y a los 90 días se borra todo, salvo upgrade.
+- No exige tarjeta a la mayoría de clientes nuevos. Sin cargos hasta pasar a plan pago o
+  activar servicios exclusivos del plan pago (por ejemplo, **Bedrock AgentCore: no usarlo**).
+- Unirse a una **AWS Organization** pasa la cuenta a pago y pierde los créditos: no hacerlo.
+- Bedrock figura "disponible en ambos planes", pero hay reportes de cuentas nuevas con
+  cuota en 0. **No verificado:** SageMaker, Athena, Textract, Transcribe, Polly, Translate.
+- El vencimiento de los créditos tiene conflicto entre fuentes (6 vs 12 meses): confirmar
+  en Billing → Credits.
+
 ## Antes de crear el primer recurso (H0)
 
-1. **Cuenta nueva con Free plan, si es elegible.** Según AWS, el Free plan no cobra nada
-   hasta que pasás a un plan pago. Da US$100 de crédito al registrarte + hasta US$100 más,
-   y dura 6 meses o hasta agotar el crédito (verificar la fecha real en Billing → Credits;
-   las FAQ de AWS dicen 6 y 12 meses según la página). Es la mejor protección.
-   **Riesgo del Free plan:** AWS dice que restringe algunos servicios. Hay reportes en
-   re:Post de cuentas nuevas con Bedrock bloqueado (cuota de tokens en 0), y una lista
-   comunitaria (2025, no oficial) marca Transcribe, Textract y Athena como no elegibles.
-   **Gate de H0:** probar en la cuenta real una llamada mínima a cada servicio que use el
-   reto (por ejemplo, un `invoke` a Bedrock con modelo chico) **antes** de elegir. Si
-   falla: pasar a plan pago (con budgets, punto 2) o cambiar de servicio.
-2. Si la cuenta es paga:
-   - **AWS Budgets** con alertas en US$1, US$5 y US$10 (real y pronosticado).
-   - **Budget action** que aplique una política de bloqueo al superar el límite.
-   - **Cost Anomaly Detection** activado.
-3. MFA en root. Nunca access keys de root. Trabajar con un usuario/rol IAM.
-4. Una sola región (`us-east-1`, salvo que el servicio no esté) y tag
+1. **Una sola cuenta nueva**, creada una vez, con el Free plan. Los dos usan **usuarios IAM
+   propios con MFA**; no se comparte el root. **Prohibido crear varias cuentas para juntar
+   créditos** (los Términos lo impiden).
+2. **Explore AWS:** completar las actividades en H0; cuestan centavos y suman hasta
+   US$100 de crédito.
+3. **Gate de H0:** una llamada mínima real a **cada servicio que use el reto** (por ejemplo,
+   `bedrock-runtime converse` con un modelo chico, `polly synthesize-speech`,
+   `translate translate-text`, un job de SageMaker de prueba) **antes de elegir el reto**.
+   Se anota el resultado en `docs/audit/COSTS.md`.
+4. **Si un servicio queda bloqueado: no se hace upgrade sin decisión explícita.** Opciones,
+   que elige el usuario en ese momento:
+   - **A. Plan pago con tope.** Mantiene el reto, pero se cobra desde ahí. Tope duro
+     ~US$10. El límite de gasto por proyecto de AWS arranca en US$20, así que **no sirve**
+     para este tope: solo Budgets + disciplina. El upgrade **no tiene vuelta atrás**; los
+     créditos restantes se conservan.
+   - **B. Plan B sin ese servicio.** Costo US$0, baja el puntaje de "uso de AWS"
+     (ver `docs/context/CHALLENGE.md`).
+5. MFA en root. Nunca access keys de root.
+6. Una sola región (`us-east-1`, salvo que el servicio no esté) y tag
    `project=hackathonaws` en todo, para poder filtrar el costo y hacer teardown.
+
+## Vigilar el crédito (riesgo principal)
+
+**Crédito agotado = cuenta suspendida = demo caída.** Por eso:
+
+- Al cerrar **cada hito**, mirar Billing → Credits y anotar en `docs/audit/COSTS.md`.
+- Si queda **menos del 30%**: congelar lo que gasta (SageMaker, Bedrock) y usar solo
+  ejemplos cacheados.
+- **Budgets son alertas, no frenos.** AWS actualiza la facturación con horas de retraso
+  (verificar), así que un Budget no corta un gasto a tiempo. La protección real es
+  arquitectónica: sin recursos 24/7, throttling, `max_tokens` (ver abajo).
+- Si ya se pasó a plan pago: Budgets con alertas en US$1, US$5 y US$10, Cost Anomaly
+  Detection activado y, opcionalmente, una budget action.
 
 ## Al elegir servicios
 

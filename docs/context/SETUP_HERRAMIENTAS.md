@@ -41,12 +41,22 @@ Anotar las versiones en `ENTORNO_LAPTOP.md`.
 winget install -e --id astral-sh.uv
 ```
 
-## Credenciales de AWS — todavía NO
+## Credenciales de AWS — todavía NO (se hace en H0)
 
-1. Crear la cuenta con **Free plan** y activar **MFA en root**.
-2. **Nunca** crear access keys de root.
-3. La conexión segura del CLI se configura después (usuario/rol IAM con mínimo privilegio).
-   Las credenciales viven en `~/.aws`, nunca en el repo ni en `.env` (`secrets-env`).
+Plan acordado (no se ejecutó nada todavía):
+
+1. **Una sola cuenta nueva** con el **Free plan**, creada por una persona. Solo sirve si
+   nunca tuvieron cuenta con ese email: el Free plan es para clientes nuevos.
+2. No crear varias cuentas para juntar créditos y **no unirla a una AWS Organization**
+   (la pasa a plan pago y pierde los créditos).
+3. Activar **MFA en root** y **nunca** crear access keys de root.
+4. Crear **un usuario IAM por persona** (con MFA) y usar siempre esos, no el root.
+5. En la consola, completar las actividades de **"Explore AWS"** para desbloquear hasta
+   US$100 más de crédito.
+6. Probar una llamada mínima a cada servicio del reto (`aws-cost-guard`) y anotarlo en
+   `docs/audit/COSTS.md`.
+7. La conexión del CLI se configura después, con el usuario IAM. Las credenciales viven en
+   `~/.aws`, nunca en el repo ni en `.env` (`secrets-env`).
 
 ## GitHub
 

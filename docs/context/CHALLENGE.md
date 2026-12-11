@@ -88,10 +88,15 @@ sitio web, sin importar sus capacidades o condiciones de acceso?
 - Reto elegido: _sin elegir_
 - Problema concreto / pregunta que respondemos:
 - Equipo: **2 personas** (las dos se registran en la entrega final)
-- Créditos de la hackathon: las bases no mencionan créditos de AWS → preguntar a `@mentor`
-- Cuenta AWS: **Free plan (tentativo)**. Riesgo: puede bloquear Bedrock, Transcribe,
-  Textract o Athena. Validar en H0 con una llamada real antes de elegir el reto
-  (`aws-cost-guard`)
+- Créditos de la hackathon: **no habrá** (confirmado por los organizadores el 11-dic)
+- Presupuesto: **objetivo US$0**; máximo absoluto ~US$10 entre los dos, solo como último
+  recurso y con decisión explícita
+- Cuenta AWS: **nueva, se crea en H0** con Free plan (US$100 + hasta US$100 más con
+  "Explore AWS", 6 meses). Una sola cuenta, un usuario IAM por persona, sin Organizations.
+  Riesgo: puede bloquear servicios (Bedrock, SageMaker, Transcribe, Textract, Athena sin
+  confirmar). Se prueba cada uno en H0 antes de elegir el reto (`aws-cost-guard`)
+- Si un servicio se bloquea: **se decide en el momento** entre A) pasar a plan pago con
+  tope ~US$10 o B) plan B sin ese servicio (tabla de abajo)
 - Stack **ACEPTADO**: backend **Python 3.13** en una Lambda con rutas (arm64) + API Gateway
   HTTP API · frontend **TypeScript + React + Vite** (SPA estática, pnpm) en Amplify Hosting ·
   IaC **AWS SAM**
@@ -99,8 +104,11 @@ sitio web, sin importar sus capacidades o condiciones de acceso?
 
 ### Plan B si el Free plan bloquea un servicio
 
-| Reto | Plan B |
-| --- | --- |
-| 1 Copilotos | **ninguno**: el reto exige Bedrock + SageMaker. Si alguno está bloqueado, no es viable con Free plan |
-| 2 Datos | consultas predefinidas en Lambda (sin Athena); Bedrock solo para redactar el hallazgo |
-| 3 Impacto social | Polly + Translate sin Bedrock (flujo guiado con pasos fijos) |
+| Reto | Plan B (costo US$0) | Si se elige pagar (opción A) |
+| --- | --- | --- |
+| 1 Copilotos | **ninguno**: el reto exige Bedrock + SageMaker | un entrenamiento corto + batch transform + Bedrock caben en ~US$10 **solo si** se apaga todo al terminar y no hay endpoint 24/7 |
+| 2 Datos | consultas predefinidas en Lambda (sin Athena); Bedrock solo para redactar el hallazgo | Athena sobre datos chicos cuesta centavos |
+| 3 Impacto social | Polly + Translate sin Bedrock (flujo guiado con pasos fijos) | Bedrock con modelo chico cuesta centavos con `max_tokens` acotado |
+
+Con objetivo US$0, el **Reto 1 es el más riesgoso** (SageMaker sin confirmar en Free plan)
+y sube la prioridad del 3 y el 2.

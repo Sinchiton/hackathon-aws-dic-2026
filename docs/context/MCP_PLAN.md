@@ -54,6 +54,8 @@ Común a los tres: Documentation + Knowledge + **Pricing** (estimar costo antes 
   de mínimo privilegio, nunca root, y pasando por `aws-cost-guard`.
 - Muchos servidores tienen `--allow-write` / `ALLOW_WRITE` / `ALLOW_SENSITIVE_DATA`: dejarlos
   en su default (apagado).
+- **Bedrock AgentCore (el servicio/runtime) es exclusivo del plan pago** de AWS: con Free
+  plan no se puede usar. El MCP de AgentCore es solo documentación y no se ve afectado.
 - **No usar** los marcados deprecated: Cloud Control API, Kendra Index, Q Business, Q Index,
   IAM MCP.
 - El emulador cubre solo parte de los servicios y con fidelidad parcial: antes de adoptar un

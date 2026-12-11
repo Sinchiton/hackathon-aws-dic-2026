@@ -55,7 +55,9 @@ Stack app:     ACEPTADO
                backend  Python 3.13, una Lambda con rutas (arm64), API Gateway HTTP API, AWS SAM
                frontend TypeScript + React + Vite (SPA estática), pnpm, Amplify Hosting
                tests    pytest (+ moto o emulador) · Vitest · Playwright
-Cuenta AWS:    Free plan (tentativo), sin créditos de la hackathon. Validar servicios en H0.
+Cuenta AWS:    nueva en H0 con Free plan. SIN créditos de la hackathon (confirmado).
+               Objetivo US$0 de plata propia; máximo absoluto ~US$10, último recurso.
+               Crédito agotado = cuenta suspendida: revisar al cerrar cada hito (aws-cost-guard).
 Instalado:     Python 3.13.1, Node 22.13.1, git 2.47, codex-cli 0.177.1
 Falta:         AWS CLI >= 2.35, SAM CLI, gitleaks, gh, pnpm (Docker no, salvo pedido)
 ```

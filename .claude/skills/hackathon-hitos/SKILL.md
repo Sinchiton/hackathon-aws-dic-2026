@@ -18,12 +18,15 @@ periodo oficial). El kit de trabajo (skills, docs, scripts) no es producto.
 3. Si a la hora límite el gate no está cerrado: **recortar alcance, no mover la fecha.** H5
    no se mueve nunca.
 4. Cada reporte de avance dice en qué hito estamos y qué falta del gate (`honest-progress`).
+5. **Al cerrar cada hito, revisar el crédito** en Billing → Credits y anotarlo en
+   `docs/audit/COSTS.md` (`aws-cost-guard`). Sin créditos de la hackathon, quedarse sin
+   crédito suspende la cuenta y tumba la demo.
 
 ## Hitos (hora UTC-6)
 
 | Hito | Límite | Gate de salida (todo verificado, con evidencia) |
 | --- | --- | --- |
-| **H0 Setup** | 11-dic 23:00 | reto elegido en `docs/context/CHALLENGE.md` · `git init` + `develop` · repo en GitHub · cuenta AWS con budgets (`aws-cost-guard`) · `.env.example` · `gitleaks` limpio |
+| **H0 Setup** | 11-dic 23:00 | **cuenta AWS nueva (Free plan) + MFA + usuario IAM por persona** · actividades "Explore AWS" · **prueba mínima real de cada servicio del reto** (anotada en `docs/audit/COSTS.md`) · reto elegido en `docs/context/CHALLENGE.md` · repo en GitHub · `.env.example` · `gitleaks` limpio (`aws-cost-guard`) |
 | **H1 Esqueleto local** | 12-dic 14:00 | front + backend corriendo **en local** de punta a punta; `sam validate --lint` y `sam build` OK; tests N2 en verde. **Sin deploy** |
 | **H2 Núcleo AWS** | 13-dic 12:00 | el servicio central del reto responde con llamadas reales desde local (SageMaker+Bedrock / Athena+Bedrock / Bedrock+Polly…), con datos de prueba y `aws-cost-guard` |
 | **H3 Flujo + seguridad** | 13-dic 22:00 | caso de uso completo en local + checklist de `security-baseline` en verde (lo que dependa del deploy se verifica en H4) |
