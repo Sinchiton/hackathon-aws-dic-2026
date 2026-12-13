@@ -28,7 +28,15 @@ Antes de convertir una fila en brief, contrastarla con `git log` (un snapshot vi
 
 ## Deuda generada
 
-<cada cierre agrega acá lo que dejó pendiente>
+- `train/metrics.rs`: `ratio()` devuelve 0.0 con denominador 0, así que un test sin positivos reporta
+  sensibilidad 0.0 en vez de "no definida" (engañoso). Pasar a `Option<f64>`/null y avisar en `metrics.json`.
+- `train/metrics.rs` + `model::predict`: `select_threshold` llama `predict` O(n²) y cada `predict`
+  re-verifica el checksum (SHA-256 + serde). Con Challenge 2017 (~1.700 en valid) será lento: exponer
+  una predicción ya verificada en `model` o cachear el scores.
+- `train`: split sin estratificar por clase (un test puede quedar sin positivos).
+- `exam-ecg`: `minimum_r_peaks` default 2 (muy bajo); validar el detector contra anotaciones reales.
+- `exam-lab`: el parser de rangos rechaza límites negativos; `Support` en rango ficticio es ambiguo.
+- `evidence`: unificar `Contribution`/`Prediction` de `core` y `model`; agregar versión del método.
 
 ## Hecho (últimas rondas)
 
