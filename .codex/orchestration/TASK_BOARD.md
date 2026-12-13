@@ -36,6 +36,8 @@ Antes de convertir una fila en brief, contrastarla con `git log` (un snapshot vi
 - `train`: split sin estratificar por clase (un test puede quedar sin positivos).
 - `exam-ecg`: `minimum_r_peaks` default 2 (muy bajo); validar el detector contra anotaciones reales.
 - `exam-lab`: el parser de rangos rechaza límites negativos; `Support` en rango ficticio es ambiguo.
+- INTEGRACIÓN: el umbral elegido en `train` (metrics.json) no viaja en `ModelArtifact`; `evidence` usa
+  `review_score_threshold=0.5` fijo. Agregar `decision_threshold` al artefacto y usarlo.
 - `evidence`: unificar `Contribution`/`Prediction` de `core` y `model`; agregar versión del método.
 
 ## Hecho (últimas rondas)
