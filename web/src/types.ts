@@ -1,0 +1,43 @@
+export type Direction = 'support' | 'against' | 'uncertain'
+export type Quality = 'good' | 'limited' | 'poor'
+export type RecommendationAction = 'REVIEW' | 'ROUTINE_REVIEW' | 'REACQUIRE_FOR_REVIEW' | 'INDETERMINATE'
+
+export type Locator =
+  | { kind: 'signal'; channel: string; start_sample: number; end_sample: number; sampling_hz: number }
+  | { kind: 'table'; row: number; field: string }
+  | { kind: 'image'; frame: number; x: number; y: number; w: number; h: number }
+  | { kind: 'text'; start: number; end: number }
+  | { kind: 'time_window'; start: number; end: number }
+
+export interface Exam {
+  id: string; kind: string; provenance: 'synthetic'; schema_version: 'v1'; payload_ref: string
+  modality: { name: 'ECG'; leads: string[]; sampling_hz: number }
+}
+
+export interface Observation {
+  id: string; code: string; value: number | string; unit: string; reference_range?: string
+  quality: Quality; locator: Locator
+}
+
+export interface Contribution { feature: string; weight: number; standardized_value: number; logit: number }
+export interface Prediction {
+  model_id: string; model_version: string; target: string; score: number; score_kind: 'raw_score'
+  quality: Quality; abstain_reason?: string; features: string[]; contributions: Contribution[]
+}
+
+export interface Source {
+  id: string; title: string; url: string; year: number; section: string
+  review_status: 'reviewed'; license_reuse_status: string
+}
+
+export interface EvidenceItem {
+  id: string; observation_id?: string; locator?: Locator; claim: string; direction: Direction
+  contribution?: Contribution; method: string; source_ids: string[]; limitations: string[]
+}
+
+export interface Recommendation { action: RecommendationAction; evidence_ids: string[]; caveats: string[] }
+
+export interface CaseFixture {
+  id: string; label: string; summary: string; exam: Exam; signal: number[]; prediction: Prediction
+  observations: Observation[]; evidence: EvidenceItem[]; sources: Source[]; recommendation: Recommendation
+}
