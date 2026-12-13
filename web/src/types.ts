@@ -10,8 +10,8 @@ export type Locator =
   | { kind: 'time_window'; start: number; end: number }
 
 export interface Exam {
-  id: string; kind: string; provenance: 'synthetic'; schema_version: 'v1'; payload_ref: string
-  modality: { name: 'ECG'; leads: string[]; sampling_hz: number }
+  id: string; kind: string; provenance: string; schema_version: string; payload_ref: string
+  modality: { name: string; leads: string[]; sampling_hz: number }
 }
 
 export interface Observation {
@@ -22,12 +22,14 @@ export interface Observation {
 export interface Contribution { feature: string; weight: number; standardized_value: number; logit: number }
 export interface Prediction {
   model_id: string; model_version: string; target: string; score: number; score_kind: 'raw_score'
-  quality: Quality; abstain_reason?: string; features: string[]; contributions: Contribution[]
+  quality: Quality; abstain_reason?: AbstainReason; features: string[]; contributions: Contribution[]
 }
+
+export type AbstainReason = 'noise' | 'missing_variables' | 'out_of_domain' | 'error'
 
 export interface Source {
   id: string; title: string; url: string; year: number; section: string
-  review_status: 'reviewed'; license_reuse_status: string
+  review_status: string; license_reuse_status: string
 }
 
 export interface EvidenceItem {
@@ -40,4 +42,12 @@ export interface Recommendation { action: RecommendationAction; evidence_ids: st
 export interface CaseFixture {
   id: string; label: string; summary: string; exam: Exam; signal: number[]; prediction: Prediction
   observations: Observation[]; evidence: EvidenceItem[]; sources: Source[]; recommendation: Recommendation
+}
+
+export type CaseData = Omit<CaseFixture, 'label' | 'summary' | 'prediction'> & {
+  label?: string
+  summary?: string
+  prediction: Prediction | null
+  abstain_reason?: AbstainReason | null
+  disclaimer?: string
 }

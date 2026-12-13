@@ -30,7 +30,7 @@ const makeFixture = (kind: 'positive' | 'negative' | 'noise'): CaseFixture => {
     id: `synthetic-${kind}`, label: kind === 'positive' ? 'Pattern present' : kind === 'negative' ? 'Pattern not detected' : 'Low quality / noise',
     summary: kind === 'positive' ? 'Irregular synthetic rhythm pattern' : kind === 'negative' ? 'Regular synthetic rhythm pattern' : 'Signal quality gate triggered',
     exam: { id: `exam-${kind}`, kind: 'ecg', provenance: 'synthetic', schema_version: 'v1', payload_ref: `fixture://${kind}`, modality: { name: 'ECG', leads: ['lead-I'], sampling_hz: 250 } },
-    signal: signal(kind), prediction: { model_id: 'vitalgraph-baseline', model_version: 'fixture-v1', target: 'rhythm_pattern', score: kind === 'positive' ? 1.24 : kind === 'negative' ? -1.07 : 0, score_kind: 'raw_score', quality: abstain ? 'poor' : 'good', abstain_reason: abstain ? 'Signal quality below the research threshold.' : undefined, features: ['rhythm_regularity'], contributions: abstain ? [] : [support] },
+    signal: signal(kind), prediction: { model_id: 'vitalgraph-baseline', model_version: 'fixture-v1', target: 'rhythm_pattern', score: kind === 'positive' ? 1.24 : kind === 'negative' ? -1.07 : 0, score_kind: 'raw_score', quality: abstain ? 'poor' : 'good', abstain_reason: abstain ? 'noise' : undefined, features: ['rhythm_regularity'], contributions: abstain ? [] : [support] },
     observations, evidence, sources: [source('src-physionet', 'PhysioNet/CinC Challenge 2017', 'data description')], recommendation: { action: abstain ? 'INDETERMINATE' : 'REVIEW', evidence_ids: evidence.map(item => item.id), caveats: ['Human review is required. This interface is for research only.'] },
   }
 }
