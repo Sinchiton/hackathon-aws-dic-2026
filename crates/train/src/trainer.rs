@@ -3,9 +3,13 @@ use std::{fs, path::Path};
 use vitalgraph_model::{ModelArtifact, Prediction};
 
 use crate::{
+    class_metrics::evaluate_classes,
     data::{CsvDataset, Normalization},
-    metrics::{evaluate_set, select_threshold, MetricsReport},
-    split::split_by_group,
+    metrics::{
+        evaluate_set_with_annotations, select_threshold, select_threshold_with_annotations,
+        threshold_curve, ClassWeighting, MetricsReport, TRAINING_DISCLAIMER,
+    },
+    split::split_by_group_with_extra_groups,
     TrainError,
 };
 
@@ -68,11 +72,18 @@ impl TrainedModel {
 
 pub fn train(dataset: &CsvDataset, config: &TrainConfig) -> Result<TrainedModel, TrainError> {
     validate_config(config, dataset.samples.len())?;
-    let indices = split_by_group(&dataset.samples, config.seed)?;
+    let extra_groups = dataset
+        .class_records
+        .iter()
+        .map(|record| record.group_id.clone())
+        .collect::<Vec<_>>();
+    let (indices, partitions) =
+        split_by_group_with_extra_groups(&dataset.samples, &extra_groups, config.seed)?;
     let split = indices.materialize(&dataset.samples);
     let feature_count = dataset.feature_order.len();
     let normalization = Normalization::fit(&split.train, feature_count)?;
-    let (coefficients, intercept) = fit_logistic(&split.train, &normalization, config)?;
+    let ((coefficients, intercept), class_weighting) =
+        fit_logistic(&split.train, &normalization, config)?;
     let artifact = ModelArtifact::new(
         config.schema_version.clone(),
         config.model_id.clone(),
@@ -85,17 +96,54 @@ pub fn train(dataset: &CsvDataset, config: &TrainConfig) -> Result<TrainedModel,
         coefficients,
         intercept,
     )?;
-    let threshold = select_threshold(&artifact, &split.valid)?;
+    let threshold = if dataset.class_records.is_empty() {
+        select_threshold(&artifact, &split.valid)?
+    } else {
+        select_threshold_with_annotations(&artifact, &split.valid, &dataset.class_records)?
+    };
     let artifact = artifact.with_decision_threshold(threshold)?;
     let metrics = MetricsReport {
-        schema_version: "1.0".into(),
+        schema_version: "1.1".into(),
         data_provenance: dataset.data_provenance.clone(),
         seed: config.seed,
         threshold,
         abstention_margin: config.abstention_margin,
-        train: evaluate_set(&artifact, &split.train, threshold, config.abstention_margin)?,
-        valid: evaluate_set(&artifact, &split.valid, threshold, config.abstention_margin)?,
-        test: evaluate_set(&artifact, &split.test, threshold, config.abstention_margin)?,
+        class_weighting,
+        train: evaluate_set_with_annotations(
+            &artifact,
+            &split.train,
+            &dataset.class_records,
+            &partitions.train,
+            threshold,
+            config.abstention_margin,
+        )?,
+        valid: evaluate_set_with_annotations(
+            &artifact,
+            &split.valid,
+            &dataset.class_records,
+            &partitions.valid,
+            threshold,
+            config.abstention_margin,
+        )?,
+        test: evaluate_set_with_annotations(
+            &artifact,
+            &split.test,
+            &dataset.class_records,
+            &partitions.test,
+            threshold,
+            config.abstention_margin,
+        )?,
+        test_class_metrics: evaluate_classes(
+            &artifact,
+            &split.test,
+            &dataset.class_records,
+            &partitions.test,
+            threshold,
+            config.abstention_margin,
+        )?,
+        threshold_curve: threshold_curve(&artifact, &split.test)?,
+        abstention_policy: "abstenciones contadas como decisión negativa solo en la vista agregada; la cobertura se reporta aparte".into(),
+        disclaimer: TRAINING_DISCLAIMER.into(),
     };
     Ok(TrainedModel {
         artifact,
@@ -140,16 +188,34 @@ fn fit_logistic(
     samples: &[crate::Sample],
     normalization: &Normalization,
     config: &TrainConfig,
-) -> Result<(Vec<f64>, f64), TrainError> {
+) -> Result<((Vec<f64>, f64), ClassWeighting), TrainError> {
     let mut coefficients = vec![0.0; normalization.means.len()];
     let mut intercept = 0.0;
+    let positive_count = samples.iter().filter(|sample| sample.label == 1).count();
+    let negative_count = samples.len() - positive_count;
+    if positive_count == 0 || negative_count == 0 {
+        return Err(TrainError::InvalidDataset(
+            "train necesita ambas clases para class_weight".into(),
+        ));
+    }
+    let total = samples.len() as f64;
+    let weighting = ClassWeighting {
+        strategy: "balanced_by_train_class_frequency".into(),
+        negative: total / (2.0 * negative_count as f64),
+        positive: total / (2.0 * positive_count as f64),
+    };
     for _ in 0..config.epochs {
         let mut gradient = vec![0.0; coefficients.len()];
         let mut intercept_gradient = 0.0;
         for sample in samples {
             let values = normalization.transform(&sample.features)?;
             let logit = intercept + dot(&coefficients, &values);
-            let error = sigmoid(logit) - f64::from(sample.label);
+            let class_weight = if sample.label == 1 {
+                weighting.positive
+            } else {
+                weighting.negative
+            };
+            let error = (sigmoid(logit) - f64::from(sample.label)) * class_weight;
             intercept_gradient += error;
             for (gradient_value, (weight, value)) in
                 gradient.iter_mut().zip(coefficients.iter().zip(values))
@@ -163,7 +229,7 @@ fn fit_logistic(
             *weight -= config.learning_rate * gradient_value * scale;
         }
     }
-    Ok((coefficients, intercept))
+    Ok(((coefficients, intercept), weighting))
 }
 
 fn dot(left: &[f64], right: &[f64]) -> f64 {

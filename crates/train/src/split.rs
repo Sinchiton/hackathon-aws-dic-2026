@@ -1,3 +1,5 @@
+use std::collections::BTreeSet;
+
 use crate::{Sample, TrainError};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -14,6 +16,13 @@ pub struct DatasetSplit {
     pub test: Vec<Sample>,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct GroupPartitions {
+    pub train: BTreeSet<String>,
+    pub valid: BTreeSet<String>,
+    pub test: BTreeSet<String>,
+}
+
 #[derive(Debug, Clone)]
 struct Group {
     id: String,
@@ -23,7 +32,15 @@ struct Group {
 }
 
 pub fn split_by_group(samples: &[Sample], seed: u64) -> Result<SplitIndices, TrainError> {
-    let groups = collect_groups(samples);
+    Ok(split_by_group_with_extra_groups(samples, &[], seed)?.0)
+}
+
+pub(crate) fn split_by_group_with_extra_groups(
+    samples: &[Sample],
+    extra_group_ids: &[String],
+    seed: u64,
+) -> Result<(SplitIndices, GroupPartitions), TrainError> {
+    let groups = collect_groups(samples, extra_group_ids);
     if groups.len() < 3 {
         return Err(TrainError::InvalidDataset(
             "se necesitan al menos tres grupos para train/valid/test".into(),
@@ -49,7 +66,21 @@ pub fn split_by_group(samples: &[Sample], seed: u64) -> Result<SplitIndices, Tra
             && has_both_classes(&split.valid, samples)
             && has_both_classes(&split.test, samples)
         {
-            return Ok(split);
+            let partitions = GroupPartitions {
+                train: shuffled[..train_count]
+                    .iter()
+                    .map(|group| group.id.clone())
+                    .collect(),
+                valid: shuffled[train_count..train_count + valid_count]
+                    .iter()
+                    .map(|group| group.id.clone())
+                    .collect(),
+                test: shuffled[train_count + valid_count..]
+                    .iter()
+                    .map(|group| group.id.clone())
+                    .collect(),
+            };
+            return Ok((split, partitions));
         }
     }
     Err(TrainError::InvalidDataset(
@@ -57,7 +88,7 @@ pub fn split_by_group(samples: &[Sample], seed: u64) -> Result<SplitIndices, Tra
     ))
 }
 
-fn collect_groups(samples: &[Sample]) -> Vec<Group> {
+fn collect_groups(samples: &[Sample], extra_group_ids: &[String]) -> Vec<Group> {
     let mut groups = Vec::new();
     for (index, sample) in samples.iter().enumerate() {
         if let Some(group) = groups
@@ -73,6 +104,16 @@ fn collect_groups(samples: &[Sample]) -> Vec<Group> {
                 indices: vec![index],
                 has_negative: sample.label == 0,
                 has_positive: sample.label == 1,
+            });
+        }
+    }
+    for group_id in extra_group_ids {
+        if !groups.iter().any(|group| group.id == *group_id) {
+            groups.push(Group {
+                id: group_id.clone(),
+                indices: Vec::new(),
+                has_negative: false,
+                has_positive: false,
             });
         }
     }
