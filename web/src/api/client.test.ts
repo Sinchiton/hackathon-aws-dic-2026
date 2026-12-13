@@ -15,6 +15,13 @@ describe('case API client', () => {
     expect(fetch).toHaveBeenCalledWith('https://api.example.test/cases/case-irregular', { signal: undefined })
   })
 
+  it('uses the same-origin API base by default', async () => {
+    vi.stubEnv('VITE_API_BASE_URL', '')
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify(FIXTURES[0]), { status: 200 })))
+    await fetchCase(FIXTURES[0].id)
+    expect(fetch).toHaveBeenCalledWith('/api/cases/case-irregular', { signal: undefined })
+  })
+
   it('surfaces a 404 so callers can use the fixture', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('', { status: 404 })))
     await expect(fetchCase(FIXTURES[0].id)).rejects.toThrow('404')

@@ -16,7 +16,7 @@ export default defineConfig({
     {
       command: 'cargo lambda watch -P 9000 -p vitalgraph-api',
       cwd: repoRoot,
-      url: 'http://127.0.0.1:9000/cases/case-irregular',
+      url: 'http://127.0.0.1:9000/api/cases/case-irregular',
       timeout: 120_000,
       reuseExistingServer: false,
       env: {
@@ -29,7 +29,7 @@ export default defineConfig({
       url: 'http://127.0.0.1:4173',
       timeout: 30_000,
       reuseExistingServer: false,
-      env: { VITE_API_BASE_URL: 'http://127.0.0.1:9000' },
+      env: {},
     },
   ],
 })

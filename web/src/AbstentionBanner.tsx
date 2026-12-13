@@ -1,10 +1,10 @@
 import type { AbstainReason } from './types'
 
 export const abstentionText: Record<AbstainReason, string> = {
-  noise: 'Signal quality is insufficient for a dependable score.',
-  missing_variables: 'A required input variable is missing.',
-  out_of_domain: 'The input is outside the evaluated domain.',
-  error: 'The analysis could not be completed.',
+  noise: 'Calidad de señal insuficiente: no se emite conclusión.',
+  missing_variables: 'Falta una variable necesaria: no se emite conclusión.',
+  out_of_domain: 'Entrada fuera del dominio evaluado: no se emite conclusión.',
+  error: 'No se pudo completar el análisis: no se emite conclusión.',
 }
 
 export function abstentionMessage(reason: string) {
@@ -13,8 +13,6 @@ export function abstentionMessage(reason: string) {
 
 export function AbstentionBanner({ reason }: { reason: AbstainReason | string }) {
   return <div className="abstain-banner" role="alert">
-    <span className="alert-icon">!</span>
-    <div><strong>Abstention active</strong><p>{abstentionMessage(reason)} No pattern conclusion is presented.</p></div>
-    <span className="abstain-action">INDETERMINATE</span>
+    <span className="alert-icon">!</span><p>{abstentionMessage(reason)}</p>
   </div>
 }

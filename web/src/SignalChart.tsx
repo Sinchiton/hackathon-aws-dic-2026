@@ -56,7 +56,7 @@ export function SignalChart({ signal, selected, samplingHz }: SignalChartProps) 
   const duration = signal.length / samplingHz
 
   return <div className="chart-wrap">
-    <svg viewBox="0 0 910 150" role="img" aria-label={`ECG trace with locator markers at ${samplingHz} Hz`}>
+    <svg viewBox="0 0 910 150" role="img" aria-label={`Trazado ECG con marcadores a ${samplingHz} Hz`}>
       <g className="grid">
         {[25, 55, 85, 115].map(y => <line key={y} x1="30" x2="890" y1={y} y2={y} />)}
         {[30, 270, 510, 750].map(value => <line key={value} x1={value} x2={value} y1="12" y2="136" />)}
