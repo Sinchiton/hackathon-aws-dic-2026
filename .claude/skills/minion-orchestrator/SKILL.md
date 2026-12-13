@@ -41,6 +41,9 @@ dedicado y único). Paralelizables: `web/` con fixtures vs. AWS/modelo. **Un sol
 el orquestador corre el gate completo al integrar. Cada brief cita el gate (G0–G4) que
 cierra y `specs/MVP.md`/`ecg-evidence-contracts` como contrato.
 
+Al cerrar cada slot: commit en su rama, `git rebase develop`, gates otra vez, merge `--no-ff`,
+retirar worktree/rama y `git push origin develop` (ver `gitflow-worktrees`).
+
 Cuatro tareas buenas valen más que cinco vagas. **Nunca el mismo paquete a dos slots,
 aunque toquen métodos distintos**: auto-merge limpio es suerte, no garantía. Si una tarea
 depende de un slot vivo, diferir el cableado o elegir otra.

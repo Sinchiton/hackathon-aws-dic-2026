@@ -42,6 +42,25 @@ revisión de diff y gates -> commit en la rama -> merge `--no-ff` a `develop` ->
 `develop` y `main`. Los kits/skills/docs también se editan por worktree o en `develop`
 directo si el cambio es chico y ya revisado.
 
+## Cierre de slot: rebase sobre el último develop (lo hace el orquestador)
+
+Los slots terminan en distinto orden. Para no mergear sobre una base vieja, **antes de
+mergear cada slot** el orquestador, dentro del worktree de ese slot:
+
+```powershell
+git add <archivos del alcance> ; git commit -m "<conventional>"   # tras revisar el diff
+git rebase develop            # sube la rama sobre el último develop mergeado
+# re-correr gates del paquete tocado + verify-line-limit (el código ya incluye lo ajeno)
+```
+
+Luego, en el checkout principal: `git merge --no-ff feature/<slot>`, `git worktree remove`,
+`git branch -d` y **`git push origin develop`** (autorizado por el usuario el 13-dic: se empuja
+solo `develop` y tags de hito; nunca `--force`). Si el rebase da conflicto: abortar con
+`git rebase --abort`, resolver con el diff a la vista o relanzar el slot; no descartar trabajo.
+
+**El minion NO hace rebase** (ni add/commit/merge): rebasar reescribe historia y un minion sin
+contexto de los otros slots puede resolver mal un conflicto. Solo el orquestador, que ve todo.
+
 ## Crear un worktree
 
 ```powershell
