@@ -25,3 +25,14 @@ __pycache__/
 *.key
 .aws/
 credentials
+
+# dependencias y artefactos de build
+node_modules/
+target/
+dist/
+.aws-sam/
+
+# secretos: .env.example sí se versiona
+.env
+.env.*
+!.env.example
