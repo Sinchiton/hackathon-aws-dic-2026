@@ -14,7 +14,8 @@ use crate::{
 
 pub const FEATURES_HEADER: &str =
     "group_id,label,mean_rr_seconds,sdnn_seconds,rmssd_seconds,coefficient_of_variation,pnn50";
-pub const CLASSES_HEADER: &str = "group_id,class,quality_score,fit_for_analysis,abstain_reason";
+pub const CLASSES_HEADER: &str =
+    "group_id,class,quality_score,fit_for_analysis,abstain_reason,noise_ratio";
 
 pub struct OutputWriter {
     features_path: PathBuf,
@@ -82,20 +83,23 @@ impl OutputWriter {
         .map_err(|source| output_error(&self.features_path, source))
     }
 
-    pub fn write_class(
+    pub fn write_class_with_noise_ratio(
         &mut self,
         group_id: &str,
         class: RecordClass,
         quality_score: f32,
         fit_for_analysis: bool,
         abstain_reason: Option<&str>,
+        noise_ratio: Option<f32>,
     ) -> Result<(), IngestError> {
+        let noise_ratio = noise_ratio.map_or_else(String::new, |value| value.to_string());
         writeln!(
             self.classes,
-            "{},{},{quality_score},{fit_for_analysis},{}",
+            "{},{},{quality_score},{fit_for_analysis},{},{}",
             csv_field(group_id),
             class.as_str(),
-            csv_field(abstain_reason.unwrap_or_default())
+            csv_field(abstain_reason.unwrap_or_default()),
+            noise_ratio
         )
         .map_err(|source| output_error(&self.classes_path, source))
     }

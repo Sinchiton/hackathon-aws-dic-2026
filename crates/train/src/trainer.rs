@@ -7,8 +7,10 @@ use crate::{
     data::{CsvDataset, Normalization},
     metrics::{
         evaluate_set_with_annotations, select_threshold, select_threshold_with_annotations,
-        threshold_curve, ClassWeighting, MetricsReport, TRAINING_DISCLAIMER,
+        threshold_curve, ClassWeighting, LabelAssistedEvaluation, MetricsReport,
+        TRAINING_DISCLAIMER,
     },
+    quality_eval::evaluate_quality_gate,
     split::split_by_group_with_extra_groups,
     TrainError,
 };
@@ -102,13 +104,35 @@ pub fn train(dataset: &CsvDataset, config: &TrainConfig) -> Result<TrainedModel,
         select_threshold_with_annotations(&artifact, &split.valid, &dataset.class_records)?
     };
     let artifact = artifact.with_decision_threshold(threshold)?;
-    let metrics = MetricsReport {
-        schema_version: "1.1".into(),
-        data_provenance: dataset.data_provenance.clone(),
-        seed: config.seed,
+    let train = evaluate_set_with_annotations(
+        &artifact,
+        &split.train,
+        &dataset.class_records,
+        &partitions.train,
         threshold,
-        abstention_margin: config.abstention_margin,
-        class_weighting,
+        config.abstention_margin,
+        false,
+    )?;
+    let valid = evaluate_set_with_annotations(
+        &artifact,
+        &split.valid,
+        &dataset.class_records,
+        &partitions.valid,
+        threshold,
+        config.abstention_margin,
+        false,
+    )?;
+    let test = evaluate_set_with_annotations(
+        &artifact,
+        &split.test,
+        &dataset.class_records,
+        &partitions.test,
+        threshold,
+        config.abstention_margin,
+        false,
+    )?;
+    let label_assisted = LabelAssistedEvaluation {
+        abstention_source: "label_assisted".into(),
         train: evaluate_set_with_annotations(
             &artifact,
             &split.train,
@@ -116,6 +140,7 @@ pub fn train(dataset: &CsvDataset, config: &TrainConfig) -> Result<TrainedModel,
             &partitions.train,
             threshold,
             config.abstention_margin,
+            true,
         )?,
         valid: evaluate_set_with_annotations(
             &artifact,
@@ -124,6 +149,7 @@ pub fn train(dataset: &CsvDataset, config: &TrainConfig) -> Result<TrainedModel,
             &partitions.valid,
             threshold,
             config.abstention_margin,
+            true,
         )?,
         test: evaluate_set_with_annotations(
             &artifact,
@@ -132,8 +158,30 @@ pub fn train(dataset: &CsvDataset, config: &TrainConfig) -> Result<TrainedModel,
             &partitions.test,
             threshold,
             config.abstention_margin,
+            true,
         )?,
+    };
+    let metrics = MetricsReport {
+        schema_version: "1.2".into(),
+        data_provenance: dataset.data_provenance.clone(),
+        seed: config.seed,
+        threshold,
+        abstention_margin: config.abstention_margin,
+        class_weighting,
+        train,
+        valid,
+        test,
         test_class_metrics: evaluate_classes(
+            &artifact,
+            &split.test,
+            &dataset.class_records,
+            &partitions.test,
+            threshold,
+            config.abstention_margin,
+            false,
+        )?,
+        label_assisted,
+        quality_gate_eval: evaluate_quality_gate(
             &artifact,
             &split.test,
             &dataset.class_records,
@@ -142,7 +190,7 @@ pub fn train(dataset: &CsvDataset, config: &TrainConfig) -> Result<TrainedModel,
             config.abstention_margin,
         )?,
         threshold_curve: threshold_curve(&artifact, &split.test)?,
-        abstention_policy: "abstenciones contadas como decisión negativa solo en la vista agregada; la cobertura se reporta aparte".into(),
+        abstention_policy: "vista principal: quality_gate sin usar la etiqueta; label_assisted se reporta aparte; abstenciones no son diagnóstico".into(),
         disclaimer: TRAINING_DISCLAIMER.into(),
     };
     Ok(TrainedModel {
