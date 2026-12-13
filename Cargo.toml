@@ -22,3 +22,6 @@ serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 thiserror = "2.0"
 sha2 = "0.10"
+vitalgraph-core = { path = "crates/core" }
+vitalgraph-exam-ecg = { path = "crates/exam-ecg" }
+vitalgraph-model = { path = "crates/model" }

@@ -215,6 +215,14 @@ dependencies = [
 [[package]]
 name = "vitalgraph-evidence"
 version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "thiserror",
+ "vitalgraph-core",
+ "vitalgraph-exam-ecg",
+ "vitalgraph-model",
+]
 
 [[package]]
 name = "vitalgraph-exam-ecg"
@@ -223,6 +231,12 @@ version = "0.1.0"
 [[package]]
 name = "vitalgraph-exam-lab"
 version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "thiserror",
+ "vitalgraph-core",
+]
 
 [[package]]
 name = "vitalgraph-model"
@@ -237,6 +251,12 @@ dependencies = [
 [[package]]
 name = "vitalgraph-train"
 version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "thiserror",
+ "vitalgraph-model",
+]
 
 [[package]]
 name = "zmij"

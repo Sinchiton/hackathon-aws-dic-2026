@@ -6,3 +6,9 @@ license.workspace = true
 publish.workspace = true
 
 [dependencies]
+vitalgraph-core.workspace = true
+vitalgraph-exam-ecg.workspace = true
+vitalgraph-model.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
