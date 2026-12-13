@@ -19,7 +19,7 @@ sección "Decisión" esté completa, no se escribe código de producto. Hitos: s
 
 ```text
 Emulador AWS: HTTPS 127.0.0.1:9297 (cert autofirmado), vía Docker en Windows
-Stack app:    backend Python 3.13 (una Lambda con rutas, SAM) · frontend TS + React + Vite (pnpm)
+Stack app:    backend Rust (cargo workspace, Lambda arm64, SAM) · frontend TS + React + Vite (pnpm)
 Laptop:       16 GB RAM y poco disco -> máximo 3 minions (docs/context/ENTORNO_LAPTOP.md)
 ```
 
@@ -71,8 +71,8 @@ el brief pasa su ruta absoluta (`E:\PROYECTOS\PORTAFOLIO\HackathonAws\aws-emulat
 ## Validación mínima
 
 ```text
-Nivel 1: git diff --check · gitleaks detect · sam validate --lint (si toca template.yaml)
-Nivel 2: src/backend: python -m pytest -q (moto/emulador) · src/frontend: pnpm typecheck && pnpm test
+Nivel 1: git diff --check · gitleaks detect · sam validate --lint (si toca infra/template.yaml)
+Nivel 2: cargo fmt --check · cargo clippy -D warnings · cargo test --locked (un cargo a la vez) · web: pnpm typecheck && pnpm test
 Nivel 3: lo corre solo el orquestador (deploy + smoke test, skill aws-deploy)
 ```
 

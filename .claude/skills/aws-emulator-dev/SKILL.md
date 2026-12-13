@@ -30,8 +30,8 @@ Orden:
 
 1. Paquete precompilado dentro de **WSL Debian** (ya instalado), si la guía oficial lo
    ofrece para Linux. Verificar en la guía antes de instalar.
-2. Si no anda en 30 min: **`moto`** (mock de AWS en Python) para los tests de N2, y
-   pruebas puntuales en AWS real con datos de prueba (respetando `aws-cost-guard`).
+2. Si no anda en 30 min: tests con dobles propios (traits en `aws-adapter`, backend Rust:
+   `moto` no aplica) y pruebas puntuales en AWS real con datos de prueba (`aws-cost-guard`).
 3. Docker Desktop: solo si el usuario lo pide.
 
 No se pierde más tiempo que eso: el emulador ayuda, pero no es un entregable.
@@ -48,6 +48,16 @@ No se pierde más tiempo que eso: el emulador ayuda, pero no es un entregable.
 - Un crate por servicio: `services/service-<name>/` con `smithy-model/` y `src/ops/`.
 - Gaps conocidos: `issues/things-that-do-not-work/` (y `things-that-now-work/`).
 - No aceptan PRs: no se edita el emulador, se rodea o se documenta el gap.
+
+## Alcance para VitalGraph (a confirmar en H0)
+
+Existen crates para `sagemaker`, `bedrockruntime`, `ecr`, `s3`, `lambda`, `apigatewayv2` y
+`cloudfront` en `aws-emulator-main/aws-emulator-main/services/`, pero **que exista el crate no
+prueba que la operación esté implementada** (el resto responde 501). Verificar en `src/ops/` y
+en `issues/things-that-do-not-work/` operación por operación antes de apoyarse en ella. Un
+training job de SageMaker no ejecuta tu contenedor en un emulador: **G0 y G2 se prueban en
+AWS real**. Con aws-sdk-rust, apuntar el cliente a `https://127.0.0.1:9297` por configuración
+(`EMULATOR_ENDPOINT` desde `.env`) y confiar en el cert autofirmado solo en local.
 
 ## Antes de usar un servicio
 

@@ -1,6 +1,6 @@
 ---
 name: aws-deploy
-description: Flujo de despliegue - probar primero contra el AWS Emulator local, después desplegar en AWS real (Amplify Hosting o S3+CloudFront, Lambda, API Gateway) y hacer smoke test sobre la URL pública. El deploy es uno solo, al final (H4); antes solo sam validate/build. Usar al preparar o ejecutar el deploy.
+description: Flujo de despliegue - probar primero contra el AWS Emulator local, después desplegar en AWS real (S3 privado + CloudFront, Lambda Rust arm64, API Gateway) y hacer smoke test sobre la URL pública. El deploy es uno solo, al final (H4); antes solo sam validate/build. Usar al preparar o ejecutar el deploy.
 ---
 
 # AWS Deploy
@@ -27,29 +27,32 @@ de la plantilla recién el 14-dic.
 
 ## Arquitectura base (ajustar al reto)
 
-- Front: **Amplify Hosting** (lo más rápido), o S3 privado + CloudFront con OAC.
-- API: API Gateway + Lambda (con throttling y concurrencia reservada: `aws-cost-guard`).
-- Datos e IA: según el reto (S3, DynamoDB, Athena, Bedrock, SageMaker, Polly…).
+- Front: **S3 privado + CloudFront con OAC** (default VitalGraph); Amplify Hosting solo si el
+  build de CloudFront se complica.
+- API: API Gateway HTTP API + **Lambda Rust** (`provided.al2023`, arm64) con throttling y
+  concurrencia reservada (`aws-cost-guard`).
+- Datos e IA: S3 (casos y artefacto), **SageMaker** solo para entrenar (sin endpoint
+  permanente), Bedrock (modelo chico) para redactar, CloudWatch con retención corta.
 - HTTPS en todo y headers de seguridad en CloudFront (`security-baseline` 16-17).
 
 ## Comandos (stack aceptado)
 
 ```powershell
-# backend (src/backend, template.yaml de SAM)
+# backend (workspace Rust + infra/template.yaml con BuildMethod: rust-cargolambda)
 sam validate --lint
-sam build
+sam build                  # usa cargo-lambda; un cargo a la vez en la laptop
 sam deploy --guided        # SOLO la primera vez: guarda samconfig.toml (sin secretos)
 sam deploy                 # las siguientes
 
-# frontend (src/frontend)
+# frontend (web/)
 pnpm install --frozen-lockfile
-pnpm build                 # genera dist/ -> Amplify Hosting (o S3 privado + CloudFront)
+pnpm build                 # genera dist/ -> bucket S3 privado servido por CloudFront (OAC)
 
 # teardown (aws-cost-guard, después del 17-dic)
 sam delete
 ```
 
-Optimizaciones fijas: **una sola Lambda con rutas** (menos roles IAM y menos deploys),
+Optimizaciones fijas: **una sola Lambda Rust con rutas** (menos roles IAM y menos deploys),
 arquitectura `arm64`, API Gateway **HTTP API** con throttling por stage, logs con
 retención de 3 días, Lambda fuera de VPC (sin NAT Gateway).
 
@@ -80,4 +83,6 @@ curl.exe -sI https://<url-publica>          # 200 y headers HSTS / frame-ancesto
 - `main` siempre desplegable. Se despliega desde `main` (o tag de hito), no desde un
   worktree de un minion.
 - Después de H4 (freeze) solo se despliegan fixes.
+- Antes de cerrar H4: **desactivar recursos de entrenamiento** (jobs, notebooks, endpoints) y
+  probar la URL en ventana privada. Medir p50/p95 cold/warm, memoria y tamaño del binario.
 - La demo queda viva hasta el anuncio de ganadores (17-dic).

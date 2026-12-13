@@ -1,26 +1,50 @@
-# HackathonAws
+# VitalGraph AI — Rust-first Clinical Evidence Copilot
 
 Proyecto para la **Hackathon AWS desde Cero** de [Código Facilito](https://codigofacilito.com/aws/hackathon)
-y AWS (11 al 14 de diciembre de 2026).
+y AWS (11 al 14 de diciembre de 2026). **Reto 1: Copilotos inteligentes.**
 
-> **Estado:** H0 (setup). Reto todavía sin elegir. Este README se completa en H5 con la
-> descripción del producto, la URL de la demo, el diagrama de arquitectura y el video.
+> **Estado:** especificación inicial + kit de trabajo. Aún no hay modelo entrenado, aplicación
+> desplegada ni validación clínica. Este README se completa en H5 con URL, video y métricas reales.
 
 ## El producto
 
-_Por definir al elegir el reto. Ver [`docs/context/CHALLENGE.md`](docs/context/CHALLENGE.md)._
+Transforma la salida de un modelo predictivo entrenado en **Amazon SageMaker** en una
+orientación comprensible, vinculada a mediciones, con evidencia a favor y en contra,
+incertidumbre y fuentes científicas. Solo investigación y demostración con datos públicos
+autorizados o sintéticos; **no es diagnóstico, triaje ni tratamiento**.
+
+**MVP:** un adaptador ECG (una derivación) que clasifica patrones compatibles con fibrilación
+auricular, ritmo regular, otros ritmos y ruido, **o se abstiene**. Muestra el trazado real de
+casos reservados, intervalos RR medidos, contribuciones del modelo, referencias y el
+siguiente paso de revisión humana. Un adaptador de laboratorio sintético prueba la
+extensibilidad del contrato (no es un segundo modelo clínico).
+
+Una clasificación de ritmo actual **no** es una predicción de inicio futuro; si las bases lo
+exigen, AFPDB sustituye el objetivo (no se suma otro modelo).
 
 - **Demo en línea:** _pendiente_
 - **Video (≤ 5 min):** _pendiente_
 
+## Stack
+
+- Rust estable, Cargo workspace: `serde`, `thiserror`, `tracing`, `tokio`, `lambda_http`,
+  AWS SDK for Rust (S3, SageMaker, Bedrock Runtime), regresión logística (`linfa-logistic`
+  o `smartcore`, tras prueba de serialización).
+- React + TypeScript + Vite (pnpm); trazado ECG en Canvas/SVG.
+- AWS: SageMaker + ECR (entrenamiento CPU, un job corto, sin endpoint permanente), S3,
+  Lambda (arm64) + API Gateway, CloudFront, Bedrock (modelo chico, `max_tokens` acotado,
+  plantilla de respaldo), CloudWatch con retención corta.
+
 ## Cómo usamos AWS
 
-_Se completa al cerrar H2-H3. Por cada servicio: qué hace en la solución y por qué ese
-servicio._
+_Se completa al cerrar H2–H3: por cada servicio, qué hace y por qué ese servicio._
 
 | Servicio | Rol en la solución |
 | --- | --- |
-| _pendiente_ | |
+| SageMaker + ECR | entrenamiento del modelo (artefacto JSON versionado) |
+| S3 / CloudFront | datos de casos, artefacto y web estática |
+| Lambda + API Gateway | inferencia y evidencia (Rust) |
+| Bedrock | redacta la recomendación desde hechos y fuentes permitidas |
 
 Diagrama de arquitectura: _pendiente_ (`docs/architecture/`).
 
@@ -37,33 +61,41 @@ Claude (orquestador)
 ```
 
 - Ramas: `main` (hitos, siempre desplegable) · `develop` · `feature/*` · `bugfix/*`.
-- Hitos con fecha y gate de salida: `.claude/skills/hackathon-hitos`.
+- Hitos H0–H5 y gates G0–G4: `.claude/skills/hackathon-hitos`.
 - Commits convencionales.
 
 ## Desarrollo local
 
 1. Copiar `.env.example` a `.env` y completarlo. **`.env` nunca se commitea.**
 2. Credenciales de AWS por perfil (`~/.aws`), nunca en el repo.
-3. Testear contra el [AWS Emulator](https://docs.aws.amazon.com/emulator/latest/userguide/what-is-service.html)
-   (`https://127.0.0.1:9297`, en Windows vía Docker) antes de desplegar.
+3. Probar contra el [AWS Emulator](https://docs.aws.amazon.com/emulator/latest/userguide/what-is-service.html)
+   (`https://127.0.0.1:9297`) cuando cubra el servicio; el resto se prueba real con datos de prueba.
 4. El deploy a AWS real se hace una sola vez, al final (`.claude/skills/aws-deploy`).
+5. Con el workspace creado: `cargo fmt --all -- --check`,
+   `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace --locked`.
 
 Instalación de herramientas: [`docs/context/SETUP_HERRAMIENTAS.md`](docs/context/SETUP_HERRAMIENTAS.md).
 
 ## Seguridad y costo
 
-- Línea base de 23 amenazas con su control: `.claude/skills/security-baseline`.
+- Línea base de amenazas con su control: `.claude/skills/security-baseline`.
 - Costo mínimo: serverless, sin recursos encendidos 24/7, budgets y límites contra
   "denial of wallet": `.claude/skills/aws-cost-guard`.
-- Solo datos públicos o de prueba.
+- Solo datos públicos o de prueba. Sin PII, sin uploads, API solo por IDs permitidos.
+- Un resultado "no detectado" no equivale a salud normal. Sin validación clínica.
 
 ## Estructura
 
 ```text
-.claude/            instrucciones y skills (hitos, deploy, costo, seguridad, secretos…)
-.codex/             flujo, briefs, task board y skills de Codex
-scripts/            launch-minion.ps1, monitor-minions.ps1
-docs/context/       bases de la hackathon, retos, plan de MCPs
-docs/audit/         decisiones, gaps del emulador, costos, seguridad, deploys
-src/                código de la aplicación
+crates/       core · exam-ecg · exam-lab · model · evidence · train · aws-adapter · api
+web/          React + TS
+infra/        IaC (SAM) y scripts reproducibles
+knowledge/    referencias y políticas versionadas
+data/         manifests (sin datos brutos ni credenciales)
+specs/        alcance y aceptación (MVP.md)
+docs/         RESOURCES.md, context/, audit/ (decisiones, costos, gaps)
+.claude/ .codex/ scripts/   kit de orquestación
 ```
+
+Más: [catálogo de recursos](docs/RESOURCES.md) · [alcance](specs/MVP.md) ·
+[instrucciones de agentes](AGENTS.md) · [plan](docs/context/PLAN_VITALGRAPH.md).

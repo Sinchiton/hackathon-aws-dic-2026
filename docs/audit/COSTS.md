@@ -4,7 +4,7 @@ Presupuesto: **objetivo US$0**; máximo absoluto ~US$10 entre los dos, último r
 Sin créditos de la hackathon. Colchón: crédito del Free plan de la cuenta nueva
 (`aws-cost-guard`). **Crédito agotado = cuenta suspendida = demo caída.**
 
-Regla: si el crédito restante baja del **30%**, congelar lo que gasta (SageMaker, Bedrock)
+Regla: si el crédito restante baja del **30%**, congelar lo que gasta (SageMaker training, Bedrock)
 y usar solo ejemplos cacheados.
 
 ## Cuenta
@@ -22,12 +22,10 @@ Una llamada mínima real por servicio, antes de elegir el reto.
 
 | Servicio | Llamada de prueba | Resultado | Fecha |
 | --- | --- | --- | --- |
-| Bedrock | `converse` con un modelo chico | _pendiente_ | |
-| SageMaker | job mínimo de prueba | _pendiente_ | |
-| Polly | `synthesize-speech` | _pendiente_ | |
-| Translate | `translate-text` | _pendiente_ | |
-| Athena | consulta mínima | _pendiente_ | |
-| Transcribe / Textract | job mínimo (si el reto los usa) | _pendiente_ | |
+| SageMaker (G0) | cuota `ml.m5.xlarge` training (**por defecto 0**) + job mínimo CPU, 1 instancia, timeout corto | _pendiente_ | |
+| ECR | crear repo + push de imagen mínima (o algoritmo integrado si falla) | _pendiente_ | |
+| Bedrock | `converse` con un modelo chico, `max_tokens` bajo | _pendiente_ | |
+| S3 / Lambda / API Gateway / CloudFront | recurso mínimo desde SAM (`sam validate --lint`) | _pendiente_ | |
 
 ## Seguimiento por hito
 

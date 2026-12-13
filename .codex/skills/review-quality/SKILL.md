@@ -17,8 +17,10 @@ description: Gates de verificación y calidad para Codex. Usar al implementar ca
 
 ```text
 git diff --check
-cd src/backend  && python -m pytest -q        # moto o emulador, nunca AWS real
-cd src/frontend && pnpm typecheck && pnpm test
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace --locked          # un cargo a la vez; nunca AWS real
+cd web && pnpm typecheck && pnpm test
 # deploy y smoke test: solo el orquestador (skill aws-deploy)
 ```
 
