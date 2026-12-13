@@ -7,6 +7,7 @@ members = [
     "crates/model",
     "crates/evidence",
     "crates/train",
+    "crates/ingest",
     "crates/aws-adapter",
     "crates/api",
 ]
