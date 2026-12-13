@@ -9,3 +9,15 @@
 - Solo datos públicos o sintéticos etiquetados. Nunca PII.
 - No `git add`/`commit`/`merge`/`rebase`. Dejá todo en el working tree.
 - Mensajes clínicos: sin diagnóstico ni tratamiento; "no detectado" no es "sano".
+
+## Rust (ronda r002)
+
+- El workspace ya existe (`Cargo.toml` raíz, crates `vitalgraph-<x>`). **No edites `Cargo.toml`
+  raíz ni `Cargo.lock`.** Las dependencias de tu crate ya están declaradas en su `Cargo.toml`;
+  si necesitás otra, reportalo como BLOCKED.
+- `CARGO_TARGET_DIR` ya viene fijado a un target compartido: no lo cambies. Los builds se
+  serializan solos; paciencia.
+- Validá con `cargo fmt -p <crate> -- --check`, `cargo clippy -p <crate> --all-targets -- -D warnings`
+  y `cargo test -p <crate>`. Pegá la salida real.
+- Prohibido inventar constantes clínicas: todo umbral va como parámetro con un default
+  documentado como "valor de ingeniería, no clínico".

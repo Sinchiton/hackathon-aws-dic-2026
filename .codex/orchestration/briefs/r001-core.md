@@ -8,26 +8,26 @@ Tipo: feature
 Reglas compartidas (ruta absoluta, léelas primero):
   E:\PROYECTOS\PORTAFOLIO\HackathonAws\.codex\orchestration\briefs\_ROUND_RULES.md
   E:\PROYECTOS\PORTAFOLIO\HackathonAws\AGENTS.md
+  E:\PROYECTOS\PORTAFOLIO\HackathonAws\specs\MVP.md
   E:\PROYECTOS\PORTAFOLIO\HackathonAws\.claude\skills\ecg-evidence-contracts\SKILL.md
   E:\PROYECTOS\PORTAFOLIO\HackathonAws\.claude\skills\security-baseline\SKILL.md
-  E:\PROYECTOS\PORTAFOLIO\HackathonAws\.claude\skills\secrets-env\SKILL.md
 
-Hito actual: H0/H1 (ver hackathon-hitos). No implementes nada de un hito posterior.
+Hito actual: H1 (ver hackathon-hitos). No implementes nada de un hito posterior.
 
 Objetivo:
-Crate Rust crates/core (SIN dependencias de AWS ni de ECG): tipos Exam, Observation, Locator (unión etiquetada), Prediction, EvidenceItem, Source, Recommendation de specs/MVP.md con serde; reglas de abstención (ruido, variables faltantes, fuera de dominio, error); validación de IDs de evidencia. Tests unitarios, incluida la serialización de Locator. BLOQUEADO hasta que el orquestador cree el workspace Rust (Cargo.toml raíz) y rustup esté instalado: no lanzar antes.
+Crate vitalgraph-core (SIN dependencias de AWS ni de ECG): tipos Exam, Observation, Locator (unión etiquetada con serde tag: signal, table, image, text, time_window), Prediction, EvidenceItem (direction: support/against/uncertain), Source, Recommendation (action: REVIEW, ROUTINE_REVIEW, REACQUIRE_FOR_REVIEW, INDETERMINATE) tal como en specs/MVP.md, con serde. Reglas de abstención (ruido, variables faltantes, fuera de dominio, error) que devuelvan un abstain_reason, y validación de que todo evidence_id/source_id referenciado exista. Módulos pequeños (mod por tipo, lib.rs solo reexporta). Tests: round-trip serde de cada tipo (incluida cada variante de Locator), abstención y validación de IDs.
 
 Alcance (único conjunto de archivos que podés tocar):
-crates/core/** (módulos pequeños; mod.rs solo reexporta)
+crates/core/** (incluido su Cargo.toml)
 
 Antes de crear algo: buscá su nombre y alias en TODO el árbol. Si ya existe, reportalo.
 
-No tocar: aws-emulator-main/, ramas y cambios ajenos, archivos fuera del alcance.
+No tocar: aws-emulator-main/, Cargo.toml raíz, Cargo.lock, otros crates, ramas ajenas.
 
-Salida esperada: archivos modificados con wc -l, evidencia, validaciones con salida real,
-BLOCKED si algo no se pudo, riesgos.
+Salida esperada: archivos modificados con wc -l (tope 300 líneas por archivo), evidencia,
+validaciones con salida real, BLOCKED si algo no se pudo, riesgos y supuestos.
 
 Validación mínima:
-cargo check -p vitalgraph-core && cargo test -p vitalgraph-core --locked
+cargo fmt -p vitalgraph-core -- --check ; cargo clippy -p vitalgraph-core --all-targets -- -D warnings ; cargo test -p vitalgraph-core
 
 Regla: no hagas git add ni git commit, ni merge ni rebase. No afirmes éxito sin pegar la salida real.
