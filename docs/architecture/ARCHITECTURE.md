@@ -7,7 +7,7 @@ Estado al 2026-12-13: todo lo marcado `[local]` existe en `develop` y está prob
 flowchart LR
   U[Navegador] -->|HTTPS| CF[CloudFront + headers de seguridad]
   CF -->|OAC| W[(S3 web privado)]
-  U -->|GET /cases/id| AG[API Gateway HTTP API<br/>throttling]
+  CF -->|/api/* mismo origen| AG[API Gateway HTTP API<br/>throttling]
   AG --> L[Lambda Rust arm64<br/>vitalgraph-api]
   L --> E[evidence]
   E --> X[exam-ecg: picos R, RR, calidad]

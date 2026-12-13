@@ -47,7 +47,6 @@ Resources:
         Variables:
           VITALGRAPH_CASES_BUCKET: !Ref DataBucket
           VITALGRAPH_ARTIFACT_KEY: !Ref ArtifactKey
-          VITALGRAPH_CORS_ORIGIN: !Sub 'https://${WebDistribution.DomainName}'
           BEDROCK_MODEL_ID: !Ref BedrockModelId
           BEDROCK_MAX_TOKENS: !Ref BedrockMaxTokens
           RUST_LOG: info
@@ -68,25 +67,21 @@ Resources:
           Type: HttpApi
           Properties:
             ApiId: !Ref HttpApi
-            Path: /cases/{id}
+            Path: /api/cases/{id}
             Method: GET
         Health:
           Type: HttpApi
           Properties:
             ApiId: !Ref HttpApi
-            Path: /health
+            Path: /api/health
             Method: GET
 
-  HttpApi:
+  HttpApi: # sin CORS: la web y la API comparten origen (CloudFront /api/*)
     Type: AWS::Serverless::HttpApi
     Properties:
       DefaultRouteSettings:
         ThrottlingRateLimit: 5
         ThrottlingBurstLimit: 10
-      CorsConfiguration:
-        AllowOrigins:
-          - !Sub 'https://${WebDistribution.DomainName}'
-        AllowMethods: [GET]
 
   ApiLogGroup:
     Type: AWS::Logs::LogGroup
@@ -137,10 +132,9 @@ Resources:
           FrameOptions: {FrameOption: DENY, Override: true}
           ContentTypeOptions: {Override: true}
           ReferrerPolicy: {ReferrerPolicy: no-referrer, Override: true}
-          # CSP solo admite comodín a la izquierda; "*.execute-api.*.amazonaws.com" es inválido y bloquearía la API.
-          # No se puede fijar la URL exacta de la API sin crear un ciclo HttpApi<->CloudFront.
+          # La API vive en el mismo origen (/api/*), así que connect-src puede ser 'self'.
           ContentSecurityPolicy:
-            ContentSecurityPolicy: "default-src 'self'; connect-src 'self' https://*.amazonaws.com; frame-ancestors 'none'"
+            ContentSecurityPolicy: "default-src 'self'; connect-src 'self'; frame-ancestors 'none'"
             Override: true
 
   WebDistribution:
@@ -155,6 +149,19 @@ Resources:
             DomainName: !GetAtt WebBucket.RegionalDomainName
             OriginAccessControlId: !GetAtt WebOac.Id
             S3OriginConfig: {OriginAccessIdentity: ''}
+          - Id: api
+            DomainName: !Sub '${HttpApi}.execute-api.${AWS::Region}.amazonaws.com'
+            CustomOriginConfig:
+              OriginProtocolPolicy: https-only
+              OriginSSLProtocols: [TLSv1.2]
+        CacheBehaviors:
+          - PathPattern: /api/*
+            TargetOriginId: api
+            ViewerProtocolPolicy: https-only # sin redirección: las llamadas de API no deben degradarse
+            AllowedMethods: [GET, HEAD, OPTIONS]
+            CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad # Managed-CachingDisabled
+            OriginRequestPolicyId: b689b0a8-53d0-40ab-baf2-68738e2966ac # AllViewerExceptHostHeader
+            ResponseHeadersPolicyId: !Ref SecurityHeaders
         DefaultCacheBehavior:
           TargetOriginId: web
           ViewerProtocolPolicy: redirect-to-https
@@ -185,5 +192,5 @@ Outputs:
     Value: !Ref WebDistribution
   WebUrl:
     Value: !Sub 'https://${WebDistribution.DomainName}'
-  ApiUrl:
-    Value: !Sub 'https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com'
+  ApiUrl: # canónica: mismo origen que la web
+    Value: !Sub 'https://${WebDistribution.DomainName}/api'

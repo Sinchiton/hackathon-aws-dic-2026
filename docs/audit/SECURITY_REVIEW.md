@@ -32,12 +32,12 @@ Estados: `OK` con evidencia · `PEND` (requiere AWS real o red) · `N/A` con mot
 
 ## Hallazgos de esta revisión
 
-1. **CSP inválida (corregido):** `connect-src … https://*.execute-api.*.amazonaws.com`. En CSP el comodín solo es válido a la izquierda del host,
-   así que el navegador habría bloqueado las llamadas a la API y la web habría mostrado "Datos de ejemplo" en producción.
-   Cambiado a `https://*.amazonaws.com` (más ancho de lo ideal: no se puede fijar la URL exacta sin crear un ciclo HttpApi↔CloudFront;
-   alternativa futura: dominio propio). `sam validate --lint` OK después del cambio. **No verificado en un navegador real contra CloudFront.**
-2. **CORS:** lo visto en pruebas locales venía del emulador de `cargo lambda watch` (permisivo), no de nuestro código. En AWS, CORS lo
-   fija `HttpApi.CorsConfiguration` (origen exacto de CloudFront, solo GET) y `VITALGRAPH_CORS_ORIGIN` en la Lambda. **PEND** verificarlo
-   con `curl -H "Origin: …"` tras el deploy.
+1. **CSP inválida (corregido de raíz):** `connect-src … https://*.execute-api.*.amazonaws.com` no es válida (comodín solo a la izquierda) y
+   habría bloqueado la API. Primero se ensanchó a `https://*.amazonaws.com`; luego la API pasó a **mismo origen** (CloudFront `/api/*`, ruta
+   aceptada también por el handler), por lo que ahora `connect-src 'self'`. `sam validate --lint` OK, sin ciclos. **No verificado en un
+   navegador real contra CloudFront.**
+2. **CORS:** eliminado del diseño (mismo origen): ya no hay `CorsConfiguration` ni `VITALGRAPH_CORS_ORIGIN` en la plantilla. Lo visto en pruebas
+   locales venía del emulador de `cargo lambda watch` (permisivo). El código conserva soporte de CORS opcional (sin la variable no emite cabeceras).
+   **PEND** confirmar tras el deploy que una petición con `Origin` ajeno no recibe `access-control-allow-origin`.
 3. **Guardrails de Bedrock:** no configurados; riesgo acotado porque no hay entrada libre y la salida se filtra.
 4. **Auditoría de dependencias:** pendiente (ver #19).

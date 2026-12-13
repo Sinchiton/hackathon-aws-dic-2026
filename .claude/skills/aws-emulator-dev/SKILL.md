@@ -67,6 +67,11 @@ AWS real**. Con aws-sdk-rust, apuntar el cliente a `https://127.0.0.1:9297` por 
 3. Operaciones con handler en `src/ops/` = implementadas; el resto responde 501
    (`scaffolded.rs`). Un 501 es el emulador, no nuestro bug.
 
+## Límite: no sirve para estimar
+
+El emulador no mide costo, latencia, cold start, throttling ni cuotas, y sus servicios `pricing`/`budgets` devuelven datos almacenados.
+Estimar con la calculadora de AWS y medir en AWS real (detalle en `docs/audit/EMULATOR_GAPS.md`).
+
 ## Procedimiento al fallar algo contra el emulador
 
 1. ¿Es 501 / está en `things-that-do-not-work`? -> gap del emulador, registrar y rodear.

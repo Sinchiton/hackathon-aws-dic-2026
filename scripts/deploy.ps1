@@ -50,15 +50,18 @@ if (Test-Path $CasesDir) { aws s3 sync $CasesDir "s3://$bucket/cases/" --region 
 
 Step 'Build y publicación del front'
 Push-Location web
-$env:VITE_API_BASE_URL = $api
+Remove-Item Env:VITE_API_BASE_URL -ErrorAction SilentlyContinue # mismo origen: el front llama a /api
 pnpm build
 aws s3 sync dist "s3://$webBucket/" --region $Region --delete
 Pop-Location
 aws cloudfront create-invalidation --distribution-id $dist --paths '/*' | Out-Null
 
 Step 'Smoke test'
-curl.exe -sS "$api/health"
+curl.exe -sS "$web/api/health"
 curl.exe -sI "$web" | Select-String -Pattern 'HTTP/|strict-transport|x-frame|content-security'
-curl.exe -sS "$api/cases/case-regular" | Select-Object -First 1 | ForEach-Object { $_.Substring(0, [Math]::Min(200, $_.Length)) }
+curl.exe -sI "http://$($web -replace '^https://','')" | Select-String -Pattern 'HTTP/|location' # debe redirigir a https
+curl.exe -sS "$web/api/cases/case-regular" | Select-Object -First 1 | ForEach-Object { $_.Substring(0, [Math]::Min(200, $_.Length)) }
+curl.exe -s -o NUL -w "caso inexistente: %{http_code} (esperado 404)`n" "$web/api/cases/case-unknown"
+curl.exe -s -o NUL -w "POST a la API: %{http_code} (esperado 403/405)`n" -X POST "$web/api/cases/case-regular"
 Write-Host "`nWEB: $web`nAPI: $api" -ForegroundColor Green
 Write-Host 'Registrá URL, commit y fecha en docs/audit/DEPLOYS.md y recorré el flujo en el navegador.'
