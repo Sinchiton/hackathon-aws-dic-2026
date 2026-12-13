@@ -41,3 +41,7 @@ dist/
 data/raw/
 *.mat
 *.hea
+
+# salidas de Playwright
+web/test-results/
+web/playwright-report/
