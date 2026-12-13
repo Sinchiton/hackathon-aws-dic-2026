@@ -6,3 +6,12 @@ license.workspace = true
 publish.workspace = true
 
 [dependencies]
+vitalgraph-core.workspace = true
+vitalgraph-evidence.workspace = true
+vitalgraph-model.workspace = true
+vitalgraph-aws-adapter = { path = "../aws-adapter" }
+lambda_http.workspace = true
+tokio.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true

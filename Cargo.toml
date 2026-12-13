@@ -25,3 +25,6 @@ sha2 = "0.10"
 vitalgraph-core = { path = "crates/core" }
 vitalgraph-exam-ecg = { path = "crates/exam-ecg" }
 vitalgraph-model = { path = "crates/model" }
+vitalgraph-evidence = { path = "crates/evidence" }
+lambda_http = "1.3"
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
