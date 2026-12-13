@@ -1,1 +1,18 @@
-//! vitalgraph-evidence: ver specs/MVP.md y docs/context/PLAN_VITALGRAPH.md.
+//! Motor local de evidencia ECG: exam-ecg -> model -> contratos de core.
+
+mod catalog;
+mod config;
+mod error;
+mod evidence_items;
+mod narrator;
+mod observations;
+mod pipeline;
+
+pub use catalog::{source_catalog, SOURCE_ID};
+pub use config::EvidenceConfig;
+pub use error::EvidenceError;
+pub use narrator::{Narrator, TemplateNarrator};
+pub use pipeline::{EvidenceEngine, EvidenceReport};
+
+#[cfg(test)]
+mod tests;
