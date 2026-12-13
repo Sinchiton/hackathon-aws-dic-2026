@@ -5,8 +5,10 @@ use vitalgraph_exam_ecg::AnalysisConfig;
 #[derive(Clone, Debug)]
 pub struct EvidenceConfig {
     pub analysis: AnalysisConfig,
-    /// Score no calibrado estrictamente mayor a este valor -> revisión.
-    pub review_score_threshold: f64,
+    /// Si es `Some`, sobreescribe el umbral del artefacto. Con `None` se usa
+    /// `ModelArtifact::decision_threshold` (el elegido en validación por `train`).
+    /// Score no calibrado mayor o igual al umbral -> revisión.
+    pub review_score_threshold: Option<f64>,
     /// Magnitud absoluta considerada cero al clasificar una contribución.
     pub contribution_tolerance: f64,
     pub method: String,
@@ -19,7 +21,7 @@ impl Default for EvidenceConfig {
     fn default() -> Self {
         Self {
             analysis: AnalysisConfig::default(),
-            review_score_threshold: 0.5,
+            review_score_threshold: None,
             contribution_tolerance: 1e-9,
             method: "logistic_regression_logit_contribution".into(),
             method_version: "v1".into(),
@@ -31,8 +33,9 @@ impl Default for EvidenceConfig {
 
 impl EvidenceConfig {
     pub(crate) fn validate(&self) -> Result<(), &'static str> {
-        if !self.review_score_threshold.is_finite()
-            || !(0.0..=1.0).contains(&self.review_score_threshold)
+        if self
+            .review_score_threshold
+            .is_some_and(|value| !value.is_finite() || !(0.0..=1.0).contains(&value))
         {
             return Err("review_score_threshold debe estar entre 0 y 1");
         }

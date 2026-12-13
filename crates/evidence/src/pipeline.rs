@@ -117,7 +117,11 @@ impl EvidenceEngine {
             fs_hz,
             &self.config,
         ));
-        let action = if model_prediction.score > self.config.review_score_threshold {
+        let threshold = self
+            .config
+            .review_score_threshold
+            .unwrap_or(artifact.decision_threshold);
+        let action = if model_prediction.score >= threshold {
             RecommendationAction::REVIEW
         } else {
             RecommendationAction::ROUTINE_REVIEW

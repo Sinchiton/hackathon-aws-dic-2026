@@ -52,7 +52,7 @@ impl AppState {
 }
 
 fn synthetic_model_artifact() -> Result<ModelArtifact, AppInitError> {
-    let artifact = ModelArtifact::new(
+    let artifact = ModelArtifact::new_with_threshold(
         "synthetic_fixture_v1",
         "synthetic-fixture-rhythm",
         "0.1.0",
@@ -63,6 +63,7 @@ fn synthetic_model_artifact() -> Result<ModelArtifact, AppInitError> {
         vec![1.0],
         vec![8.0],
         0.0,
+        0.9, // umbral de ingeniería de la fixture, no clínico
     )?;
     let serialized = serde_json::to_string(&artifact)?;
     Ok(ModelArtifact::from_json(&serialized)?)

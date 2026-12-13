@@ -28,19 +28,10 @@ Antes de convertir una fila en brief, contrastarla con `git log` (un snapshot vi
 
 ## Deuda generada
 
-- `train/metrics.rs`: `ratio()` devuelve 0.0 con denominador 0, así que un test sin positivos reporta
-  sensibilidad 0.0 en vez de "no definida" (engañoso). Pasar a `Option<f64>`/null y avisar en `metrics.json`.
-- `train/metrics.rs` + `model::predict`: `select_threshold` llama `predict` O(n²) y cada `predict`
-  re-verifica el checksum (SHA-256 + serde). Con Challenge 2017 (~1.700 en valid) será lento: exponer
-  una predicción ya verificada en `model` o cachear el scores.
-- `train`: split sin estratificar por clase (un test puede quedar sin positivos).
 - `exam-ecg`: `minimum_r_peaks` default 2 (muy bajo); validar el detector contra anotaciones reales.
 - `exam-lab`: el parser de rangos rechaza límites negativos; `Support` en rango ficticio es ambiguo.
-- INTEGRACIÓN: el umbral elegido en `train` (metrics.json) no viaja en `ModelArtifact`; `evidence` usa
-  `review_score_threshold=0.5` fijo. Agregar `decision_threshold` al artefacto y usarlo.
-- INTEGRACIÓN web<->api: `web` exige `signal` (array de números) y usa IDs fijos `synthetic-positive|negative|noise`
-  (ALLOWED_CASE_IDS en `web/src/api/client.ts`); la API debe devolver la señal de casos públicos/sintéticos y esos IDs,
-  o se ajusta el cliente. Verificar al mergear `r004-api`. `App.tsx` tiene líneas muy largas: legibilidad.
+- `web/src/App.tsx` tiene líneas larguísimas (legibilidad); partir en componentes cuando haya tiempo.
+- La API devuelve `signal` solo para casos reservados sintéticos/públicos con licencia; nunca para entrada de usuario.
 - `evidence`: unificar `Contribution`/`Prediction` de `core` y `model`; agregar versión del método.
 
 ## Hecho (últimas rondas)

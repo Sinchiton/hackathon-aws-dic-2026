@@ -18,7 +18,7 @@ fn pulse_train(intervals: &[usize], length: usize) -> Vec<f32> {
 }
 
 fn artifact(features: Vec<&str>, coefficients: Vec<f64>) -> ModelArtifact {
-    ModelArtifact::new(
+    ModelArtifact::new_with_threshold(
         "1",
         "synthetic-ecg",
         "0.1.0",
@@ -29,6 +29,7 @@ fn artifact(features: Vec<&str>, coefficients: Vec<f64>) -> ModelArtifact {
         vec![1.0; coefficients.len()],
         coefficients,
         0.0,
+        0.9, // umbral de ingeniería de la fixture, no clínico
     )
     .expect("artefacto sintético válido")
 }
