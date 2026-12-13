@@ -30,10 +30,7 @@ pub(crate) fn quality_evidence(
             end_sample: signal_len.saturating_sub(1),
             sampling_hz: fs_hz as f64,
         }),
-        claim: format!(
-            "Engineering quality score {:.3}; {}",
-            analysis.quality.score, analysis.quality.reason
-        ),
+        claim: analysis.quality.reason.clone(),
         direction: Direction::Uncertain,
         contribution: None,
         method: "quality_gate/v1".into(),
