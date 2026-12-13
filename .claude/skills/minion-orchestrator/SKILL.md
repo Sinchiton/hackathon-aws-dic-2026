@@ -33,6 +33,14 @@ Cada tarea necesita:
 - anclas de evidencia concretas (rutas, no "buscá por ahí");
 - comandos de validación concretos.
 
+**Propiedad por crate (VitalGraph).** Un slot = un crate/superficie: `crates/core`,
+`crates/exam-ecg`, `crates/model`+`train`, `crates/evidence`, `crates/api`+`aws-adapter`,
+`web/`, `infra/`. `Cargo.toml` raíz y `Cargo.lock` los toca **solo el orquestador** (o un slot
+dedicado y único). Paralelizables: `web/` con fixtures vs. AWS/modelo. **Un solo `cargo`
+(build/test/clippy) a la vez** en la laptop: los minions usan `cargo check -p <crate>`;
+el orquestador corre el gate completo al integrar. Cada brief cita el gate (G0–G4) que
+cierra y `specs/MVP.md`/`ecg-evidence-contracts` como contrato.
+
 Cuatro tareas buenas valen más que cinco vagas. **Nunca el mismo paquete a dos slots,
 aunque toquen métodos distintos**: auto-merge limpio es suerte, no garantía. Si una tarea
 depende de un slot vivo, diferir el cableado o elegir otra.

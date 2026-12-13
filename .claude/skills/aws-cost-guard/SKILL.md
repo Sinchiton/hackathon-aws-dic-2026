@@ -71,13 +71,26 @@ los premios.
 
 | Preferir | Evitar | Por qué |
 | --- | --- | --- |
-| Lambda, S3, DynamoDB on-demand, Amplify Hosting, API Gateway | EC2, RDS/Aurora provisionados, NAT Gateway | lo serverless cobra por uso; lo provisionado cobra por hora aunque nadie lo use |
+| Lambda Rust arm64, S3, CloudFront, API Gateway HTTP API | EC2, RDS/Aurora provisionados, NAT Gateway | lo serverless cobra por uso; lo provisionado cobra por hora aunque nadie lo use |
 | SageMaker training job corto + **batch transform o Serverless Inference** | endpoint de SageMaker en tiempo real 24/7 | el endpoint cobra por hora encendido |
 | Bedrock con modelos chicos (familia Nova Micro/Lite) y `max_tokens` acotado | modelos grandes sin límite | Nova Micro ronda US$0.035 / US$0.14 por 1M tokens de entrada/salida (dato de terceros: **verificar en la página de precios de Bedrock**) |
 | Athena sobre datos chicos en S3 (Parquet/particionado) | escanear datasets enormes | Athena cobra por datos escaneados |
 
 Estimar antes de crear: AWS Pricing (MCP o calculadora). Anotar la estimación en
 `docs/audit/COSTS.md`.
+
+## VitalGraph: controles específicos
+
+- **SageMaker training:** CPU, **una instancia**, `MaxRuntimeInSeconds` corto, sin GPU, sin
+  endpoint permanente ni notebook encendido. La cuota por defecto de `ml.m5.xlarge` en
+  training es **0**: pedirla/verificarla en H0 (G0). Anotar ARN, duración y costo del job.
+- **ECR:** lifecycle policy (conservar 1-2 imágenes); borrar imágenes de prueba.
+- **Bedrock** (P1 de ejecución temprana, pero real): modelo chico, `max_tokens` bajo, contexto
+  corto, sin streaming largo; plantilla de respaldo si falla o la cuota es 0. Cachear la
+  recomendación por caso (los casos son un set cerrado de IDs).
+- **Lambda Rust:** `arm64`, memoria mínima que cumpla p95; medir GB-s antes de prometer ahorro.
+- **CloudWatch:** retención 3 días, sin trazados ni prompts en logs.
+- **Apagado al concluir:** desactivar jobs/notebooks/endpoints de entrenamiento antes de H5.
 
 ## Denial of wallet
 

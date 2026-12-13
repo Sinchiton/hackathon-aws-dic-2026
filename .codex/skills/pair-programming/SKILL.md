@@ -19,8 +19,10 @@ tirón. Por defecto, modo `navigator`.
 ## Contexto del proyecto
 
 ```text
-src/backend/         Python 3.13, una Lambda con rutas, template.yaml de SAM, tests pytest
-src/frontend/        TypeScript + React + Vite (SPA), pnpm, tests Vitest/Playwright
+crates/              workspace Rust (core, exam-ecg, model, evidence, train, aws-adapter, api)
+web/                 TypeScript + React + Vite (SPA), pnpm, tests Vitest/Playwright
+infra/               template.yaml de SAM (BuildMethod rust-cargolambda)
+specs/MVP.md         contratos y aceptación
 aws-emulator-main/   referencia de solo lectura (emulador AWS), ruta absoluta en el brief
 docs/audit/          evidencia y decisiones
 docs/context/        reglas e idea de la hackathon
