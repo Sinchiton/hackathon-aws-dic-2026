@@ -28,11 +28,12 @@ Antes de convertir una fila en brief, contrastarla con `git log` (un snapshot vi
 
 ## Deuda generada
 
-- `exam-ecg`: `minimum_r_peaks` default 2 (muy bajo); validar el detector contra anotaciones reales.
-- `exam-lab`: el parser de rangos rechaza límites negativos; `Support` en rango ficticio es ambiguo.
-- `web/src/App.tsx` tiene líneas larguísimas (legibilidad); partir en componentes cuando haya tiempo.
-- La API devuelve `signal` solo para casos reservados sintéticos/públicos con licencia; nunca para entrada de usuario.
+- `exam-ecg`: el gate de calidad atrapa solo el 50 % del ruido del test (36 % en la extracción completa) y abstiene ~18 % de registros limpios; `minimum_r_peaks` default 2.
+- Umbral de decisión (0,753) maximiza F1 en validación: sensibilidad 0,53; decisión de producto pendiente (ver `threshold_curve`).
+- `exam-lab`: parser de rangos rechaza límites negativos; `Support` en rango ficticio es ambiguo.
 - `evidence`: unificar `Contribution`/`Prediction` de `core` y `model`; agregar versión del método.
+- Pendiente de AWS real: SageMaker, Bedrock, deploy, CORS/CSP en CloudFront, `cargo audit`/`pnpm audit` (freeze H4).
+- Guardrails de Bedrock no configurados (sin entrada libre; salida filtrada).
 
 ## Hecho (últimas rondas)
 
