@@ -17,5 +17,7 @@ serde_json.workspace = true
 thiserror.workspace = true
 
 [features]
-default = []
+# `aws` va por defecto: `sam build` compila el binario sin flags y debe incluir S3/Bedrock.
+# En local, sin VITALGRAPH_CASES_BUCKET, main usa fixtures (AppState::local).
+default = ["aws"]
 aws = ["vitalgraph-aws-adapter/aws"]

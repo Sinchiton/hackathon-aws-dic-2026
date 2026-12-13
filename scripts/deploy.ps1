@@ -12,7 +12,10 @@ param(
 $ErrorActionPreference = 'Stop'
 function Step($m) { Write-Host "`n== $m" -ForegroundColor Cyan }
 function Need($cmd) { if (-not (Get-Command $cmd -ErrorAction SilentlyContinue)) { throw "Falta '$cmd' en PATH (ver docs/audit/DEPLOY_CHECKLIST.md)" } }
-foreach ($c in 'aws', 'sam', 'cargo-lambda', 'pnpm') { Need $c }
+# cargo-lambda necesita zig; el paquete pip 'ziglang' lo instala fuera del PATH.
+$zig = python -c "import ziglang,os;print(os.path.dirname(ziglang.__file__))" 2>$null
+if ($zig -and (Test-Path $zig)) { $env:Path += ";$zig" }
+foreach ($c in 'aws', 'sam', 'cargo-lambda', 'pnpm', 'zig') { Need $c }
 
 Step 'Identidad AWS (confirmá que es la cuenta de la hackathon)'
 aws sts get-caller-identity --region $Region

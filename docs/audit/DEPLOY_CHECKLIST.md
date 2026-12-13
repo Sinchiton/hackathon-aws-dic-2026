@@ -8,7 +8,8 @@ Estado de cada ítem: `[ ]` pendiente · `[x]` hecho con evidencia en `docs/audi
 - [ ] Cuenta AWS nueva con Free plan, MFA en root, usuario/rol de trabajo (no usar root).
 - [ ] Budget alarm en US$5 y US$10 (Billing > Budgets). Región única, p. ej. `us-east-1`.
 - [ ] Credenciales locales: `aws configure sso` (o `aws configure`). **Nunca** pegarlas en el repo/chat.
-- [ ] Instalar: AWS CLI >= 2.x, SAM CLI, gitleaks (`winget install Amazon.AWSCLI Amazon.SAM-CLI Gitleaks.Gitleaks`).
+- [x] AWS CLI, SAM CLI y gitleaks ya instalados en esta máquina (reiniciá la terminal para que tomen el PATH). `sam validate --lint` OK; `gitleaks` limpio.
+- [x] `cargo lambda build --release --arm64 -p vitalgraph-api` compila (11 MB); zig viene del paquete pip `ziglang`.
 - [ ] `aws sts get-caller-identity` responde con la cuenta correcta.
 
 ## B. SageMaker y Bedrock (tú, con comandos de este repo)
