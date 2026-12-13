@@ -10,16 +10,22 @@ Proyecto para la hackathon AWS de Código Facilito: **11-dic-2026 17:00 → 14-d
 23:59 (UTC-6)**. Entregable: web app publicada en AWS con URL pública + repo público +
 video ≤ 5 min. Retos: 1 Copilotos (SageMaker + Bedrock) · 2 Inteligencia de Datos ·
 3 Impacto Social. Kiro **no es obligatorio** (no figura en las bases).
-**Reto y stack: sin elegir todavía.** Bases, fichas de los retos y decisión en
-`docs/context/CHALLENGE.md`. Hitos con fecha: skill `hackathon-hitos`.
+**Reto elegido: 1 Copilotos — producto VitalGraph AI** (copiloto de evidencia ECG, Rust-first,
+SageMaker + Bedrock; solo datos públicos). Plan: `docs/context/PLAN_VITALGRAPH.md` · alcance:
+`specs/MVP.md` · bases y decisión: `docs/context/CHALLENGE.md`. Hitos H0–H5 (horas efectivas)
+y gates G0–G4: skill `hackathon-hitos`. Límite duro de entrega: 14-dic 23:59 UTC-6.
 
 ## Mapa del repo
 
 ```text
-src/                   implementación viva (se crea al decidir el stack)
+crates/                workspace Rust: core · exam-ecg · exam-lab · model · evidence · train · aws-adapter · api
+web/                   React + TS + Vite
+infra/                 SAM / scripts reproducibles
+knowledge/ data/       referencias versionadas · manifests de datos (sin datos brutos)
+specs/                 alcance y aceptación (MVP.md)
 aws-emulator-main/     solo lectura — AWS Emulator local, nunca se edita
-docs/audit/            decisiones, discrepancias con el emulador, evidencia
-docs/context/          contexto de la hackathon: bases, reglas, criterios, idea elegida
+docs/audit/            decisiones (ADR), discrepancias con el emulador, costos, evidencia
+docs/context/          bases, reglas, criterios, PLAN_VITALGRAPH.md · docs/RESOURCES.md catálogo
 scripts/               launch-minion / monitor-minions + verificadores (gate sin build)
 .codex/                briefs, task board, skills de Codex
 .claude/               estas instrucciones + skills de Claude
@@ -52,24 +58,31 @@ Emulador:      aws-emulator-main (Rust, HTTPS 127.0.0.1:9297, cert autofirmado)
 Laptop:        Dell Inspiron 5402, i5-1135G7 4c/8t, 16 GB RAM, poco disco libre
                -> detalle en docs/context/ENTORNO_LAPTOP.md. MÁXIMO 3 minions en paralelo.
 Stack app:     ACEPTADO
-               backend  Python 3.13, una Lambda con rutas (arm64), API Gateway HTTP API, AWS SAM
-               frontend TypeScript + React + Vite (SPA estática), pnpm, Amplify Hosting
-               tests    pytest (+ moto o emulador) · Vitest · Playwright
+               backend  Rust estable (MSRV según aws-sdk-rust), cargo workspace, lambda_http,
+                        Lambda arm64 + API Gateway HTTP API, AWS SAM + cargo-lambda
+                        (ADR-0001: Rust completo; rollback a Python solo por ADR)
+               modelo   regresión logística en Rust (linfa-logistic/smartcore) entrenada en
+                        SageMaker (contenedor ECR o XGBoost integrado como fallback)
+               frontend TypeScript + React + Vite (SPA estática), pnpm, S3 + CloudFront (OAC)
+               tests    cargo test · Vitest · Playwright (moto no aplica: backend Rust)
 Cuenta AWS:    nueva en H0 con Free plan. SIN créditos de la hackathon (confirmado).
                Objetivo US$0 de plata propia; máximo absoluto ~US$10, último recurso.
                Crédito agotado = cuenta suspendida: revisar al cerrar cada hito (aws-cost-guard).
 Instalado:     Python 3.13.1, Node 22.13.1, git 2.47, codex-cli 0.177.1
-Falta:         AWS CLI >= 2.35, SAM CLI, gitleaks, gh, pnpm (Docker no, salvo pedido)
+Falta:         rustup (toolchain estable), cargo-lambda (+ zig), AWS CLI >= 2.35, SAM CLI,
+               gitleaks, gh, pnpm (Docker no, salvo pedido; ver ADR-0001 para la imagen de train)
 ```
 
 ## Política de build
 
 - Gate **nivel 1** (verificadores sin build + `git diff --check`): corre siempre.
 - Si el diff toca código fuente: compilar/testear el paquete tocado sin pedir permiso
-  (comando concreto: ver `verify-gates`, se completa al elegir stack).
+  (`cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets -- -D warnings`,
+  `cargo test --workspace --locked`; web: `pnpm typecheck && pnpm test`; ver `verify-gates`).
+  Un solo `cargo` a la vez en la laptop; `CARGO_TARGET_DIR` en la unidad con espacio.
 - Build completo, descargas de red e imágenes Docker: OK explícito del usuario.
 - El build del emulador desde fuente pide ~100 GB libres: **no lo hacemos**. Emulador con
-  timebox de 30 min en H0 (WSL primero); fallback `moto` (`aws-emulator-dev`).
+  timebox de 30 min en H0 (WSL primero); fallback: dobles propios + pruebas reales mínimas (`aws-emulator-dev`).
 
 ## Skills
 
@@ -84,6 +97,9 @@ Falta:         AWS CLI >= 2.35, SAM CLI, gitleaks, gh, pnpm (Docker no, salvo pe
 | Crear recursos AWS / elegir servicio o modelo | `aws-cost-guard` |
 | Revisar seguridad de un diff (23 amenazas) | `security-baseline` |
 | Configuración, credenciales, antes de push | `secrets-env` |
+| Usar aws-sdk-rust, lambda_http, cargo-lambda | `rust-aws-stack` |
+| Entrenar en SageMaker, artefacto del modelo | `sagemaker-rust-training` |
+| Contratos ECG, evidencia, abstención, Bedrock | `ecg-evidence-contracts` |
 | Reportar % de avance | `honest-progress` |
 | Cortar o retomar una sesión | `session-handoff` |
 

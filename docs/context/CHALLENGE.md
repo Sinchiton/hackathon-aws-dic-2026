@@ -1,7 +1,7 @@
 # CHALLENGE — Hackathon AWS desde Cero (Código Facilito + AWS)
 
 Fuente: reglamento (última actualización 09-dic-2026), FAQ y canal de retos del Discord,
-pegados por el usuario. **Reto: SIN ELEGIR.**
+pegados por el usuario. **Reto elegido: 1 Copilotos (VitalGraph AI).**
 
 ## Bases verificadas
 
@@ -85,8 +85,8 @@ sitio web, sin importar sus capacidades o condiciones de acceso?
 
 ## Decisión
 
-- Reto elegido: _sin elegir_
-- Problema concreto / pregunta que respondemos:
+- Reto elegido: **1 Copilotos inteligentes — VitalGraph AI** (`docs/context/PLAN_VITALGRAPH.md`, `specs/MVP.md`)
+- Problema concreto / pregunta que respondemos: una predicción ECG (FA / normal / otros / ruido) deja de ser un score opaco y pasa a ser una orientación auditable: señal real, mediciones localizadas, evidencia a favor y en contra, abstención y siguiente paso de revisión humana. Sin diagnóstico ni tratamiento
 - Equipo: **2 personas** (las dos se registran en la entrega final)
 - Créditos de la hackathon: **no habrá** (confirmado por los organizadores el 11-dic)
 - Presupuesto: **objetivo US$0**; máximo absoluto ~US$10 entre los dos, solo como último
@@ -97,9 +97,14 @@ sitio web, sin importar sus capacidades o condiciones de acceso?
   confirmar). Se prueba cada uno en H0 antes de elegir el reto (`aws-cost-guard`)
 - Si un servicio se bloquea: **se decide en el momento** entre A) pasar a plan pago con
   tope ~US$10 o B) plan B sin ese servicio (tabla de abajo)
-- Stack **ACEPTADO**: backend **Python 3.13** en una Lambda con rutas (arm64) + API Gateway
-  HTTP API · frontend **TypeScript + React + Vite** (SPA estática, pnpm) en Amplify Hosting ·
-  IaC **AWS SAM**
+- Stack **ACEPTADO (revisado 13-dic, ADR-0001)**: backend **Rust** (cargo workspace,
+  `lambda_http`, aws-sdk-rust, Lambda arm64 + API Gateway HTTP API, SAM + cargo-lambda) ·
+  modelo entrenado en **SageMaker** (regresión logística en Rust; fallback XGBoost integrado) ·
+  Bedrock (modelo chico) para redactar la recomendación, con plantilla de respaldo ·
+  frontend **TypeScript + React + Vite** (SPA estática, pnpm) en S3 + CloudFront
+- Bedrock: figura P1 en `specs/MVP.md`, pero el reto lo exige y el Free plan da crédito:
+  se ejecuta justo después del núcleo P0, con `max_tokens` acotado y fallback
+- Calendario: hitos en horas efectivas (H0–H5, ver `hackathon-hitos`); límite duro 14-dic 23:59
 - Laptop y límites: `docs/context/ENTORNO_LAPTOP.md` (máximo 3 minions)
 
 ### Plan B si el Free plan bloquea un servicio
