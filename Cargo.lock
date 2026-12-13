@@ -2488,6 +2488,7 @@ dependencies = [
  "tokio",
  "vitalgraph-core",
  "vitalgraph-evidence",
+ "vitalgraph-model",
 ]
 
 [[package]]
