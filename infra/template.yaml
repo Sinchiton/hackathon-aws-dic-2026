@@ -137,8 +137,10 @@ Resources:
           FrameOptions: {FrameOption: DENY, Override: true}
           ContentTypeOptions: {Override: true}
           ReferrerPolicy: {ReferrerPolicy: no-referrer, Override: true}
+          # CSP solo admite comodín a la izquierda; "*.execute-api.*.amazonaws.com" es inválido y bloquearía la API.
+          # No se puede fijar la URL exacta de la API sin crear un ciclo HttpApi<->CloudFront.
           ContentSecurityPolicy:
-            ContentSecurityPolicy: "default-src 'self'; connect-src 'self' https://*.execute-api.*.amazonaws.com; frame-ancestors 'none'"
+            ContentSecurityPolicy: "default-src 'self'; connect-src 'self' https://*.amazonaws.com; frame-ancestors 'none'"
             Override: true
 
   WebDistribution:
