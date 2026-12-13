@@ -183,3 +183,31 @@ fn real_cases_use_verified_model_and_quality_gates() {
         RecommendationAction::REVIEW
     );
 }
+
+#[tokio::test]
+async fn api_prefix_is_accepted_for_same_origin_routing() {
+    let state = Arc::new(AppState::local().expect("local state"));
+    let health = handler(request(Method::GET, "/api/health"), Arc::clone(&state))
+        .await
+        .expect("response");
+    assert_eq!(health.status(), 200);
+    let case = handler(
+        request(Method::GET, "/api/cases/case-regular"),
+        Arc::clone(&state),
+    )
+    .await
+    .expect("response");
+    assert_eq!(case.status(), 200);
+    for path in [
+        "/api",
+        "/api/",
+        "/apix/health",
+        "/api/api/health",
+        "/api/cases/../health",
+    ] {
+        let response = handler(request(Method::GET, path), Arc::clone(&state))
+            .await
+            .expect("response");
+        assert_eq!(response.status(), 404, "{path}");
+    }
+}

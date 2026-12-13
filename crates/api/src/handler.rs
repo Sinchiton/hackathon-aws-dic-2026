@@ -35,7 +35,7 @@ async fn dispatch(request: Request, state: Arc<AppState>) -> (Response<Body>, Se
         return (generic_response(400, "invalid_request"), security);
     }
 
-    let path = request.uri().path();
+    let path = strip_api_prefix(request.uri().path());
     if path == "/health" {
         return (
             json_response(
@@ -77,6 +77,15 @@ async fn dispatch(request: Request, state: Arc<AppState>) -> (Response<Body>, Se
         }
         Ok(None) => (not_found(), security),
         Err(_) => (generic_response(500, "internal_error"), security),
+    }
+}
+
+/// CloudFront reenvía `/api/*` sin reescribir la ruta (mismo origen que la web); se acepta el prefijo `/api`.
+fn strip_api_prefix(path: &str) -> &str {
+    match path.strip_prefix("/api") {
+        Some("") => "/",
+        Some(rest) if rest.starts_with('/') => rest,
+        _ => path,
     }
 }
 
