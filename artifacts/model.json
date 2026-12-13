@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.1",
+  "model_id": "vitalgraph-logistic-local",
+  "model_version": "0.1.0",
+  "feature_order": [
+    "mean_rr_seconds",
+    "sdnn_seconds",
+    "rmssd_seconds",
+    "coefficient_of_variation",
+    "pnn50"
+  ],
+  "target": "target",
+  "classes": [
+    "negative",
+    "positive"
+  ],
+  "means": [
+    1.2682723643180291,
+    0.5631045463659136,
+    0.768142818605484,
+    0.2571432359660916,
+    0.3849684034082857
+  ],
+  "std_devs": [
+    1.5723785584307324,
+    1.6456465635777402,
+    2.285275198824278,
+    0.3095717712199179,
+    0.3465299070935541
+  ],
+  "coefficients": [
+    -0.3808065375494193,
+    -0.06541825862873302,
+    -0.13585694140390742,
+    -0.26916988863153907,
+    1.744292758645381
+  ],
+  "intercept": -0.8643091741648069,
+  "decision_threshold": 0.5897887647275443,
+  "checksum_sha256": "cf786bc06bdb1a075cec2944c471c3661dc5695476e594fe310e62aaec1c2c98"
+}
