@@ -2,7 +2,7 @@ use super::*;
 
 fn synthetic_fixture() -> ModelArtifact {
     ModelArtifact::new(
-        "1",
+        "1.1",
         "synthetic-fixture",
         "0.1.0",
         vec!["f1".into(), "f2".into()],
@@ -44,6 +44,89 @@ fn checksum_and_feature_order_are_verified() {
         ModelArtifact::load_verified(&json, &wrong_order),
         Err(ModelError::FeatureOrderMismatch { .. })
     ));
+}
+
+#[test]
+fn decision_threshold_is_verified_and_included_in_checksum() {
+    let fixture = synthetic_fixture()
+        .with_decision_threshold(0.75)
+        .expect("umbral válido");
+    let mut value: serde_json::Value = serde_json::to_value(&fixture).expect("JSON");
+    value["decision_threshold"] = serde_json::json!(0.25);
+    let tampered = serde_json::to_string(&value).expect("JSON");
+    assert!(matches!(
+        ModelArtifact::from_json(&tampered),
+        Err(ModelError::ChecksumMismatch { .. })
+    ));
+
+    let mut invalid = fixture.clone();
+    invalid.decision_threshold = f64::NAN;
+    assert!(matches!(
+        invalid.verify(),
+        Err(ModelError::InvalidDecisionThreshold(_))
+    ));
+    invalid.decision_threshold = 1.01;
+    assert!(matches!(
+        invalid.verify(),
+        Err(ModelError::InvalidDecisionThreshold(_))
+    ));
+}
+
+#[test]
+fn schema_1_0_without_threshold_uses_engineering_default() {
+    #[derive(serde::Serialize)]
+    struct LegacyUnsigned<'a> {
+        schema_version: &'a str,
+        model_id: &'a str,
+        model_version: &'a str,
+        feature_order: &'a [String],
+        target: &'a str,
+        classes: &'a [String],
+        means: &'a [f64],
+        std_devs: &'a [f64],
+        coefficients: &'a [f64],
+        intercept: f64,
+    }
+
+    let fixture = synthetic_fixture();
+    let mut value: serde_json::Value = serde_json::to_value(&fixture).expect("JSON");
+    value["schema_version"] = serde_json::json!("1.0");
+    value
+        .as_object_mut()
+        .expect("objeto")
+        .remove("decision_threshold");
+    let payload = LegacyUnsigned {
+        schema_version: "1.0",
+        model_id: &fixture.model_id,
+        model_version: &fixture.model_version,
+        feature_order: &fixture.feature_order,
+        target: &fixture.target,
+        classes: &fixture.classes,
+        means: &fixture.means,
+        std_devs: &fixture.std_devs,
+        coefficients: &fixture.coefficients,
+        intercept: fixture.intercept,
+    };
+    use sha2::{Digest, Sha256};
+    value["checksum_sha256"] = serde_json::json!(format!(
+        "{:x}",
+        Sha256::digest(serde_json::to_vec(&payload).expect("payload"))
+    ));
+    let loaded = ModelArtifact::from_json(&serde_json::to_string(&value).expect("JSON"))
+        .expect("artefacto 1.0 compatible");
+    assert_eq!(loaded.schema_version, "1.0");
+    assert_eq!(loaded.decision_threshold, 0.5);
+}
+
+#[test]
+fn verified_model_reuses_verified_artifact_for_predictions() {
+    let fixture = synthetic_fixture();
+    let verified = fixture.clone().into_verified().expect("verificado");
+    assert_eq!(verified.artifact(), &fixture);
+    assert_eq!(
+        verified.predict(&[14.0, 6.0]).unwrap(),
+        fixture.predict(&[14.0, 6.0]).unwrap()
+    );
 }
 
 #[test]
