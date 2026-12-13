@@ -38,6 +38,9 @@ Antes de convertir una fila en brief, contrastarla con `git log` (un snapshot vi
 - `exam-lab`: el parser de rangos rechaza límites negativos; `Support` en rango ficticio es ambiguo.
 - INTEGRACIÓN: el umbral elegido en `train` (metrics.json) no viaja en `ModelArtifact`; `evidence` usa
   `review_score_threshold=0.5` fijo. Agregar `decision_threshold` al artefacto y usarlo.
+- INTEGRACIÓN web<->api: `web` exige `signal` (array de números) y usa IDs fijos `synthetic-positive|negative|noise`
+  (ALLOWED_CASE_IDS en `web/src/api/client.ts`); la API debe devolver la señal de casos públicos/sintéticos y esos IDs,
+  o se ajusta el cliente. Verificar al mergear `r004-api`. `App.tsx` tiene líneas muy largas: legibilidad.
 - `evidence`: unificar `Contribution`/`Prediction` de `core` y `model`; agregar versión del método.
 
 ## Hecho (últimas rondas)
