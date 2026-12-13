@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
-  "status": "catalog_only_not_downloaded",
+  "status": "challenge2017_downloaded_locally",
   "policy": {
-    "downloaded": false,
+    "downloaded": true,
     "raw_data_committed": false,
     "unverified_values": "PENDIENTE",
     "clinical_use": false
@@ -14,18 +14,18 @@
       "title": "PhysioNet/CinC Challenge 2017",
       "official_url": "https://physionet.org/content/challenge-2017/1.0.0/",
       "version": "1.0.0",
-      "doi": "PENDIENTE",
-      "license": "ODC-By 1.0",
-      "license_verification": "PENDIENTE: confirmar en la página oficial antes de descargar o redistribuir",
-      "attribution": "PhysioNet/CinC Challenge 2017; autores y organizadores: PENDIENTE",
+      "doi": "10.13026/d3hm-sf11",
+      "license": "Open Data Commons Attribution License v1.0 (ODC-By 1.0)",
+      "license_verification": "VERIFICADO 2026-12-13 en la página oficial physionet.org/content/challenge-2017/1.0.0/",
+      "attribution": "PhysioNet/Computing in Cardiology Challenge 2017 v1.0.0, DOI 10.13026/d3hm-sf11. Autores: PENDIENTE (completar desde la ficha oficial)",
       "permitted_files": [
-        "PENDIENTE: verificar en los términos oficiales qué archivos pueden copiarse, procesarse y redistribuirse"
+        "Uso y redistribución permitidos bajo ODC-By 1.0 con atribución; los datos brutos igual NO se versionan en este repo"
       ],
       "checksum": "PENDIENTE",
-      "download_status": "not_downloaded",
+      "download_status": "downloaded_local_not_committed",
       "split_design": {
         "unit": "record",
-        "group_key": "PENDIENTE: no se ha verificado un identificador de paciente en los metadatos",
+        "group_key": "record_id (no hay ID de paciente)",
         "method": "partición por registro, con train/validation/test disjuntos; no usar el test original privado como si fuera nuestro test",
         "leakage_controls": [
           "deduplicar por identificador de registro antes de partir",
@@ -33,7 +33,31 @@
           "ajustar normalización y cualquier umbral solo con train (validation solo para selección)",
           "mantener test intacto y no entrenar con sus etiquetas"
         ],
-        "residual_risk": "PENDIENTE: confirmar si varios registros pertenecen a la misma persona"
+        "residual_risk": "Sin identificador de paciente en los metadatos: el split es por registro; pueden existir varios registros de una misma persona (riesgo de fuga residual, se declara en el README). El test oficial del Challenge es privado: nuestro test no es el oficial."
+      },
+      "download": {
+        "url": "https://physionet-open.s3.amazonaws.com/challenge-2017/1.0.0/training2017.zip",
+        "bytes": 99226822,
+        "bytes_check": "coincide con Content-Length del servidor",
+        "sha256_computed_locally": "25fdbab36bb6724b66a4d2c26ff89f6b9d6ff87e6aed714d24cf5bf071cd1255",
+        "sha256_official": "PENDIENTE: PhysioNet no publica SHA256SUMS para este proyecto (404)",
+        "local_path_env": "CHALLENGE2017_DIR",
+        "committed_to_repo": false
+      },
+      "content": {
+        "records": 8528,
+        "sampling_hz": 300,
+        "leads": 1,
+        "duration_seconds": "9 a poco más de 60",
+        "format": "MATLAB V4 (.mat, int16, variable val) + cabecera WFDB (.hea), ganancia 1000/mV",
+        "labels_file": "REFERENCE.csv",
+        "class_counts": {
+          "N": 5050,
+          "A": 738,
+          "O": 2456,
+          "~": 284
+        },
+        "class_meaning": "N normal, A fibrilación auricular, O otro ritmo, ~ ruido"
       }
     },
     {

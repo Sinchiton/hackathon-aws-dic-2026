@@ -36,3 +36,8 @@ dist/
 .env
 .env.*
 !.env.example
+
+# datos brutos (licencia y tamaño): viven fuera del repo
+data/raw/
+*.mat
+*.hea
