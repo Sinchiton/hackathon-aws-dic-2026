@@ -15,6 +15,13 @@ Parameters:
   BedrockMaxTokens:
     Type: Number
     Default: 300
+  ArtifactKey:
+    Type: String
+    Default: model/model.json
+    Description: Clave en DataBucket del artefacto de modelo verificado (checksum SHA-256).
+
+Conditions:
+  UseBedrock: !Not [!Equals [!Ref BedrockModelId, '']]
 
 Globals:
   Function:
@@ -38,19 +45,36 @@ Resources:
       ReservedConcurrentExecutions: 5 # denial of wallet (aws-cost-guard)
       Environment:
         Variables:
-          CASES_BUCKET: !Ref DataBucket
+          VITALGRAPH_CASES_BUCKET: !Ref DataBucket
+          VITALGRAPH_ARTIFACT_KEY: !Ref ArtifactKey
+          VITALGRAPH_CORS_ORIGIN: !Sub 'https://${WebDistribution.DomainName}'
           BEDROCK_MODEL_ID: !Ref BedrockModelId
           BEDROCK_MAX_TOKENS: !Ref BedrockMaxTokens
           RUST_LOG: info
       Policies:
         - S3ReadPolicy:
             BucketName: !Ref DataBucket
+        - !If # solo el modelo configurado; sin comodines (least privilege)
+          - UseBedrock
+          - Statement:
+              - Effect: Allow
+                Action: [bedrock:InvokeModel]
+                Resource:
+                  - !Sub 'arn:${AWS::Partition}:bedrock:*::foundation-model/${BedrockModelId}'
+                  - !Sub 'arn:${AWS::Partition}:bedrock:*:${AWS::AccountId}:inference-profile/*${BedrockModelId}'
+          - !Ref AWS::NoValue
       Events:
         Cases:
           Type: HttpApi
           Properties:
             ApiId: !Ref HttpApi
             Path: /cases/{id}
+            Method: GET
+        Health:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /health
             Method: GET
 
   HttpApi:
@@ -151,6 +175,12 @@ Resources:
                 AWS:SourceArn: !Sub 'arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${WebDistribution}'
 
 Outputs:
+  DataBucketName:
+    Value: !Ref DataBucket
+  WebBucketName:
+    Value: !Ref WebBucket
+  DistributionId:
+    Value: !Ref WebDistribution
   WebUrl:
     Value: !Sub 'https://${WebDistribution.DomainName}'
   ApiUrl:

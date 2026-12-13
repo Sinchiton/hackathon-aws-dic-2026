@@ -1,0 +1,56 @@
+# Deploy único a AWS real (H4). Corre SOLO tras: sam validate OK, gates verdes, aws-cost-guard.
+# Uso: powershell -NoProfile -File scripts\deploy.ps1 -StackName vitalgraph -Region us-east-1 [-BedrockModelId <id>] [-Yes]
+# Nunca imprime ni guarda credenciales: usa el perfil/SSO ya configurado en la máquina.
+param(
+    [string]$StackName = 'vitalgraph',
+    [Parameter(Mandatory = $true)][string]$Region,
+    [string]$BedrockModelId = '',
+    [string]$ModelJson = 'artifacts\model.json',
+    [string]$CasesDir = 'data\cases',
+    [switch]$Yes
+)
+$ErrorActionPreference = 'Stop'
+function Step($m) { Write-Host "`n== $m" -ForegroundColor Cyan }
+function Need($cmd) { if (-not (Get-Command $cmd -ErrorAction SilentlyContinue)) { throw "Falta '$cmd' en PATH (ver docs/audit/DEPLOY_CHECKLIST.md)" } }
+foreach ($c in 'aws', 'sam', 'cargo-lambda', 'pnpm') { Need $c }
+
+Step 'Identidad AWS (confirmá que es la cuenta de la hackathon)'
+aws sts get-caller-identity --region $Region
+if (-not $Yes) {
+    $a = Read-Host 'Esto CREA recursos en AWS real. ¿Continuar? (escribí "si")'
+    if ($a -ne 'si') { throw 'Cancelado por el usuario.' }
+}
+Step 'Gates locales'
+powershell -NoProfile -File scripts\verify-line-limit.ps1
+cargo test --workspace --locked
+Push-Location web; pnpm install --frozen-lockfile; pnpm typecheck; pnpm test; Pop-Location
+
+Step 'sam validate + build'
+sam validate --lint --template-file infra\template.yaml --region $Region
+sam build --template-file infra\template.yaml
+Step 'sam deploy'
+sam deploy --stack-name $StackName --region $Region --resolve-s3 --capabilities CAPABILITY_IAM `
+    --no-confirm-changeset --no-fail-on-empty-changeset `
+    --parameter-overrides "BedrockModelId=$BedrockModelId" --tags project=hackathonaws
+
+function Out($k) { aws cloudformation describe-stacks --stack-name $StackName --region $Region --query "Stacks[0].Outputs[?OutputKey=='$k'].OutputValue" --output text }
+$api = Out 'ApiUrl'; $web = Out 'WebUrl'; $bucket = Out 'DataBucketName'; $webBucket = Out 'WebBucketName'; $dist = Out 'DistributionId'
+
+Step 'Subir artefacto y casos reservados al bucket privado'
+if (Test-Path $ModelJson) { aws s3 cp $ModelJson "s3://$bucket/model/model.json" --region $Region } else { Write-Warning "No existe $ModelJson" }
+if (Test-Path $CasesDir) { aws s3 sync $CasesDir "s3://$bucket/cases/" --region $Region --delete }
+
+Step 'Build y publicación del front'
+Push-Location web
+$env:VITE_API_BASE_URL = $api
+pnpm build
+aws s3 sync dist "s3://$webBucket/" --region $Region --delete
+Pop-Location
+aws cloudfront create-invalidation --distribution-id $dist --paths '/*' | Out-Null
+
+Step 'Smoke test'
+curl.exe -sS "$api/health"
+curl.exe -sI "$web" | Select-String -Pattern 'HTTP/|strict-transport|x-frame|content-security'
+curl.exe -sS "$api/cases/case-regular" | Select-Object -First 1 | ForEach-Object { $_.Substring(0, [Math]::Min(200, $_.Length)) }
+Write-Host "`nWEB: $web`nAPI: $api" -ForegroundColor Green
+Write-Host 'Registrá URL, commit y fecha en docs/audit/DEPLOYS.md y recorré el flujo en el navegador.'
