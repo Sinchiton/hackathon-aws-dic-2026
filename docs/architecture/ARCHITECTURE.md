@@ -1,7 +1,7 @@
 # Arquitectura VitalGraph AI
 
-Estado: **diseño**. Lo marcado `[local]` existe en `develop` y está probado con datos
-sintéticos; lo marcado `[pendiente AWS]` se configura al final (G0, SageMaker, Bedrock, deploy).
+Estado al 2026-12-13: todo lo marcado `[local]` existe en `develop` y está probado en local con **datos reales públicos**
+(Challenge 2017) o dobles; lo marcado `[pendiente AWS]` no se ejecutó nunca contra AWS real.
 
 ```mermaid
 flowchart LR
@@ -20,10 +20,12 @@ flowchart LR
 
 | Componente | Estado |
 | --- | --- |
-| core, exam-ecg, model, web (fixtures) | `[local]` |
-| evidence, train, exam-lab | `[local]` en curso (ronda r003) |
-| api, aws-adapter, plantilla SAM | borrador; sin validar (`sam` no instalado) |
-| SageMaker real, Bedrock real, deploy | `[pendiente AWS]` |
+| core, exam-ecg, exam-lab, model, evidence, train, ingest | `[local]` con datos reales (ver `docs/audit/METRICS.md`) |
+| api (rutas `/health`, `/cases/{id}`), web, casos reales con atribución | `[local]` probados por HTTP real; E2E de navegador en r007 |
+| aws-adapter: `S3ObjectStore`, `BedrockNarrator`, `ArtifactLoader` | `[local]` compilan y pasan con dobles; `[pendiente AWS]` ejecución real |
+| plantilla SAM (`infra/template.yaml`) | `sam validate --lint` OK; **no desplegada** |
+| Lambda arm64 | compila con `cargo lambda build --arm64` (≈11 MB); no ejecutada en AWS |
+| SageMaker real, Bedrock real, deploy | `[pendiente AWS]` (requiere credenciales; ver `DEPLOY_CHECKLIST.md`) |
 
 Reglas del diseño: sin upload (solo IDs permitidos), sin endpoint de SageMaker permanente,
 sin trazados ni prompts en logs, `TemplateNarrator` si Bedrock falla o no está habilitado.

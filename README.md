@@ -106,7 +106,6 @@ Instalación de herramientas: [`docs/context/SETUP_HERRAMIENTAS.md`](docs/contex
 crates/       core · exam-ecg · exam-lab · model · evidence · train · aws-adapter · api
 web/          React + TS
 infra/        IaC (SAM) y scripts reproducibles
-knowledge/    referencias y políticas versionadas
 data/         manifests (sin datos brutos ni credenciales)
 specs/        alcance y aceptación (MVP.md)
 docs/         RESOURCES.md, context/, audit/ (decisiones, costos, gaps)
