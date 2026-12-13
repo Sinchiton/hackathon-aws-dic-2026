@@ -86,3 +86,8 @@ tratamientos ni prioridad clínica automática. Detalle: skill `ecg-evidence-con
 Correr `cargo fmt`, `clippy`, `test`, E2E, escaneo de secretos y licencias. Medir antes de
 afirmar reducción de costo, latencia o tokens. **No marcar un hito terminado con mocks.**
 No introducir servicios o librerías solo para inflar el puntaje.
+
+## Skills y overlay personal
+
+Las skills base (`.claude/skills/`, `.codex/skills/`) se cambian solo por rama revisada. Lo personal va en `.local/` (ignorado) y los formatos
+de otros LLMs se generan con `scripts/sync-skills.ps1`. Detalle y flujo para promover mejoras: `docs/SKILLS.md`.
