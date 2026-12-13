@@ -14,9 +14,11 @@ pub(crate) fn record_for_group<'a>(
 }
 
 pub(crate) fn should_abstain(record: Option<&ClassRecord>) -> bool {
-    record.is_some_and(|record| {
-        !record.fit_for_analysis || record.abstain_reason.is_some() || record.class == "~"
-    })
+    record.is_some_and(|record| !record.fit_for_analysis)
+}
+
+pub(crate) fn should_abstain_label_assisted(record: Option<&ClassRecord>) -> bool {
+    should_abstain(record) || record.is_some_and(|record| record.class == "~")
 }
 
 pub(crate) fn class_label(record: &ClassRecord) -> u8 {
@@ -30,6 +32,7 @@ pub(crate) fn evaluate_classes(
     test_groups: &BTreeSet<String>,
     threshold: f64,
     abstention_margin: Option<f64>,
+    label_assisted: bool,
 ) -> Result<BTreeMap<String, ClassMetrics>, TrainError> {
     let mut output = REAL_CLASSES
         .into_iter()
@@ -48,7 +51,12 @@ pub(crate) fn evaluate_classes(
         };
         metrics.count += 1;
         let score = artifact.predict(&sample.features)?.score;
-        let abstained = should_abstain(Some(record))
+        let label_abstained = if label_assisted {
+            should_abstain_label_assisted(Some(record))
+        } else {
+            should_abstain(Some(record))
+        };
+        let abstained = label_abstained
             || abstention_margin
                 .is_some_and(|margin| margin > 0.0 && (score - threshold).abs() < margin);
         if abstained {

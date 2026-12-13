@@ -4,8 +4,9 @@ use serde::{Deserialize, Serialize};
 use vitalgraph_model::ModelArtifact;
 
 use crate::{
-    class_metrics::{record_for_group, should_abstain},
+    class_metrics::{record_for_group, should_abstain, should_abstain_label_assisted},
     metrics_math::{add_prediction, auc, classification_metrics, rate},
+    quality_eval::QualityGateEvaluation,
     ClassRecord, Sample, TrainError,
 };
 
@@ -59,6 +60,7 @@ pub struct ThresholdMetrics {
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct SetMetrics {
+    pub abstention_source: String,
     pub count: usize,
     pub positive_count: usize,
     pub negative_count: usize,
@@ -91,9 +93,19 @@ pub struct MetricsReport {
     pub valid: SetMetrics,
     pub test: SetMetrics,
     pub test_class_metrics: BTreeMap<String, ClassMetrics>,
+    pub label_assisted: LabelAssistedEvaluation,
+    pub quality_gate_eval: QualityGateEvaluation,
     pub threshold_curve: Vec<ThresholdMetrics>,
     pub abstention_policy: String,
     pub disclaimer: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct LabelAssistedEvaluation {
+    pub abstention_source: String,
+    pub train: SetMetrics,
+    pub valid: SetMetrics,
+    pub test: SetMetrics,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -116,6 +128,7 @@ pub(crate) fn evaluate_set(
         &BTreeSet::new(),
         threshold,
         abstention_margin,
+        false,
     )
 }
 
@@ -126,6 +139,7 @@ pub(crate) fn evaluate_set_with_annotations(
     groups: &BTreeSet<String>,
     threshold: f64,
     abstention_margin: Option<f64>,
+    label_assisted: bool,
 ) -> Result<SetMetrics, TrainError> {
     let mut all_scored = Vec::with_capacity(samples.len());
     let mut covered_scored = Vec::with_capacity(samples.len());
@@ -138,7 +152,11 @@ pub(crate) fn evaluate_set_with_annotations(
         };
         let margin_abstains = abstention_margin
             .is_some_and(|margin| margin > 0.0 && (scored.score - threshold).abs() < margin);
-        let annotated_abstains = should_abstain(record_for_group(records, &sample.group_id));
+        let annotated_abstains = if label_assisted {
+            should_abstain_label_assisted(record_for_group(records, &sample.group_id))
+        } else {
+            should_abstain(record_for_group(records, &sample.group_id))
+        };
         let abstains = margin_abstains || annotated_abstains;
         all_scored.push(scored);
         add_prediction(
@@ -177,6 +195,11 @@ pub(crate) fn evaluate_set_with_annotations(
     Ok(SetMetrics::from_classifications(
         count,
         positive_count,
+        if label_assisted {
+            "label_assisted"
+        } else {
+            "quality_gate"
+        },
         classification_metrics(covered_matrix, auc(&covered_scored)),
         classification_metrics(all_matrix, auc(&all_scored)),
     ))
@@ -186,6 +209,7 @@ impl SetMetrics {
     fn from_classifications(
         count: usize,
         positive_count: usize,
+        abstention_source: &str,
         covered: ClassificationMetrics,
         with_abstentions_counted: ClassificationMetrics,
     ) -> Self {
@@ -193,6 +217,7 @@ impl SetMetrics {
         let abstained_count = count.saturating_sub(evaluated_count);
         let negative_count = count.saturating_sub(positive_count);
         Self {
+            abstention_source: abstention_source.to_owned(),
             count,
             positive_count,
             negative_count,

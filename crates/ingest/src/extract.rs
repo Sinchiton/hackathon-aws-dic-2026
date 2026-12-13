@@ -77,12 +77,13 @@ fn process_reference(
                 label_for(reference.class),
                 &analysis.features,
             )?;
-            output.write_class(
+            output.write_class_with_noise_ratio(
                 &reference.id,
                 reference.class,
                 analysis.quality.score,
                 true,
                 None,
+                analysis.quality.noise_ratio,
             )?;
             increment_count(summary, &class_key, CountKind::Analyzed)?;
             summary.totals.analyzed += 1;
@@ -93,13 +94,19 @@ fn process_reference(
                 .abstain_reason
                 .as_deref()
                 .unwrap_or("Abstención: faltan features requeridas para análisis.");
-            write_abstention(output, reference, analysis.quality.score, reason)?;
+            write_abstention(
+                output,
+                reference,
+                analysis.quality.score,
+                reason,
+                analysis.quality.noise_ratio,
+            )?;
             increment_count(summary, &class_key, CountKind::Abstained)?;
             summary.totals.abstained += 1;
         }
         Err(error) => {
             let reason = format!("Abstención por entrada: {error}");
-            write_abstention(output, reference, 0.0, &reason)?;
+            write_abstention(output, reference, 0.0, &reason, None)?;
             increment_count(summary, &class_key, CountKind::Abstained)?;
             summary.totals.abstained += 1;
         }
@@ -112,8 +119,16 @@ fn write_abstention(
     reference: &ReferenceRecord,
     score: f32,
     reason: &str,
+    noise_ratio: Option<f32>,
 ) -> Result<(), IngestError> {
-    output.write_class(&reference.id, reference.class, score, false, Some(reason))?;
+    output.write_class_with_noise_ratio(
+        &reference.id,
+        reference.class,
+        score,
+        false,
+        Some(reason),
+        noise_ratio,
+    )?;
     Ok(())
 }
 

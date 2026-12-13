@@ -74,7 +74,7 @@ fn escribe_csv_con_orden_de_columnas_contrato() {
         .write_feature("A00001", 1, &features)
         .expect("feature");
     output
-        .write_class("A00001", crate::RecordClass::Atrial, 0.9, true, None)
+        .write_class_with_noise_ratio("A00001", crate::RecordClass::Atrial, 0.9, true, None, None)
         .expect("class");
     let summary = crate::Summary {
         by_class: Default::default(),

@@ -158,6 +158,41 @@ fn classes_csv_parses_non_analyzable_records() {
     assert_eq!(classes.records[0].quality_score, Some(0.91));
     assert!(!classes.records[1].fit_for_analysis);
     assert_eq!(classes.records[1].abstain_reason.as_deref(), Some("ruido"));
+    assert_eq!(classes.records[0].noise_ratio, None);
+}
+
+#[test]
+fn classes_csv_accepts_optional_noise_ratio_at_the_end() {
+    let classes = ClassDataset::from_csv(
+        "group_id,class,quality_score,fit_for_analysis,abstain_reason,noise_ratio\n\
+         g-a,A,0.91,true,,0.14\n\
+         g-noise,~,0.12,false,ruido,\n",
+    )
+    .unwrap();
+    assert_eq!(classes.records[0].noise_ratio, Some(0.14));
+    assert_eq!(classes.records[1].noise_ratio, None);
+}
+
+#[test]
+fn quality_gate_abstention_does_not_depend_on_noisy_label() {
+    let usable = ClassRecord {
+        group_id: "g".into(),
+        class: "N".into(),
+        quality_score: Some(0.8),
+        fit_for_analysis: true,
+        abstain_reason: None,
+        noise_ratio: Some(0.2),
+    };
+    let mut relabeled = usable.clone();
+    relabeled.class = "~".into();
+    assert_eq!(
+        crate::class_metrics::should_abstain(Some(&usable)),
+        crate::class_metrics::should_abstain(Some(&relabeled))
+    );
+    assert!(!crate::class_metrics::should_abstain(Some(&usable)));
+    assert!(crate::class_metrics::should_abstain_label_assisted(Some(
+        &relabeled
+    )));
 }
 
 #[test]
@@ -174,6 +209,7 @@ fn report_contains_auc_curve_classes_weights_and_disclaimer() {
             quality_score: Some(0.9),
             fit_for_analysis: true,
             abstain_reason: None,
+            noise_ratio: None,
         })
         .collect();
     dataset.class_records.push(ClassRecord {
@@ -182,6 +218,7 @@ fn report_contains_auc_curve_classes_weights_and_disclaimer() {
         quality_score: Some(0.1),
         fit_for_analysis: false,
         abstain_reason: Some("ruido".into()),
+        noise_ratio: Some(1.2),
     });
     let trained = train(&dataset, &TrainConfig::default()).unwrap();
     assert_eq!(trained.metrics.threshold_curve.len(), 21);
@@ -195,6 +232,15 @@ fn report_contains_auc_curve_classes_weights_and_disclaimer() {
     );
     assert!(trained.metrics.disclaimer.contains("no clínico"));
     assert!(trained.metrics.test.count >= trained.metrics.test.evaluated_count);
+    assert_eq!(trained.metrics.test.abstention_source, "quality_gate");
+    assert_eq!(
+        trained.metrics.label_assisted.abstention_source,
+        "label_assisted"
+    );
+    assert_eq!(
+        trained.metrics.quality_gate_eval.by_class.len(),
+        crate::class_metrics::REAL_CLASSES.len()
+    );
 }
 
 #[test]
