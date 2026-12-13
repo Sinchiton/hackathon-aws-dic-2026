@@ -1,6 +1,6 @@
 import type { CaseData } from '../types'
 
-export const ALLOWED_CASE_IDS = ['synthetic-positive', 'synthetic-negative', 'synthetic-noise'] as const
+export const ALLOWED_CASE_IDS = ['case-irregular', 'case-regular', 'case-noisy'] as const
 export type AllowedCaseId = (typeof ALLOWED_CASE_IDS)[number]
 
 export type CaseLoad =

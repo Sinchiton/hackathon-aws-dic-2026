@@ -1,8 +1,11 @@
 import type { CaseFixture } from './types'
 
+// IDs permitidos por la API (crates/aws-adapter): positivo=irregular, negativo=regular, ruido=noisy.
+export const CASE_IDS = { positive: 'case-irregular', negative: 'case-regular', noise: 'case-noisy' } as const
+
 const source = (id: string, title: string, section: string) => ({
   id, title, url: 'https://physionet.org/content/challenge-2017/1.0.0/', year: 2017,
-  section, review_status: 'reviewed' as const, license_reuse_status: 'ODC-BY 1.0; metadata only',
+  section, review_status: 'PENDIENTE', license_reuse_status: 'ODC-BY 1.0; metadata only',
 })
 
 const signal = (kind: 'positive' | 'negative' | 'noise') => Array.from({ length: 180 }, (_, i) => {
@@ -27,7 +30,7 @@ const makeFixture = (kind: 'positive' | 'negative' | 'noise'): CaseFixture => {
     { id: 'ev-uncertain', locator: loc(0, 179), claim: 'A single synthetic lead cannot establish a clinical conclusion.', direction: 'uncertain' as const, method: 'scope_guard@v1', source_ids: ['src-physionet'], limitations: ['Research fixture; no patient data or diagnosis.'] },
   ]
   return {
-    id: `synthetic-${kind}`, label: kind === 'positive' ? 'Pattern present' : kind === 'negative' ? 'Pattern not detected' : 'Low quality / noise',
+    id: CASE_IDS[kind], label: kind === 'positive' ? 'Pattern present' : kind === 'negative' ? 'Pattern not detected' : 'Low quality / noise',
     summary: kind === 'positive' ? 'Irregular synthetic rhythm pattern' : kind === 'negative' ? 'Regular synthetic rhythm pattern' : 'Signal quality gate triggered',
     exam: { id: `exam-${kind}`, kind: 'ecg', provenance: 'synthetic', schema_version: 'v1', payload_ref: `fixture://${kind}`, modality: { name: 'ECG', leads: ['lead-I'], sampling_hz: 250 } },
     signal: signal(kind), prediction: { model_id: 'vitalgraph-baseline', model_version: 'fixture-v1', target: 'rhythm_pattern', score: kind === 'positive' ? 1.24 : kind === 'negative' ? -1.07 : 0, score_kind: 'raw_score', quality: abstain ? 'poor' : 'good', abstain_reason: abstain ? 'noise' : undefined, features: ['rhythm_regularity'], contributions: abstain ? [] : [support] },

@@ -12,7 +12,7 @@ describe('case API client', () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify(FIXTURES[0]), { status: 200 })))
     const result = await fetchCase(FIXTURES[0].id)
     expect(result.id).toBe(FIXTURES[0].id)
-    expect(fetch).toHaveBeenCalledWith('https://api.example.test/cases/synthetic-positive', { signal: undefined })
+    expect(fetch).toHaveBeenCalledWith('https://api.example.test/cases/case-irregular', { signal: undefined })
   })
 
   it('surfaces a 404 so callers can use the fixture', async () => {
@@ -24,7 +24,7 @@ describe('case API client', () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')))
     const result = await loadCase(FIXTURES[2].id, FIXTURES[2])
     expect(result.source).toBe('fixture')
-    expect(result.data.id).toBe('synthetic-noise')
+    expect(result.data.id).toBe('case-noisy')
     if (result.source === 'fixture') expect(result.reason).toBe('offline')
   })
 })
