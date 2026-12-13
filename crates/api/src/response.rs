@@ -10,6 +10,9 @@ pub struct CaseResponse {
     pub case_id: String,
     pub exam: Exam,
     pub signal: Vec<f32>,
+    pub attribution: Option<String>,
+    pub source_record: Option<String>,
+    pub reference_class: Option<String>,
     pub observations: Vec<Observation>,
     pub prediction: Option<Prediction>,
     pub evidence: Vec<EvidenceItem>,
@@ -31,12 +34,18 @@ impl CaseResponse {
     pub fn from_report(
         report: vitalgraph_evidence::EvidenceReport,
         signal: Vec<f32>,
+        attribution: Option<String>,
+        source_record: Option<String>,
+        reference_class: Option<String>,
         narrative: String,
     ) -> Self {
         Self {
             case_id: report.case_id,
             exam: report.exam,
             signal,
+            attribution,
+            source_record,
+            reference_class,
             observations: report.observations,
             prediction: report.prediction,
             evidence: report.evidence,
