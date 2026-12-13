@@ -7,17 +7,17 @@ use std::path::{Component, Path, PathBuf};
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
-#[cfg(feature = "aws")]
 mod artifact_loader;
 #[cfg(feature = "aws")]
 mod bedrock;
+mod case_repository;
 #[cfg(feature = "aws")]
 mod s3;
 
-#[cfg(feature = "aws")]
 pub use artifact_loader::ArtifactLoader;
 #[cfg(feature = "aws")]
 pub use bedrock::{BedrockNarrator, DEFAULT_MAX_TOKENS};
+pub use case_repository::{ObjectStoreCaseRepository, MAX_CASE_SAMPLES};
 #[cfg(feature = "aws")]
 pub use s3::{S3ObjectStore, DEFAULT_MAX_OBJECT_BYTES};
 
@@ -29,8 +29,16 @@ pub const ALLOWED_CASE_IDS: [&str; 3] = [CASE_REGULAR, CASE_IRREGULAR, CASE_NOIS
 #[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
 pub struct CaseRecord {
     pub id: String,
+    #[serde(rename = "signal_mv", alias = "signal")]
     pub signal: Vec<f32>,
+    #[serde(rename = "sampling_hz", alias = "fs_hz")]
     pub fs_hz: f32,
+    #[serde(default)]
+    pub attribution: Option<String>,
+    #[serde(default)]
+    pub source_record: Option<String>,
+    #[serde(default)]
+    pub reference_class: Option<String>,
 }
 
 impl CaseRecord {
@@ -55,6 +63,8 @@ pub enum AdapterError {
     InvalidConfiguration,
     #[error("objeto no encontrado")]
     ObjectNotFound,
+    #[error("caso reservado inválido")]
+    InvalidCase,
     #[error("artefacto no es UTF-8 válido")]
     ArtifactEncoding,
     #[error("artefacto de modelo inválido")]
@@ -162,6 +172,9 @@ pub fn fixture_repository() -> InMemoryCaseRepository {
                 .map(|index| if index % 2 == 0 { 1.0 } else { -1.0 })
                 .collect(),
             fs_hz: 100.0,
+            attribution: None,
+            source_record: None,
+            reference_class: None,
         },
     ])
 }
@@ -171,6 +184,9 @@ fn pulse_case(id: &str, intervals: &[usize], length: usize) -> CaseRecord {
         id: id.into(),
         signal: pulse_train(intervals, length),
         fs_hz: 100.0,
+        attribution: None,
+        source_record: None,
+        reference_class: None,
     }
 }
 
