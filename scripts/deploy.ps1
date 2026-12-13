@@ -7,7 +7,8 @@ param(
     [string]$BedrockModelId = '',
     [string]$ModelJson = 'artifacts\model.json',
     [string]$CasesDir = 'data\cases',
-    [switch]$Yes
+    [switch]$Yes,
+    [switch]$DryRun # solo gates, validate y build; NO crea nada en AWS ni pide credenciales
 )
 $ErrorActionPreference = 'Stop'
 function Step($m) { Write-Host "`n== $m" -ForegroundColor Cyan }
@@ -16,10 +17,13 @@ function Need($cmd) { if (-not (Get-Command $cmd -ErrorAction SilentlyContinue))
 $zig = python -c "import ziglang,os;print(os.path.dirname(ziglang.__file__))" 2>$null
 if ($zig -and (Test-Path $zig)) { $env:Path += ";$zig" }
 foreach ($c in 'aws', 'sam', 'cargo-lambda', 'pnpm', 'zig') { Need $c }
+if ($DryRun) { Write-Host 'DRY RUN: no se tocará AWS.' -ForegroundColor Yellow }
 
+if (-not $DryRun) {
 Step 'Identidad AWS (confirmá que es la cuenta de la hackathon)'
 aws sts get-caller-identity --region $Region
-if (-not $Yes) {
+}
+if (-not $Yes -and -not $DryRun) {
     $a = Read-Host 'Esto CREA recursos en AWS real. ¿Continuar? (escribí "si")'
     if ($a -ne 'si') { throw 'Cancelado por el usuario.' }
 }
@@ -31,6 +35,7 @@ Push-Location web; pnpm install --frozen-lockfile; pnpm typecheck; pnpm test; Po
 Step 'sam validate + build'
 sam validate --lint --template-file infra\template.yaml --region $Region
 sam build --template-file infra\template.yaml
+if ($DryRun) { Write-Host 'DRY RUN completo: gates, validate y build OK. Nada se desplegó.' -ForegroundColor Green; return }
 Step 'sam deploy'
 sam deploy --stack-name $StackName --region $Region --resolve-s3 --capabilities CAPABILITY_IAM `
     --no-confirm-changeset --no-fail-on-empty-changeset `
