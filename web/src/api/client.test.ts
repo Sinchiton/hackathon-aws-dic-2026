@@ -1,0 +1,30 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { fetchCase, loadCase } from './client'
+import { FIXTURES } from '../fixtures'
+
+describe('case API client', () => {
+  beforeEach(() => {
+    vi.stubEnv('VITE_API_BASE_URL', 'https://api.example.test')
+    vi.restoreAllMocks()
+  })
+
+  it('loads an allowed case from the API', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify(FIXTURES[0]), { status: 200 })))
+    const result = await fetchCase(FIXTURES[0].id)
+    expect(result.id).toBe(FIXTURES[0].id)
+    expect(fetch).toHaveBeenCalledWith('https://api.example.test/cases/synthetic-positive', { signal: undefined })
+  })
+
+  it('surfaces a 404 so callers can use the fixture', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('', { status: 404 })))
+    await expect(fetchCase(FIXTURES[0].id)).rejects.toThrow('404')
+  })
+
+  it('falls back on network errors and labels the source', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')))
+    const result = await loadCase(FIXTURES[2].id, FIXTURES[2])
+    expect(result.source).toBe('fixture')
+    expect(result.data.id).toBe('synthetic-noise')
+    if (result.source === 'fixture') expect(result.reason).toBe('offline')
+  })
+})
