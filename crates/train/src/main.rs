@@ -5,7 +5,7 @@ use std::{
 };
 
 use vitalgraph_train::{
-    generate_synthetic_csv, CsvDataset, SyntheticConfig, TrainConfig, TrainError,
+    generate_synthetic_csv, ClassDataset, CsvDataset, SyntheticConfig, TrainConfig, TrainError,
 };
 
 fn main() {
@@ -41,16 +41,26 @@ fn run_train(args: &[String]) -> Result<(), TrainError> {
         Some(path) => PathBuf::from(path),
         None => find_csv(&PathBuf::from(&channel))?,
     };
+    let classes_path = value(args, "--classes").map(PathBuf::from).or_else(|| {
+        let candidate = input.with_file_name("classes.csv");
+        candidate.is_file().then_some(candidate)
+    });
     let mut dataset = CsvDataset::from_path(&input)?;
-    let provenance = value(args, "--data-provenance")
-        .or_else(|| env::var("VITALGRAPH_DATA_PROVENANCE").ok())
-        .or_else(|| {
-            let marker = provenance_path(&input);
-            fs::read_to_string(marker)
-                .ok()
-                .map(|value| value.trim().to_owned())
-        });
-    if let Some(provenance) = provenance.filter(|value| !value.is_empty()) {
+    if let Some(classes_path) = classes_path {
+        dataset = dataset.with_classes(ClassDataset::from_path(&classes_path)?.records);
+    }
+    let explicit_provenance =
+        value(args, "--data-provenance").or_else(|| env::var("VITALGRAPH_DATA_PROVENANCE").ok());
+    let provenance = explicit_provenance.clone().or_else(|| {
+        let marker = provenance_path(&input);
+        fs::read_to_string(marker)
+            .ok()
+            .map(|value| value.trim().to_owned())
+    });
+    if let Some(provenance) = provenance
+        .filter(|value| !value.is_empty())
+        .filter(|value| *value != "challenge2017_public" || explicit_provenance.is_some())
+    {
         dataset.data_provenance = provenance;
     }
     if let Some(order) = value(args, "--feature-order") {

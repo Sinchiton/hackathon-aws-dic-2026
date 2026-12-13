@@ -2,7 +2,7 @@ use std::{fs, path::Path};
 
 use serde::{Deserialize, Serialize};
 
-use crate::TrainError;
+use crate::{classes::ClassRecord, csv::parse_csv, TrainError};
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Sample {
@@ -15,6 +15,7 @@ pub struct Sample {
 pub struct CsvDataset {
     pub feature_order: Vec<String>,
     pub samples: Vec<Sample>,
+    pub class_records: Vec<ClassRecord>,
     pub data_provenance: String,
 }
 
@@ -114,8 +115,14 @@ impl CsvDataset {
         Ok(Self {
             feature_order,
             samples,
-            data_provenance: "csv_user_supplied_or_public".into(),
+            class_records: Vec::new(),
+            data_provenance: "csv_user_supplied".into(),
         })
+    }
+
+    pub fn with_classes(mut self, records: Vec<ClassRecord>) -> Self {
+        self.class_records = records;
+        self
     }
 
     pub fn from_path(path: &Path) -> Result<Self, TrainError> {
@@ -177,42 +184,4 @@ impl Normalization {
             .map(|(index, value)| (value - self.means[index]) / self.std_devs[index])
             .collect())
     }
-}
-
-fn parse_csv(text: &str) -> Result<Vec<Vec<String>>, TrainError> {
-    let mut rows = Vec::new();
-    let mut row = Vec::new();
-    let mut field = String::new();
-    let mut quoted = false;
-    let mut chars = text.chars().peekable();
-    while let Some(ch) = chars.next() {
-        match (ch, quoted) {
-            ('"', true) if chars.peek() == Some(&'"') => {
-                field.push('"');
-                chars.next();
-            }
-            ('"', _) => quoted = !quoted,
-            (',', false) => {
-                row.push(field.trim().to_owned());
-                field.clear();
-            }
-            ('\n', false) => {
-                row.push(field.trim().to_owned());
-                field.clear();
-                if !row.iter().all(String::is_empty) {
-                    rows.push(std::mem::take(&mut row));
-                }
-            }
-            ('\r', false) => {}
-            _ => field.push(ch),
-        }
-    }
-    if quoted {
-        return Err(TrainError::Csv("comillas sin cerrar".into()));
-    }
-    if !field.is_empty() || !row.is_empty() {
-        row.push(field.trim().to_owned());
-        rows.push(row);
-    }
-    Ok(rows)
 }
