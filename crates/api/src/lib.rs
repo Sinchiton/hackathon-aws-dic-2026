@@ -1,6 +1,9 @@
 //! API HTTP de solo lectura para casos ECG reservados.
 
 mod handler;
+mod narration;
+#[cfg(test)]
+mod narration_tests;
 mod response;
 mod security;
 

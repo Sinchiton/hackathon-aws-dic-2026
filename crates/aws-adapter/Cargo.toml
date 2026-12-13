@@ -7,10 +7,11 @@ publish.workspace = true
 
 [dependencies]
 vitalgraph-core.workspace = true
+vitalgraph-model.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
-vitalgraph-evidence.workspace = true
+vitalgraph-evidence = { workspace = true, optional = true }
 tokio = { workspace = true, features = ["time"], optional = true }
 aws-config = { version = "1", features = ["behavior-version-latest"], optional = true }
 aws-sdk-s3 = { version = "1", optional = true }
@@ -18,4 +19,10 @@ aws-sdk-bedrockruntime = { version = "1", optional = true }
 
 [features]
 # Adaptadores AWS reales (S3, Bedrock). Sin la feature, solo dobles locales.
-aws = ["dep:tokio", "dep:aws-config", "dep:aws-sdk-s3", "dep:aws-sdk-bedrockruntime"]
+aws = [
+    "dep:tokio",
+    "dep:vitalgraph-evidence",
+    "dep:aws-config",
+    "dep:aws-sdk-s3",
+    "dep:aws-sdk-bedrockruntime",
+]

@@ -1,8 +1,4 @@
-//! Adaptadores locales para el contrato de casos de VitalGraph.
-//!
-//! Este crate no contiene clientes de AWS. Las implementaciones en memoria y
-//! filesystem permiten probar el contrato sin red ni credenciales; un adapter
-//! S3 se agregará en una etapa posterior.
+//! Adaptadores locales y AWS para el contrato de casos de VitalGraph.
 
 use std::collections::HashMap;
 use std::fs;
@@ -10,6 +6,20 @@ use std::path::{Component, Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
+
+#[cfg(feature = "aws")]
+mod artifact_loader;
+#[cfg(feature = "aws")]
+mod bedrock;
+#[cfg(feature = "aws")]
+mod s3;
+
+#[cfg(feature = "aws")]
+pub use artifact_loader::ArtifactLoader;
+#[cfg(feature = "aws")]
+pub use bedrock::{BedrockNarrator, DEFAULT_MAX_TOKENS};
+#[cfg(feature = "aws")]
+pub use s3::{S3ObjectStore, DEFAULT_MAX_OBJECT_BYTES};
 
 pub const CASE_REGULAR: &str = "case-regular";
 pub const CASE_IRREGULAR: &str = "case-irregular";
@@ -41,6 +51,20 @@ pub enum AdapterError {
     Serialization(#[from] serde_json::Error),
     #[error("clave de objeto local inválida")]
     InvalidKey,
+    #[error("configuración del adaptador inválida")]
+    InvalidConfiguration,
+    #[error("objeto no encontrado")]
+    ObjectNotFound,
+    #[error("artefacto no es UTF-8 válido")]
+    ArtifactEncoding,
+    #[error("artefacto de modelo inválido")]
+    Model(#[from] vitalgraph_model::ModelError),
+    #[cfg(feature = "aws")]
+    #[error("error de servicio AWS")]
+    Aws,
+    #[cfg(feature = "aws")]
+    #[error("objeto demasiado grande")]
+    ObjectTooLarge,
 }
 
 pub trait CaseRepository: Send + Sync {
@@ -165,7 +189,7 @@ fn pulse_train(intervals: &[usize], length: usize) -> Vec<f32> {
     signal
 }
 
-fn safe_object_key(key: &str) -> bool {
+pub(crate) fn safe_object_key(key: &str) -> bool {
     !key.is_empty()
         && Path::new(key)
             .components()

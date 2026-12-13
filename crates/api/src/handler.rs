@@ -10,6 +10,9 @@ use vitalgraph_aws_adapter::{
 use vitalgraph_evidence::{EvidenceEngine, Narrator, TemplateNarrator};
 use vitalgraph_model::ModelArtifact;
 
+#[cfg(feature = "aws")]
+use vitalgraph_aws_adapter::{ArtifactLoader, BedrockNarrator, S3ObjectStore};
+
 use crate::response::{CaseResponse, HealthResponse};
 use crate::security::{valid_case_id, SecurityConfig};
 
@@ -23,13 +26,16 @@ pub enum AppInitError {
     Model(#[from] vitalgraph_model::ModelError),
     #[error("serialización del artefacto sintético inválida")]
     Serialization(#[from] serde_json::Error),
+    #[cfg(feature = "aws")]
+    #[error("configuración de despliegue inválida")]
+    Configuration(&'static str),
 }
 
 #[derive(Clone)]
 pub struct AppState {
     repository: Arc<dyn CaseRepository>,
     artifact: ModelArtifact,
-    narrator: TemplateNarrator,
+    narrator: Arc<dyn Narrator + Send + Sync>,
     security: SecurityConfig,
 }
 
@@ -38,7 +44,42 @@ impl AppState {
         Ok(Self {
             repository: Arc::new(fixture_repository()),
             artifact: synthetic_model_artifact()?,
-            narrator: TemplateNarrator,
+            narrator: Arc::new(TemplateNarrator),
+            security: SecurityConfig::from_env(),
+        })
+    }
+
+    #[cfg(feature = "aws")]
+    pub fn from_env() -> Result<Self, AppInitError> {
+        required_env("AWS_REGION")?;
+        let bucket = required_env("VITALGRAPH_CASES_BUCKET")?;
+        let artifact_key = required_env("VITALGRAPH_ARTIFACT_KEY")?;
+        let store =
+            S3ObjectStore::from_env(bucket, "", vitalgraph_aws_adapter::DEFAULT_MAX_OBJECT_BYTES)?;
+        let verified = ArtifactLoader::new(Arc::new(store), artifact_key).load_verified()?;
+        let model_id = std::env::var("BEDROCK_MODEL_ID")
+            .unwrap_or_default()
+            .trim()
+            .to_owned();
+        let narrator: Arc<dyn Narrator + Send + Sync> = if model_id.is_empty() {
+            Arc::new(TemplateNarrator)
+        } else {
+            let max_tokens = std::env::var("BEDROCK_MAX_TOKENS")
+                .ok()
+                .filter(|value| !value.trim().is_empty())
+                .map(|value| {
+                    value
+                        .parse::<u32>()
+                        .map_err(|_| AppInitError::Configuration("BEDROCK_MAX_TOKENS"))
+                })
+                .transpose()?
+                .unwrap_or(vitalgraph_aws_adapter::DEFAULT_MAX_TOKENS);
+            Arc::new(BedrockNarrator::from_env(model_id, max_tokens)?)
+        };
+        Ok(Self {
+            repository: Arc::new(fixture_repository()),
+            artifact: verified.artifact().clone(),
+            narrator,
             security: SecurityConfig::from_env(),
         })
     }
@@ -49,6 +90,24 @@ impl AppState {
         state.security = security;
         Ok(state)
     }
+
+    #[cfg(test)]
+    pub(crate) fn with_narrator(
+        narrator: Arc<dyn Narrator + Send + Sync>,
+    ) -> Result<Self, AppInitError> {
+        let mut state = Self::local()?;
+        state.narrator = narrator;
+        Ok(state)
+    }
+}
+
+#[cfg(feature = "aws")]
+fn required_env(name: &'static str) -> Result<String, AppInitError> {
+    std::env::var(name)
+        .ok()
+        .map(|value| value.trim().to_owned())
+        .filter(|value| !value.is_empty())
+        .ok_or(AppInitError::Configuration(name))
 }
 
 fn synthetic_model_artifact() -> Result<ModelArtifact, AppInitError> {
@@ -117,7 +176,8 @@ async fn dispatch(request: Request, state: Arc<AppState>) -> (Response<Body>, Se
             let engine = EvidenceEngine::default();
             match engine.analyze(&case.signal, case.fs_hz, &state.artifact, case.id.clone()) {
                 Ok(report) => {
-                    let narrative = state.narrator.narrate(&report);
+                    let narrative =
+                        crate::narration::safe_narrate(state.narrator.as_ref(), &report);
                     let response =
                         CaseResponse::from_report(report, case.signal.clone(), narrative);
                     (json_response(200, &response), security)
@@ -161,104 +221,5 @@ fn method_not_allowed() -> Response<Body> {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-    use lambda_http::http::Method;
-
-    fn request(method: Method, path: &str) -> Request {
-        let mut request = Request::new(Body::Empty);
-        *request.method_mut() = method;
-        *request.uri_mut() = path.parse().expect("URI válida");
-        request
-    }
-
-    async fn body_text(response: Response<Body>) -> String {
-        match response.into_body() {
-            Body::Text(text) => text,
-            Body::Binary(bytes) => String::from_utf8(bytes).expect("JSON UTF-8"),
-            Body::Empty => String::new(),
-            _ => String::new(),
-        }
-    }
-
-    #[tokio::test]
-    async fn valid_case_returns_contract_and_case_signal() {
-        let state = Arc::new(AppState::local().expect("local state"));
-        let response = handler(request(Method::GET, "/cases/case-irregular"), state)
-            .await
-            .expect("response");
-        assert_eq!(response.status(), 200);
-        assert_eq!(response.headers()["x-content-type-options"], "nosniff");
-        let body = body_text(response).await;
-        let value: serde_json::Value = serde_json::from_str(&body).expect("JSON");
-        assert_eq!(value["exam"]["provenance"], "synthetic_fixture");
-        assert!(value["observations"].is_array());
-        assert!(value["evidence"].is_array());
-        assert!(value["sources"].is_array());
-        assert!(value["recommendation"].is_object());
-        assert!(value["narrative"].as_str().is_some());
-        assert_eq!(value["disclaimer"], crate::DISCLAIMER);
-        let signal = value["signal"].as_array().expect("signal array");
-        assert!(!signal.is_empty());
-        assert_eq!(
-            value["exam"]["modality"]["sampling_hz"].as_f64(),
-            Some(100.0)
-        );
-    }
-
-    #[tokio::test]
-    async fn unknown_and_invalid_ids_are_the_same_generic_not_found() {
-        let state = Arc::new(AppState::local().expect("local state"));
-        let unknown = handler(
-            request(Method::GET, "/cases/case-unknown"),
-            Arc::clone(&state),
-        )
-        .await
-        .expect("response");
-        let invalid = handler(request(Method::GET, "/cases/../secret"), state)
-            .await
-            .expect("response");
-        assert_eq!(unknown.status(), 404);
-        assert_eq!(invalid.status(), 404);
-        assert_eq!(body_text(unknown).await, body_text(invalid).await);
-    }
-
-    #[tokio::test]
-    async fn non_get_is_rejected_without_dispatching() {
-        let state = Arc::new(AppState::local().expect("local state"));
-        let response = handler(request(Method::POST, "/cases/case-regular"), state)
-            .await
-            .expect("response");
-        assert_eq!(response.status(), 405);
-        assert_eq!(response.headers()["allow"], "GET");
-    }
-
-    #[tokio::test]
-    async fn noisy_case_abstains_and_requests_reacquisition() {
-        let state = Arc::new(AppState::local().expect("local state"));
-        let response = handler(request(Method::GET, "/cases/case-noisy"), state)
-            .await
-            .expect("response");
-        let body = body_text(response).await;
-        let value: serde_json::Value = serde_json::from_str(&body).expect("JSON");
-        assert_eq!(value["abstain_reason"], "noise");
-        assert_eq!(value["prediction"], serde_json::Value::Null);
-        assert_eq!(value["recommendation"]["action"], "REACQUIRE_FOR_REVIEW");
-    }
-
-    #[tokio::test]
-    async fn configured_cors_only_echoes_matching_origin() {
-        let config = SecurityConfig::with_allowed_origin(Some("https://demo.invalid".into()));
-        let state = Arc::new(AppState::with_security(config).expect("local state"));
-        let mut request = request(Method::GET, "/health");
-        request.headers_mut().insert(
-            "origin",
-            lambda_http::http::HeaderValue::from_static("https://demo.invalid"),
-        );
-        let response = handler(request, state).await.expect("response");
-        assert_eq!(
-            response.headers()["access-control-allow-origin"],
-            "https://demo.invalid"
-        );
-    }
-}
+#[path = "handler_tests.rs"]
+mod tests;
