@@ -18,10 +18,10 @@ y gates G0–G4: skill `hackathon-hitos`. Límite duro de entrega: 14-dic 23:59 
 ## Mapa del repo
 
 ```text
-crates/                workspace Rust: core · exam-ecg · exam-lab · model · evidence · train · aws-adapter · api
+crates/                workspace Rust: core · exam-ecg · exam-lab · model · evidence · train · ingest · aws-adapter · api
 web/                   React + TS + Vite
 infra/                 SAM / scripts reproducibles
-knowledge/ data/       referencias versionadas · manifests de datos (sin datos brutos)
+data/                  manifests de datos y casos reservados con atribución (sin datos brutos)
 specs/                 alcance y aceptación (MVP.md)
 aws-emulator-main/     solo lectura — AWS Emulator local, nunca se edita
 docs/audit/            decisiones (ADR), discrepancias con el emulador, costos, evidencia
@@ -77,8 +77,9 @@ Cuenta AWS:    nueva en H0 con Free plan. SIN créditos de la hackathon (confirm
 Instalado:     Python 3.13.1, Node 22.13.1, git 2.47, codex-cli 0.177.1, rustup 1.29.3 +
                rustc/cargo 1.100.1 (clippy, rustfmt; en D:\dev-toolchain), pnpm 12.29.0,
                cargo-lambda 1.9.2 (via pip, copiado a D:\dev-toolchain\cargo\bin; trae zig)
-Falta:         AWS CLI >= 2.35, SAM CLI, gitleaks, gh (Docker no, salvo pedido; ver ADR-0001
-               para la imagen de train). C: tiene ~7 GB libres: vigilar el disco
+Más:           AWS CLI, SAM CLI y gitleaks (winget, 2026-12-13); zig vía pip `ziglang` (deploy.ps1 lo agrega al PATH).
+Falta:         gh y Docker (no salvo pedido; ver ADR-0001 para la imagen de train). Discos libres: C: ~5 GB,
+               E: ~12 GB, F: ~8 GB (target de cargo en F:): vigilar el disco
 
 ## Política de build
 

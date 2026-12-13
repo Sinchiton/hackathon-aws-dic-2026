@@ -1,5 +1,5 @@
-# BORRADOR sin validar: `sam` no está instalado todavía. No desplegar hasta H4
-# (skill aws-deploy) y tras `sam validate --lint`. Nada de esto crea recursos por sí solo.
+# Validada con `sam validate --lint` y `sam build` (arm64). NO desplegada: el deploy único es H4 (skill aws-deploy,
+# scripts/deploy.ps1). Esta plantilla por sí sola no crea recursos hasta `sam deploy`.
 AWSTemplateFormatVersion: '2010-09-09'
 Transform: AWS::Serverless-2016-10-31
 Description: VitalGraph AI - API Lambda Rust + web estática (S3 privado + CloudFront OAC)

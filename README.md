@@ -103,7 +103,7 @@ Instalación de herramientas: [`docs/context/SETUP_HERRAMIENTAS.md`](docs/contex
 ## Estructura
 
 ```text
-crates/       core · exam-ecg · exam-lab · model · evidence · train · aws-adapter · api
+crates/       core · exam-ecg · exam-lab · model · evidence · train · ingest · aws-adapter · api
 web/          React + TS
 infra/        IaC (SAM) y scripts reproducibles
 data/         manifests (sin datos brutos ni credenciales)
