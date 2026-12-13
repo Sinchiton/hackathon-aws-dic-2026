@@ -14,46 +14,121 @@ pub struct DatasetSplit {
     pub test: Vec<Sample>,
 }
 
+#[derive(Debug, Clone)]
+struct Group {
+    id: String,
+    indices: Vec<usize>,
+    has_negative: bool,
+    has_positive: bool,
+}
+
 pub fn split_by_group(samples: &[Sample], seed: u64) -> Result<SplitIndices, TrainError> {
-    let mut groups = Vec::<String>::new();
-    for sample in samples {
-        if !groups.iter().any(|group| group == &sample.group_id) {
-            groups.push(sample.group_id.clone());
-        }
-    }
+    let groups = collect_groups(samples);
     if groups.len() < 3 {
         return Err(TrainError::InvalidDataset(
             "se necesitan al menos tres grupos para train/valid/test".into(),
         ));
     }
-    SimpleRng::new(seed).shuffle(&mut groups);
-    let train_groups = (groups.len() * 60 / 100).max(1);
-    let valid_groups = (groups.len() * 20 / 100).max(1);
-    let test_start = (train_groups + valid_groups).min(groups.len() - 1);
-    let valid_start = train_groups.min(test_start - 1);
-    let train_set = &groups[..valid_start];
-    let valid_set = &groups[valid_start..test_start];
-    let test_set = &groups[test_start..];
-    if train_set.is_empty() || valid_set.is_empty() || test_set.is_empty() {
+    let negative_groups = groups.iter().filter(|group| group.has_negative).count();
+    let positive_groups = groups.iter().filter(|group| group.has_positive).count();
+    if negative_groups < 3 || positive_groups < 3 {
         return Err(TrainError::InvalidDataset(
-            "el split produjo un conjunto vacío".into(),
+            "no es posible estratificar: cada clase necesita al menos tres grupos sin separarlos"
+                .into(),
         ));
     }
+
+    let require_two_groups = groups.len() >= 6;
+    let (train_count, valid_count) = group_counts(groups.len(), require_two_groups)?;
+    let mut rng = SimpleRng::new(seed);
+    for _ in 0..256 {
+        let mut shuffled = groups.clone();
+        rng.shuffle(&mut shuffled);
+        let split = build_split(&shuffled, train_count, valid_count);
+        if has_both_classes(&split.train, samples)
+            && has_both_classes(&split.valid, samples)
+            && has_both_classes(&split.test, samples)
+        {
+            return Ok(split);
+        }
+    }
+    Err(TrainError::InvalidDataset(
+        "no se pudo obtener train/valid/test con ambas clases manteniendo los grupos juntos".into(),
+    ))
+}
+
+fn collect_groups(samples: &[Sample]) -> Vec<Group> {
+    let mut groups = Vec::new();
+    for (index, sample) in samples.iter().enumerate() {
+        if let Some(group) = groups
+            .iter_mut()
+            .find(|group: &&mut Group| group.id == sample.group_id)
+        {
+            group.indices.push(index);
+            group.has_negative |= sample.label == 0;
+            group.has_positive |= sample.label == 1;
+        } else {
+            groups.push(Group {
+                id: sample.group_id.clone(),
+                indices: vec![index],
+                has_negative: sample.label == 0,
+                has_positive: sample.label == 1,
+            });
+        }
+    }
+    groups
+}
+
+fn group_counts(total: usize, require_two_groups: bool) -> Result<(usize, usize), TrainError> {
+    let mut train = (total * 60 / 100).max(1);
+    let mut valid = (total * 20 / 100).max(1);
+    let mut test = total - train - valid;
+    if test == 0 {
+        test = 1;
+        train = train.saturating_sub(1);
+    }
+    if require_two_groups {
+        while valid < 2 && train > 1 {
+            train -= 1;
+            valid += 1;
+        }
+        while test < 2 && train > 1 {
+            train -= 1;
+            test += 1;
+        }
+    }
+    if train == 0 || valid == 0 || test == 0 || train + valid + test != total {
+        return Err(TrainError::InvalidDataset(
+            "el split no puede formar tres conjuntos no vacíos".into(),
+        ));
+    }
+    Ok((train, valid))
+}
+
+fn build_split(groups: &[Group], train_count: usize, valid_count: usize) -> SplitIndices {
     let mut split = SplitIndices {
         train: Vec::new(),
         valid: Vec::new(),
         test: Vec::new(),
     };
-    for (index, sample) in samples.iter().enumerate() {
-        if train_set.iter().any(|group| group == &sample.group_id) {
-            split.train.push(index);
-        } else if valid_set.iter().any(|group| group == &sample.group_id) {
-            split.valid.push(index);
-        } else if test_set.iter().any(|group| group == &sample.group_id) {
-            split.test.push(index);
-        }
+    let test_start = train_count + valid_count;
+    for (group_index, group) in groups.iter().enumerate() {
+        let destination = if group_index < train_count {
+            &mut split.train
+        } else if group_index < test_start {
+            &mut split.valid
+        } else {
+            &mut split.test
+        };
+        destination.extend(&group.indices);
     }
-    Ok(split)
+    split
+}
+
+fn has_both_classes(indices: &[usize], samples: &[Sample]) -> bool {
+    let has_negative = indices.iter().any(|&index| samples[index].label == 0);
+    let has_positive = indices.iter().any(|&index| samples[index].label == 1);
+    has_negative && has_positive
 }
 
 impl SplitIndices {

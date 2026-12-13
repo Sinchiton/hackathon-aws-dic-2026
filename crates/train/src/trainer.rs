@@ -31,7 +31,7 @@ impl Default for TrainConfig {
             l2: 0.01,
             epochs: 500,
             abstention_margin: None,
-            schema_version: "1.0".into(),
+            schema_version: vitalgraph_model::MODEL_SCHEMA_VERSION.into(),
             model_id: "vitalgraph-logistic-local".into(),
             model_version: "0.1.0".into(),
             target: "target".into(),
@@ -86,6 +86,7 @@ pub fn train(dataset: &CsvDataset, config: &TrainConfig) -> Result<TrainedModel,
         intercept,
     )?;
     let threshold = select_threshold(&artifact, &split.valid)?;
+    let artifact = artifact.with_decision_threshold(threshold)?;
     let metrics = MetricsReport {
         schema_version: "1.0".into(),
         data_provenance: dataset.data_provenance.clone(),
