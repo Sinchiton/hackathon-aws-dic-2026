@@ -45,9 +45,13 @@ export interface CaseFixture {
 }
 
 export type CaseData = Omit<CaseFixture, 'label' | 'summary' | 'prediction'> & {
+  case_id?: string
   label?: string
   summary?: string
   prediction: Prediction | null
   abstain_reason?: AbstainReason | null
   disclaimer?: string
+  attribution?: string | null
+  source_record?: string | null
+  reference_class?: string | null
 }

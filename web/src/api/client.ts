@@ -22,7 +22,8 @@ export async function fetchCase(caseId: string, signal?: AbortSignal): Promise<C
   if (!base) throw new Error('VITE_API_BASE_URL is not configured')
   const response = await fetch(`${base}/cases/${encodeURIComponent(caseId)}`, { signal })
   if (!response.ok) throw new Error(`Case request failed (${response.status})`)
-  return response.json() as Promise<CaseData>
+  const payload = await response.json() as CaseData
+  return { ...payload, id: payload.id ?? payload.case_id ?? caseId }
 }
 
 export async function loadCase(caseId: string, fallback: CaseData, signal?: AbortSignal): Promise<CaseLoad> {
