@@ -110,6 +110,7 @@ Falta:         gh y Docker (no salvo pedido; ver ADR-0001 para la imagen de trai
 | Contratos ECG, evidencia, abstención, Bedrock | `ecg-evidence-contracts` |
 | Reportar % de avance | `honest-progress` |
 | Cortar o retomar una sesión | `session-handoff` |
+| Cambiar skills o trabajar con otro LLM | `docs/SKILLS.md` (base + overlay `.local/`) |
 
 ## MCPs
 

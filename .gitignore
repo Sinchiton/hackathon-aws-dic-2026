@@ -45,3 +45,12 @@ data/raw/
 # salidas de Playwright
 web/test-results/
 web/playwright-report/
+
+# overlay personal y salidas generadas de skills (ver docs/SKILLS.md)
+.local/
+CLAUDE.local.md
+.claude/settings.local.json
+.skills-build/
+.cursor/
+GEMINI.md
+.github/copilot-instructions.md
