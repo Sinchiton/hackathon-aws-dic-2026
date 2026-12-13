@@ -1,1 +1,20 @@
-//! Lector de registros de PhysioNet/CinC Challenge 2017 y extracción de features.
+//! Ingesta determinista del PhysioNet/CinC Challenge 2017.
+//!
+//! Los scores y defaults provienen de `vitalgraph-exam-ecg` y son valores de
+//! ingeniería, no valores clínicos. La ingesta nunca diagnostica ni trata.
+
+mod error;
+mod extract;
+mod mat;
+mod output;
+mod reference;
+mod wfdb;
+
+pub use error::IngestError;
+pub use extract::{extract, Counts, ExtractOptions, Summary};
+pub use mat::parse_mat_bytes;
+pub use reference::{parse_reference_csv, RecordClass, ReferenceRecord};
+pub use wfdb::{parse_header, read_record, Record, WfdbHeader};
+
+#[cfg(test)]
+mod tests;
