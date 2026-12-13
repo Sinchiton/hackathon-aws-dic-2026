@@ -54,7 +54,7 @@ su archivo y termina sin tocar nada.
 # 1. escribir los briefs  2. commitearlos en develop  3. RECIÉN AHORA los worktrees
 git add .codex/orchestration/briefs/
 git commit -m "chore: add <ronda> briefs"
-git worktree add ..\worktrees\<ronda>-<corto> -b feature/<ronda>-<corto> develop
+git worktree add ..\worktrees-hackathonaws\<ronda>-<corto> -b feature/<ronda>-<corto> develop
 ```
 
 Usar `.codex/orchestration/MINION_TEMPLATE.md`. Reglas de brief:
@@ -70,7 +70,7 @@ Usar `.codex/orchestration/MINION_TEMPLATE.md`. Reglas de brief:
 ## 3. Lanzar
 
 ```powershell
-& .\scripts\launch-minion.ps1 -Repo . -Slot <ronda>-<corto> -Worktree ..\worktrees\<ronda>-<corto>
+& .\scripts\launch-minion.ps1 -Repo . -Slot <ronda>-<corto> -Worktree ..\worktrees-hackathonaws\<ronda>-<corto>
 ```
 
 El script usa `Start-Process` desacoplado sobre el `codex.exe` real y le pasa un prompt

@@ -50,12 +50,14 @@ No tocar:
 - ramas y cambios ajenos
 - archivos fuera del alcance
 
+Tope de líneas: ningún archivo de código supera 300 líneas (docs 400). Partí en módulos.
+
 Encoding:
 Escribí todo en UTF-8. Si ves "Ã³", "Ã±" o "Ã¡" en tu salida está mal codificado:
 corregilo antes de terminar.
 
 Salida esperada:
-- archivos modificados (lista exacta)
+- archivos modificados (lista exacta) con `wc -l` de cada uno (tope 300 código / 400 docs)
 - evidencia usada (archivo/offset/línea)
 - validaciones ejecutadas con salida real pegada
 - BLOCKED: lo que no pudiste resolver y por qué (no lo inventes ni cambies la jerarquía)

@@ -7,7 +7,9 @@ Antes de convertir una fila en brief, contrastarla con `git log` (un snapshot vi
 
 | Slot | Rama | Worktree | Tarea | Archivos que posee |
 | --- | --- | --- | --- | --- |
-| | | | | |
+| r001-web | feature/r001-web | ..\worktrees-hackathonaws\r001-web | listo, sin lanzar | `web/**` |
+| r001-data | feature/r001-data | ..\worktrees-hackathonaws\r001-data | listo, sin lanzar | `data/**`, `docs/audit/DATASETS.md` |
+| r001-core | (sin worktree) | — | brief listo; espera scaffold Rust + rustup | `crates/core/**` |
 
 ## Cola
 

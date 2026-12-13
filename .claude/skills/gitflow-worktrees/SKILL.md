@@ -31,10 +31,21 @@ git log --oneline -15
 → mergear (o documentar por qué no) ANTES de abrir trabajo nuevo. Nunca descartar trabajo
 ajeno.
 
+## Modo "solo develop" (decisión del usuario)
+
+El checkout principal está **siempre en `develop`, limpio**. Nunca se hace `git switch` a una
+feature en él. Todo trabajo vive en worktrees fuera del repo, en
+`..\worktrees-hackathonaws\<slot>` (la carpeta `..\worktrees` es de otros proyectos). Ciclo
+por slot: brief commiteado en `develop` -> worktree + rama `feature/<slot>` -> minion ->
+revisión de diff y gates -> commit en la rama -> merge `--no-ff` a `develop` ->
+`git worktree remove` + `git branch -d`. Al terminar la ronda, `git branch` solo muestra
+`develop` y `main`. Los kits/skills/docs también se editan por worktree o en `develop`
+directo si el cambio es chico y ya revisado.
+
 ## Crear un worktree
 
 ```powershell
-git worktree add ..\worktrees\<corto> -b feature/<corto> develop
+git worktree add ..\worktrees-hackathonaws\<corto> -b feature/<corto> develop
 ```
 
 - **Un worktree solo ve lo que está commiteado.** Todo archivo que el agente necesite

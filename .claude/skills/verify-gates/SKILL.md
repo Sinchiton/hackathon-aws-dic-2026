@@ -25,6 +25,7 @@ Completar acá los comandos concretos del proyecto:
 
 ```text
 Nivel 1: git diff --check
+         powershell -NoProfile -File scripts\verify-line-limit.ps1   (tope 300 código / 400 docs)
          gitleaks detect --source . -v
          sam validate --lint                      (si el diff toca infra/template.yaml)
 Nivel 2: backend   cargo fmt --all -- --check

@@ -26,6 +26,8 @@ Si el contexto no coincide con la tarea asignada, **detenerse y reportar**.
 9. No poner credenciales ni datos reales de AWS en archivos ni logs. Apuntar al emulador.
 10. El emulador no es producción ni sirve para probar seguridad: no sacar conclusiones de
     seguridad a partir de él.
+11. **Máx. 300 líneas por archivo de código, 400 en docs.** Partir en módulos antes de pasarlo
+    y reportar `wc -l` de cada archivo tocado.
 
 ## Evidencia
 

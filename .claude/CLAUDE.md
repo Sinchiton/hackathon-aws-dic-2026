@@ -48,6 +48,12 @@ scripts/               launch-minion / monitor-minions + verificadores (gate sin
     credenciales en el repo: va a ser público (`secrets-env`).
 11. Cada diff se revisa contra `security-baseline`.
 12. Solo datos públicos o de prueba. Nunca PII real (regla de la hackathon).
+13. **Tope de líneas por archivo: 300 en código (Rust/TS/SAM), 400 en docs/skills.** Excepto
+    lockfiles y datos generados. Se parte en módulos antes de pasarlo; lo verifica
+    `scripts/verify-line-limit.ps1`.
+14. **El humano solo ve `develop`.** El checkout principal queda siempre en `develop` y limpio;
+    el trabajo vive en worktrees `..\worktrees-hackathonaws\<slot>` que Claude crea, mergea
+    `--no-ff`, y retira junto con su rama al cerrar cada slot.
 
 ## Entorno verificado
 
