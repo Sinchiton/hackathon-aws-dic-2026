@@ -74,10 +74,11 @@ Stack app:     ACEPTADO
 Cuenta AWS:    nueva en H0 con Free plan. SIN créditos de la hackathon (confirmado).
                Objetivo US$0 de plata propia; máximo absoluto ~US$10, último recurso.
                Crédito agotado = cuenta suspendida: revisar al cerrar cada hito (aws-cost-guard).
-Instalado:     Python 3.13.1, Node 22.13.1, git 2.47, codex-cli 0.177.1
-Falta:         rustup (toolchain estable), cargo-lambda (+ zig), AWS CLI >= 2.35, SAM CLI,
-               gitleaks, gh, pnpm (Docker no, salvo pedido; ver ADR-0001 para la imagen de train)
-```
+Instalado:     Python 3.13.1, Node 22.13.1, git 2.47, codex-cli 0.177.1, rustup 1.29.3 +
+               rustc/cargo 1.100.1 (clippy, rustfmt; en D:\dev-toolchain), pnpm 12.29.0,
+               cargo-lambda 1.9.2 (via pip, copiado a D:\dev-toolchain\cargo\bin; trae zig)
+Falta:         AWS CLI >= 2.35, SAM CLI, gitleaks, gh (Docker no, salvo pedido; ver ADR-0001
+               para la imagen de train). C: tiene ~7 GB libres: vigilar el disco
 
 ## Política de build
 
