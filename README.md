@@ -3,8 +3,19 @@
 Proyecto para la **Hackathon AWS desde Cero** de [Código Facilito](https://codigofacilito.com/aws/hackathon)
 y AWS (11 al 14 de diciembre de 2026). **Reto 1: Copilotos inteligentes.**
 
-> **Estado:** especificación inicial + kit de trabajo. Aún no hay modelo entrenado, aplicación
-> desplegada ni validación clínica. Este README se completa en H5 con URL, video y métricas reales.
+> **Estado (13-dic-2026):** pipeline completo y probado en local con **datos reales públicos**
+> (PhysioNet/CinC Challenge 2017). Falta el deploy en AWS real, el entrenamiento en SageMaker y la
+> narración con Bedrock (ver [`docs/audit/DEPLOY_CHECKLIST.md`](docs/audit/DEPLOY_CHECKLIST.md)).
+> Sin validación clínica.
+
+## Resultados reales (no clínicos)
+
+Modelo de regresión logística sobre 5 features de variabilidad RR, entrenado con 8.528 registros públicos
+(7.294 analizables). En el split de test por registro: **AUC 0,893, sensibilidad 0,817, especificidad 0,829,
+precisión 0,335, cobertura 80,4 %** (el resto se abstiene). Es un buscador de patrones para revisión humana:
+~1 de cada 3 alertas es FA. Sin ID de paciente en el dataset (posible fuga) y el test oficial del Challenge es
+privado, así que **no es comparable con su ranking**. Detalle y límites: [`docs/audit/METRICS.md`](docs/audit/METRICS.md).
+Datos: ODC-By 1.0, DOI `10.13026/d3hm-sf11` ([`docs/audit/DATASETS.md`](docs/audit/DATASETS.md)); los brutos no se versionan.
 
 ## El producto
 
@@ -71,8 +82,13 @@ Claude (orquestador)
 3. Probar contra el [AWS Emulator](https://docs.aws.amazon.com/emulator/latest/userguide/what-is-service.html)
    (`https://127.0.0.1:9297`) cuando cubra el servicio; el resto se prueba real con datos de prueba.
 4. El deploy a AWS real se hace una sola vez, al final (`.claude/skills/aws-deploy`).
-5. Con el workspace creado: `cargo fmt --all -- --check`,
-   `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace --locked`.
+5. Verificar: `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets -- -D warnings`,
+   `cargo test --workspace --locked`; web: `cd web && pnpm install --frozen-lockfile && pnpm typecheck && pnpm test`.
+6. Reproducir el modelo (datos en `CHALLENGE2017_DIR`, fuera del repo):
+   `vitalgraph-ingest extract --dir $CHALLENGE2017_DIR --out artifacts/run` y
+   `vitalgraph-train train --input artifacts/run/features.csv --classes artifacts/run/classes.csv --output artifacts/run/model --data-provenance challenge2017_public`.
+7. API local: `cargo lambda watch -P 9000 -p vitalgraph-api` (con `VITALGRAPH_CASES_DIR=data/cases` y
+   `VITALGRAPH_MODEL_PATH=artifacts/model.json`); web con `VITE_API_BASE_URL=http://127.0.0.1:9000`.
 
 Instalación de herramientas: [`docs/context/SETUP_HERRAMIENTAS.md`](docs/context/SETUP_HERRAMIENTAS.md).
 
