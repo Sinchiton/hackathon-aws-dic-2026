@@ -1,0 +1,67 @@
+{
+  "schema_version": "1.0",
+  "status": "catalog_only_not_downloaded",
+  "policy": {
+    "downloaded": false,
+    "raw_data_committed": false,
+    "unverified_values": "PENDIENTE",
+    "clinical_use": false
+  },
+  "datasets": [
+    {
+      "id": "physionet-challenge-2017",
+      "role": "P0",
+      "title": "PhysioNet/CinC Challenge 2017",
+      "official_url": "https://physionet.org/content/challenge-2017/1.0.0/",
+      "version": "1.0.0",
+      "doi": "PENDIENTE",
+      "license": "ODC-By 1.0",
+      "license_verification": "PENDIENTE: confirmar en la página oficial antes de descargar o redistribuir",
+      "attribution": "PhysioNet/CinC Challenge 2017; autores y organizadores: PENDIENTE",
+      "permitted_files": [
+        "PENDIENTE: verificar en los términos oficiales qué archivos pueden copiarse, procesarse y redistribuirse"
+      ],
+      "checksum": "PENDIENTE",
+      "download_status": "not_downloaded",
+      "split_design": {
+        "unit": "record",
+        "group_key": "PENDIENTE: no se ha verificado un identificador de paciente en los metadatos",
+        "method": "partición por registro, con train/validation/test disjuntos; no usar el test original privado como si fuera nuestro test",
+        "leakage_controls": [
+          "deduplicar por identificador de registro antes de partir",
+          "si aparece un identificador de paciente, cambiar a partición por paciente",
+          "ajustar normalización y cualquier umbral solo con train (validation solo para selección)",
+          "mantener test intacto y no entrenar con sus etiquetas"
+        ],
+        "residual_risk": "PENDIENTE: confirmar si varios registros pertenecen a la misma persona"
+      }
+    },
+    {
+      "id": "physionet-afpdb",
+      "role": "alternative",
+      "title": "PAF Prediction Challenge Database (AFPDB, Challenge 2001)",
+      "official_url": "https://physionet.org/content/afpdb/1.0.0/",
+      "version": "1.0.0",
+      "doi": "PENDIENTE",
+      "license": "PENDIENTE: verificar la licencia exacta vigente en la página oficial",
+      "attribution": "PhysioNet; PAF Prediction Challenge Database; autores: PENDIENTE",
+      "permitted_files": [
+        "PENDIENTE: verificar qué registros, anotaciones y documentación pueden copiarse, procesarse y redistribuirse"
+      ],
+      "checksum": "PENDIENTE",
+      "download_status": "not_downloaded",
+      "split_design": {
+        "unit": "subject",
+        "group_key": "subject_id (48 sujetos reportados en docs/RESOURCES.md; confirmar en metadatos descargados)",
+        "method": "asignar ambos registros de cada par al mismo fold; separar sujetos completos entre train/validation/test",
+        "leakage_controls": [
+          "nunca dividir un par ni sus continuaciones entre folds",
+          "excluir continuaciones de features que revelen el futuro o la etiqueta",
+          "ajustar normalización y cualquier umbral solo con train (validation solo para selección)",
+          "mantener test intacto y no entrenar con sus etiquetas"
+        ],
+        "residual_risk": "PENDIENTE: confirmar la definición de pares, sujetos y disponibilidad de etiquetas de test"
+      }
+    }
+  ]
+}
