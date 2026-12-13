@@ -151,3 +151,47 @@ fn rejects_inconsistent_lengths_and_nan() {
     );
     assert!(matches!(nan, Err(ModelError::NonFinite { .. })));
 }
+
+/// Regresión: sin `float_roundtrip` en serde_json, parsear f64 puede errar por 1 ULP y
+/// romper el checksum de artefactos reales al recargarlos (p. ej. en la Lambda).
+#[test]
+fn artifact_with_awkward_floats_survives_json_roundtrip() {
+    let means = vec![
+        1.2682723643180291,
+        0.5631045463663615,
+        0.768142818605484,
+        0.25714323596631566,
+        0.3849684034082857,
+    ];
+    let std_devs = vec![
+        1.5723785584307324,
+        1.6456465635775939,
+        2.285275198824278,
+        0.3095717712197452,
+        0.3465299070935541,
+    ];
+    let coefficients = vec![
+        -0.3808065375493918,
+        -0.06541825862890426,
+        -0.13585694140344898,
+        -0.2691698886319171,
+        1.7442927586454742,
+    ];
+    let artifact = ModelArtifact::new_with_threshold(
+        "1.1",
+        "roundtrip",
+        "0.1.0",
+        (0..5).map(|index| format!("f{index}")).collect(),
+        "target",
+        vec!["negative".into(), "positive".into()],
+        means,
+        std_devs,
+        coefficients,
+        -0.8643091741648884,
+        0.7529626046741937,
+    )
+    .expect("artefacto válido");
+    let json = serde_json::to_string_pretty(&artifact).expect("JSON");
+    let reloaded = ModelArtifact::from_json(&json).expect("el checksum debe sobrevivir al JSON");
+    assert_eq!(reloaded, artifact);
+}

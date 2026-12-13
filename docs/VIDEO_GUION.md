@@ -10,7 +10,7 @@ Decir siempre: "solo investigación; no es diagnóstico".
 | 1:00–2:00 | Caso `case-irregular` (registro real A03081) | Datos públicos de PhysioNet Challenge 2017 (ODC-By). Trazado real a 300 Hz. Score no calibrado 0,93 → "revisar". Clic en una evidencia: se marca la ventana exacta de muestras. Evidencia a favor, en contra e incierta, con limitaciones. |
 | 2:00–2:40 | Caso `case-regular` (A08387) | Score 0,08 → revisión rutinaria. "No detectado no equivale a sano." |
 | 2:40–3:20 | Caso `case-noisy` (A00022) | El sistema **se abstiene**: calidad insuficiente, pide readquirir. Esto es una característica, no un fallo. |
-| 3:20–4:00 | Ficha del modelo + `docs/audit/METRICS.md` | AUC 0,893, sensibilidad 0,817, especificidad 0,829, precisión 0,335, cobertura 80,4 %. Honestidad: 1 de cada 3 alertas es FA; split por registro sin ID de paciente; el test oficial es privado; el gate de ruido atrapa solo parte de los registros ruidosos. |
+| 3:20–4:00 | Ficha del modelo + `docs/audit/METRICS.md` | AUC 0,886, sensibilidad 0,534, especificidad 0,911, precisión 0,383, cobertura 82,1 % (sin ayuda de etiquetas). Honestidad: detecta ~1 de cada 2 FA y ~3 de cada 8 alertas son FA; split por registro sin ID de paciente; el test oficial es privado; el gate de ruido atrapa solo parte de los registros ruidosos. |
 | 4:00–4:30 | Consola AWS rápida / repo | Servicios usados (S3, CloudFront, Lambda, API Gateway, SageMaker, Bedrock), costo mínimo y teardown. Repo público, sin secretos. Cierre. |
 
 ## Qué NO decir

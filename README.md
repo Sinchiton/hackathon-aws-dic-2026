@@ -11,9 +11,9 @@ y AWS (11 al 14 de diciembre de 2026). **Reto 1: Copilotos inteligentes.**
 ## Resultados reales (no clínicos)
 
 Modelo de regresión logística sobre 5 features de variabilidad RR, entrenado con 8.528 registros públicos
-(7.294 analizables). En el split de test por registro: **AUC 0,893, sensibilidad 0,817, especificidad 0,829,
-precisión 0,335, cobertura 80,4 %** (el resto se abstiene). Es un buscador de patrones para revisión humana:
-~1 de cada 3 alertas es FA. Sin ID de paciente en el dataset (posible fuga) y el test oficial del Challenge es
+(7.294 analizables). En el split de test por registro: **AUC 0,886, sensibilidad 0,534, especificidad 0,911,
+precisión 0,383, cobertura 82,1 %** (el resto se abstiene; la abstención usa solo el control de calidad, sin etiquetas).
+Es un buscador de patrones para revisión humana: detecta ~1 de cada 2 FA y ~3 de cada 8 alertas son FA. Sin ID de paciente en el dataset (posible fuga) y el test oficial del Challenge es
 privado, así que **no es comparable con su ranking**. Detalle y límites: [`docs/audit/METRICS.md`](docs/audit/METRICS.md).
 Datos: ODC-By 1.0, DOI `10.13026/d3hm-sf11` ([`docs/audit/DATASETS.md`](docs/audit/DATASETS.md)); los brutos no se versionan.
 

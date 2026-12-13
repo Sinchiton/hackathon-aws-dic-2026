@@ -1,6 +1,6 @@
 const MODEL_METRICS = [
-  ['AUC test', '0,893'], ['Sensibilidad', '0,817'], ['Especificidad', '0,829'],
-  ['Precisión', '0,335'], ['Cobertura', '80,4 %'],
+  ['AUC test', '0,886'], ['Sensibilidad', '0,534'], ['Especificidad', '0,911'],
+  ['Precisión', '0,383'], ['Cobertura', '82,1 %'],
 ] as const
 
 export function ModelCard() {
