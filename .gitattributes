@@ -3,3 +3,5 @@
 web/public/samples/*.hea -text
 web/public/samples/*.mat -text
 data/training/challenge2017_r007/*.csv -text
+docs/demo/*.hea -text
+docs/demo/*.mat -text
