@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { FIXTURES } from './fixtures'
-import { mapAnalysisState, narrativeOrigin } from './AnalysisSummary'
+import { abstentionReasonLabel, mapAnalysisState, narrativeOrigin } from './AnalysisSummary'
 
 describe('AnalysisSummary state mapping', () => {
   it('maps the three fixture recommendations and abstention', () => {
@@ -19,6 +19,10 @@ describe('AnalysisSummary state mapping', () => {
     const reacquire = { ...FIXTURES[0], recommendation: { ...FIXTURES[0].recommendation, action: 'REACQUIRE_FOR_REVIEW' as const }, prediction: null }
     expect(mapAnalysisState(indeterminate, { source: 'api' }).state).toBe('indeterminate')
     expect(mapAnalysisState(reacquire, { source: 'api' }).abstention).toBe(true)
+  })
+
+  it('labels insufficient beats as an abstention reason', () => {
+    expect(abstentionReasonLabel('insufficient_beats')).toBe('latidos insuficientes o incoherentes')
   })
 })
 

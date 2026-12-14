@@ -2,6 +2,10 @@
 @import './styles/layout.css';
 @import './styles/components.css';
 @import './styles/inspector.css';
+@import './styles/inspector-evidence.css';
+@import './styles/inspector-sources.css';
+@import './styles/inspector-model.css';
+@import './styles/copilot.css';
 @import './styles/tabs.css';
 @import './styles/viewer.css';
 @import './styles/focus.css';

@@ -7,9 +7,10 @@ import { Finish } from './journey/Finish'
 import { InspectorTabs } from './InspectorTabs'
 import { ModelCard } from './ModelCard'
 import type { CaseData, EvidenceItem } from './types'
+import type { HealthCapabilities } from './api/client'
 
-export function ResultWorkspace({ data, caseId, source, fallbackReason, selected, onSelect, onChange, onRetry, onNewAnalysis, onCases }: {
-  data: CaseData; caseId: string; source: 'api' | 'fixture'; fallbackReason: string; selected?: EvidenceItem
+export function ResultWorkspace({ data, caseId, source, capabilities, fallbackReason, selected, onSelect, onChange, onRetry, onNewAnalysis, onCases }: {
+  data: CaseData; caseId: string; source: 'api' | 'fixture'; capabilities: HealthCapabilities; fallbackReason: string; selected?: EvidenceItem
   onSelect: (item: EvidenceItem | undefined) => void; onChange: (caseId: string) => void; onRetry: () => void; onNewAnalysis: () => void; onCases: () => void
 }) {
   return <>
@@ -21,8 +22,8 @@ export function ResultWorkspace({ data, caseId, source, fallbackReason, selected
         <ExamRenderer exam={data.exam} data={data} selected={selected} />
       </div>
       <aside className="inspector-column" aria-label="Inspector de evidencia">
-        <InspectorTabs data={data} onLocate={onSelect} />
-        <ModelCard />
+        <InspectorTabs data={data} capabilities={capabilities} onLocate={onSelect} />
+        <ModelCard data={data} />
       </aside>
     </div>
     <Finish onNewAnalysis={onNewAnalysis} onCases={onCases} />

@@ -1,7 +1,8 @@
 import type { CaseFixture, Source } from './types'
+import { ALLOWED_CASE_IDS } from './api/client'
 
 // IDs permitidos por la API (crates/aws-adapter): positivo=irregular, negativo=regular, ruido=noisy.
-export const CASE_IDS = { positive: 'case-irregular', negative: 'case-regular', noise: 'case-noisy' } as const
+export const CASE_IDS = { positive: ALLOWED_CASE_IDS[0], negative: ALLOWED_CASE_IDS[1], noise: ALLOWED_CASE_IDS[2] } as const
 
 const SOURCES: Source[] = [
   { id: 'src-physionet-challenge-2017', title: 'PhysioNet/Computing in Cardiology Challenge 2017', url: 'https://doi.org/10.13026/d3hm-sf11', year: 2017, section: 'Descripción de los datos (conjunto de entrenamiento público)', review_status: 'DOI_VERIFICADO', license_reuse_status: 'ODC-By 1.0 (atribución obligatoria)' },

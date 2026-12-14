@@ -25,7 +25,7 @@ export interface Prediction {
   quality: Quality; abstain_reason?: AbstainReason; features: string[]; contributions: Contribution[]
 }
 
-export type AbstainReason = 'noise' | 'missing_variables' | 'out_of_domain' | 'error'
+export type AbstainReason = 'noise' | 'missing_variables' | 'out_of_domain' | 'insufficient_beats' | 'error'
 
 export interface Source {
   id: string; title: string; url: string; year: number; section: string
@@ -50,6 +50,7 @@ export interface CaseFixture {
 
 export type CaseData = Omit<CaseFixture, 'label' | 'summary' | 'prediction'> & {
   case_id?: string
+  analysis_token?: string
   label?: string
   summary?: string
   prediction: Prediction | null

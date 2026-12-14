@@ -1,0 +1,19 @@
+.model-card { padding: var(--space-3) var(--space-4); color: var(--color-muted); }
+.model-card summary { color: var(--color-foreground); font-size: 0.9rem; }
+.model-content { padding-top: var(--space-4); }
+.model-content h2 { margin: 0 0 var(--space-3); color: var(--color-foreground); font-size: 1rem; }
+.model-metrics { display: grid; gap: var(--space-3); margin: 0; }
+.model-metrics > div { display: grid; grid-template-columns: 1fr auto; gap: var(--space-1) var(--space-2); }
+.model-metrics dt { font-size: 0.78rem; }
+.model-metrics dd { margin: 0; color: var(--color-primary); font-family: var(--font-mono); font-size: 0.82rem; }
+.model-metrics p,
+.threshold,
+.model-provenance,
+.model-detail { grid-column: 1 / -1; margin: 0; color: var(--color-muted); font-size: 0.78rem; line-height: 1.45; }
+.threshold,
+.model-provenance,
+.model-detail { margin-top: var(--space-4); }
+.model-limits { margin-top: var(--space-4); }
+.model-limits h3 { margin: 0; color: var(--color-foreground); font-size: 0.82rem; }
+.model-limits ul { margin: var(--space-2) 0 0; padding-left: 1.1rem; }
+.model-limits li { margin-top: var(--space-2); font-size: 0.78rem; line-height: 1.45; }
