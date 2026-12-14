@@ -112,7 +112,7 @@ export function EcgViewer({
     ? 'Medida global: no tiene un intervalo único'
     : selectedWindow && showEvidence
       ? 'Intervalo usado en la medición'
-      : 'Seleccione una evidencia para ubicar su intervalo.'
+      : 'Elegí un tramo en la barra inferior o una evidencia para ubicarla.'
 
   return <section className="section-panel ecg-viewer" aria-labelledby="ecg-title" onKeyDown={handleKeyDown} tabIndex={0}>
     <div className="section-heading">

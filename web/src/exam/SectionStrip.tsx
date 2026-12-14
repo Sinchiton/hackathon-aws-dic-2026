@@ -83,7 +83,7 @@ export function SectionStrip({ sections, signalLength, selectedSection, onSelect
           onClick={() => select(section)}
           onKeyDown={event => moveByKeyboard(index, event)}
         >
-          <span>{section.label}</span>
+          <span>{section.label.replace(/^Tramo /, "")}</span>
         </button>
       })}
     </div>

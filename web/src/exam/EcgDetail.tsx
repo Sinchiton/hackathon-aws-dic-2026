@@ -90,7 +90,7 @@ export function EcgDetail({
       <rect className="paper-grid" x={DETAIL_PLOT_LEFT} y={DETAIL_PLOT_TOP} width={DETAIL_PLOT_RIGHT - DETAIL_PLOT_LEFT} height={DETAIL_PLOT_BOTTOM - DETAIL_PLOT_TOP} fill="url(#major-grid)" />
       <g clipPath="url(#plot-clip)">
         {showEvidence && selectedWindow && <rect className="evidence-window selection" x={selectedX} width={selectedWidth} y={DETAIL_PLOT_TOP} height={DETAIL_PLOT_BOTTOM - DETAIL_PLOT_TOP} />}
-        {showIntervals && intervals.map((locator, index) => <line className="rr-window" key={`${locator.start_sample}-${index}`} x1={x(locator.start_sample)} x2={x(locator.end_sample)} y1={DETAIL_PLOT_TOP} y2={DETAIL_PLOT_BOTTOM} />)}
+        {showIntervals && intervals.map((locator, index) => <rect className="rr-band" key={`${locator.start_sample}-${index}`} x={x(locator.start_sample)} width={Math.max(1, x(locator.end_sample) - x(locator.start_sample) - 1)} y={DETAIL_PLOT_BOTTOM - 5} height={5} />)}
         <polyline className="trace" points={polyline} />
         {showPeaks && peakSamples.map(sample => {
           const peakY = y(signal[Math.round(sample)] ?? min)
@@ -109,7 +109,7 @@ export function EcgDetail({
       <line className="axis-line" x1={DETAIL_PLOT_LEFT} x2={DETAIL_PLOT_LEFT} y1={DETAIL_PLOT_TOP} y2={DETAIL_PLOT_BOTTOM} />
       {yTicks.map(value => <g key={`y-${value}`}><line className="axis-tick" x1={DETAIL_PLOT_LEFT - 4} x2={DETAIL_PLOT_LEFT} y1={y(value)} y2={y(value)} /><text className="axis-label axis-label-y" x={DETAIL_PLOT_LEFT - 8} y={y(value) + 3}>{value.toFixed(2)}</text></g>)}
       {xTicks.map(sample => <g key={`x-${sample}`}><line className="axis-tick" x1={x(sample)} x2={x(sample)} y1={DETAIL_PLOT_BOTTOM} y2={DETAIL_PLOT_BOTTOM + 5} /><text className="axis-label axis-label-x" x={x(sample)} y={DETAIL_PLOT_BOTTOM + 20}>{sampleToTime(sample, samplingHz).toFixed(2)} s</text></g>)}
-      <text className="axis-unit" x="8" y={DETAIL_PLOT_TOP + 2}>mV</text>
+      <text className="axis-unit" x="8" y={DETAIL_PLOT_TOP - 8}>mV</text>
     </svg>
     {cursor && <div className="cursor-readout" aria-live="polite">t {sampleToTime(cursor.sample, samplingHz).toFixed(3)} s · {cursor.value.toFixed(3)} mV</div>}
   </div>

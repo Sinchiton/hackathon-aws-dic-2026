@@ -97,15 +97,15 @@
 .minor-grid-line {
   fill: none;
   stroke: var(--color-border);
-  stroke-width: 0.45;
-  opacity: 0.28;
+  stroke-width: 0.5;
+  opacity: 0.6;
 }
 
 .major-grid-line {
   fill: none;
   stroke: var(--color-border);
-  stroke-width: 0.8;
-  opacity: 0.55;
+  stroke-width: 0.9;
+  opacity: 1;
 }
 
 .trace {
@@ -150,11 +150,9 @@
   stroke-width: 1;
 }
 
-.rr-window {
-  fill: none;
-  stroke: var(--color-border);
-  stroke-dasharray: 3 3;
-  stroke-width: 1;
+.rr-band {
+  fill: var(--color-primary);
+  opacity: 0.55;
 }
 
 .r-peak {
