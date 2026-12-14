@@ -3,16 +3,18 @@
 Proyecto para la **Hackathon AWS desde Cero** de [Código Facilito](https://codigofacilito.com/aws/hackathon)
 y AWS (11 al 14 de diciembre de 2026). **Reto 1: Copilotos inteligentes.**
 
-> **Estado (13-dic-2026):** pipeline completo y probado en local con **datos reales públicos**
-> (PhysioNet/CinC Challenge 2017). Falta el deploy en AWS real, el entrenamiento en SageMaker y la
-> narración con Bedrock (ver [`docs/audit/DEPLOY_CHECKLIST.md`](docs/audit/DEPLOY_CHECKLIST.md)).
-> Sin validación clínica.
+> **Estado (14-dic-2026):** pipeline completo y probado en local con **datos reales públicos**
+> (PhysioNet/CinC Challenge 2017): compuerta de integridad, carga de pares `.hea+.mat` del catálogo
+> y copiloto con contexto firmado. **Sin verificar contra AWS real:** el deploy, el entrenamiento en
+> SageMaker y Bedrock (ver [`docs/audit/UI_FASE2_REPORT.md`](docs/audit/UI_FASE2_REPORT.md) y
+> [`docs/audit/DEPLOY_CHECKLIST.md`](docs/audit/DEPLOY_CHECKLIST.md)). Sin validación clínica.
 
 ## Resultados reales (no clínicos)
 
 Modelo de regresión logística sobre 5 features de variabilidad RR, entrenado con 8.528 registros públicos
 (7.294 analizables). En el split de test por registro: **AUC 0,886, sensibilidad 0,534, especificidad 0,911,
 precisión 0,383, cobertura 82,1 %** (el resto se abstiene; la abstención usa solo el control de calidad, sin etiquetas).
+Estas cifras son la línea base **anterior** a la compuerta de integridad (`insufficient_beats`), que abstiene más (cobertura 75,25 % en validación) y no se recalcularon con test.
 Es un buscador de patrones para revisión humana: detecta ~1 de cada 2 FA y ~3 de cada 8 alertas son FA. Sin ID de paciente en el dataset (posible fuga) y el test oficial del Challenge es
 privado, así que **no es comparable con su ranking**. Detalle y límites: [`docs/audit/METRICS.md`](docs/audit/METRICS.md).
 Datos: ODC-By 1.0, DOI `10.13026/d3hm-sf11` ([`docs/audit/DATASETS.md`](docs/audit/DATASETS.md)); los brutos no se versionan.
@@ -33,6 +35,9 @@ extensibilidad del contrato (no es un segundo modelo clínico).
 Una clasificación de ritmo actual **no** es una predicción de inicio futuro; si las bases lo
 exigen, AFPDB sustituye el objetivo (no se suma otro modelo).
 
+- **Qué hace hoy:** elegir uno de 10 casos o subir un par `.hea+.mat` del catálogo público
+  ([`web/public/samples/`](web/public/samples/README.md)), ver evidencia localizable en el trazado y, si
+  Bedrock está habilitado, preguntarle al copiloto (el servidor firma los hechos; el cliente no aporta cifras).
 - **Demo en línea:** _pendiente_
 - **Video (≤ 5 min):** _pendiente_
 
@@ -57,6 +62,7 @@ _Se completa al cerrar H2–H3: por cada servicio, qué hace y por qué ese serv
 | Lambda + API Gateway | inferencia y evidencia (Rust) |
 | Bedrock | redacta la recomendación desde hechos y fuentes permitidas |
 
+Rutas de la API: `GET /api/health`, `GET /api/cases/{id}`, `POST /api/analyze`, `POST /api/chat` ([contrato](docs/design/API_FASE2.md)).
 Diagrama de arquitectura: _pendiente_ (`docs/architecture/`).
 
 ## Cómo trabajamos
@@ -97,7 +103,7 @@ Instalación de herramientas: [`docs/context/SETUP_HERRAMIENTAS.md`](docs/contex
 - Línea base de amenazas con su control: `.claude/skills/security-baseline`.
 - Costo mínimo: serverless, sin recursos encendidos 24/7, budgets y límites contra
   "denial of wallet": `.claude/skills/aws-cost-guard`.
-- Solo datos públicos o de prueba. Sin PII, sin uploads, API solo por IDs permitidos.
+- Solo datos públicos o de prueba. Sin PII: la carga solo acepta pares cuyo SHA-256 está en el catálogo público; no se guarda ni se registra su contenido.
 - Un resultado "no detectado" no equivale a salud normal. Sin validación clínica.
 
 ## Estructura
