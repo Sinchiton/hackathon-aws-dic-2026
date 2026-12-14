@@ -11,6 +11,7 @@ mod artifact_loader;
 #[cfg(feature = "aws")]
 mod bedrock;
 mod case_repository;
+mod chat_model;
 #[cfg(feature = "aws")]
 mod s3;
 
@@ -18,6 +19,9 @@ pub use artifact_loader::ArtifactLoader;
 #[cfg(feature = "aws")]
 pub use bedrock::{BedrockNarrator, DEFAULT_MAX_TOKENS};
 pub use case_repository::{ObjectStoreCaseRepository, MAX_CASE_SAMPLES};
+#[cfg(feature = "aws")]
+pub use chat_model::BedrockChatModel;
+pub use chat_model::{ChatModel, ChatModelError, ChatPrompt, FakeChatModel};
 #[cfg(feature = "aws")]
 pub use s3::{S3ObjectStore, DEFAULT_MAX_OBJECT_BYTES};
 
