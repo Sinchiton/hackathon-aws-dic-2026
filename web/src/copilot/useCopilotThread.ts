@@ -3,7 +3,7 @@ import { ApiRequestError, askCopilot, type ChatResponse } from '../api/client'
 import type { CaseData, EvidenceItem } from '../types'
 
 export type ThreadMessage =
-  | { id: string; role: 'user'; text: string }
+  | { id: string; role: 'user'; text: string; sectionContext?: string }
   | { id: string; role: 'assistant'; response: ChatResponse }
 
 export interface ThreadState {
@@ -39,35 +39,43 @@ export function copilotErrorMessage(error: unknown): string {
   return error instanceof Error ? error.message : 'No se pudo consultar el copiloto. Podés reintentar.'
 }
 
-export function useCopilotThread(data: CaseData, focus?: EvidenceItem) {
+export function sectionQuestionPrefix(sectionContext?: string) {
+  if (!sectionContext) return ''
+  const prefix = `[${sectionContext}] `
+  return prefix.length > 120 ? `${prefix.slice(0, 119)}…` : prefix
+}
+
+export function useCopilotThread(data: CaseData, focus?: EvidenceItem, sectionContext?: string) {
   const [state, dispatch] = useReducer(threadReducer, initialThreadState)
   const controller = useRef<AbortController>()
   const messageNumber = useRef(0)
   const focusId = focus?.id
+  const prefix = sectionQuestionPrefix(sectionContext)
 
   useEffect(() => {
     controller.current?.abort()
     dispatch({ type: 'reset' })
-  }, [data.id, focusId])
+  }, [data.id, focusId, sectionContext])
 
   const execute = useCallback(async (question: string, appendUser: boolean) => {
     if (!data.analysis_token) return
+    const requestQuestion = `${prefix}${question}`
     controller.current?.abort()
     const next = new AbortController()
     controller.current = next
     const id = () => `copilot-message-${messageNumber.current++}`
     dispatch({
       type: 'start',
-      question,
-      message: appendUser ? { id: id(), role: 'user', text: question } : undefined,
+      question: requestQuestion,
+      message: appendUser ? { id: id(), role: 'user', text: question, sectionContext } : undefined,
     })
     try {
-      const response = await askCopilot(data.analysis_token, question, next.signal, focusId)
+      const response = await askCopilot(data.analysis_token, requestQuestion, next.signal, focusId)
       if (!next.signal.aborted) dispatch({ type: 'success', message: { id: id(), role: 'assistant', response } })
     } catch (error) {
       if (!next.signal.aborted) dispatch({ type: 'failure', question, error: copilotErrorMessage(error) })
     }
-  }, [data.analysis_token, focusId])
+  }, [data.analysis_token, focusId, prefix, sectionContext])
 
   const ask = useCallback((question: string) => execute(question, true), [execute])
   const retry = useCallback(() => {

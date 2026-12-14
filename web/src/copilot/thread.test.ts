@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { copilotSuggestions } from './copilotSuggestions'
-import { initialThreadState, threadReducer } from './useCopilotThread'
+import { initialThreadState, sectionQuestionPrefix, threadReducer } from './useCopilotThread'
 import { FIXTURES } from '../fixtures'
 
 describe('hilo del copiloto', () => {
@@ -16,5 +16,16 @@ describe('hilo del copiloto', () => {
   it('cambia las sugerencias al anclar una evidencia', () => {
     expect(copilotSuggestions().length).toBeGreaterThan(3)
     expect(copilotSuggestions(FIXTURES[0].evidence[0])[0]).toContain('tramo')
+  })
+
+  it('usa sugerencias propias y un prefijo acotado al anclar un tramo', () => {
+    const context = 'Tramo 7 · RR 0,79 s · +0,09 s sobre el promedio del registro (0,70 s)'
+    expect(copilotSuggestions(undefined, context)).toEqual([
+      '¿Es este intervalo RR más largo o más corto que el resto del registro?',
+      '¿Cómo influye la variabilidad del registro en el resultado?',
+      '¿Qué limita interpretar este tramo?',
+    ])
+    expect(sectionQuestionPrefix(context)).toBe(`[${context}] `)
+    expect(sectionQuestionPrefix('x'.repeat(200))).toHaveLength(120)
   })
 })

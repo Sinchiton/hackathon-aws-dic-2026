@@ -4,7 +4,7 @@ import { beatQuality } from './beatQuality'
 import { EcgDetail } from './EcgDetail'
 import { FocusOverview } from './FocusOverview'
 import { SectionStrip } from './SectionStrip'
-import { deriveSections } from './sections'
+import { deriveSections, type SectionFocus } from './sections'
 import { clampRange, type SampleRange } from './viewport'
 import { useViewport } from './useViewport'
 
@@ -28,15 +28,16 @@ function reduceMotion() {
 }
 
 export function EcgViewer({
-  signal, samplingHz, observations, evidence = [], selected, lead, onSelectEvidence,
+  signal, samplingHz, observations, evidence = [], selected, selectedSection, lead, onSelectSection,
 }: {
   signal: number[]
   samplingHz: number
   observations: Observation[]
   evidence?: EvidenceItem[]
   selected?: EvidenceItem
+  selectedSection?: SectionFocus
   lead: string
-  onSelectEvidence?: (item: EvidenceItem | undefined) => void
+  onSelectSection?: (section: SectionFocus | undefined) => void
 }) {
   const viewport = useViewport(signal, samplingHz)
   const animationRef = useRef<number>()
@@ -88,6 +89,11 @@ export function EcgViewer({
     if (!selectedRange) return
     focusRange(selectedRange)
   }, [focusRange, selectedRange])
+
+  useEffect(() => {
+    if (!selectedSection) return
+    focusRange(selectedSection.range)
+  }, [focusRange, selectedSection?.id])
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
     if ((event.target as HTMLElement).getAttribute('role') === 'slider') return
@@ -153,8 +159,8 @@ export function EcgViewer({
       <SectionStrip
         sections={sections}
         signalLength={signal.length}
-        selected={selected}
-        onSelectSection={item => onSelectEvidence?.(item)}
+        selectedSection={selectedSection}
+        onSelectSection={onSelectSection ?? (() => undefined)}
         onZoomToSection={focusRange}
       />
     </div>

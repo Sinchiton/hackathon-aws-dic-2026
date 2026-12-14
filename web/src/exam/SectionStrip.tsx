@@ -1,16 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { EvidenceItem } from '../types'
 import type { SampleRange } from './viewport'
-import type { EcgSection } from './sections'
+import type { EcgSection, SectionFocus } from './sections'
 
 const TRACK_START = 4.8
 const TRACK_WIDTH = 93.2
 
-function directionLabel(section: EcgSection) {
-  if (section.direction === 'support') return 'A favor'
-  if (section.direction === 'against') return 'En contra'
-  if (section.direction === 'uncertain') return 'Incierta'
-  return 'Sin evidencia'
+function rhythmLabel(section: EcgSection) {
+  if (section.rhythmClass === 'longer') return 'Más largo'
+  if (section.rhythmClass === 'shorter') return 'Más corto'
+  if (section.rhythmClass === 'typical') return 'Típico'
+  return 'Sin medición local'
 }
 
 function formatDuration(seconds: number) {
@@ -19,29 +18,27 @@ function formatDuration(seconds: number) {
 
 function sectionTitle(section: EcgSection) {
   const prefix = section.observation ? 'RR' : 'Ventana'
-  return `${section.label} · ${prefix} ${formatDuration(section.durationSeconds)} · ${directionLabel(section)}`
+  const duration = section.observation ? section.rrSeconds ?? section.durationSeconds : section.durationSeconds
+  return `${section.label} · ${prefix} ${formatDuration(duration)} · ${rhythmLabel(section)}`
 }
 
 export interface SectionStripProps {
   sections: EcgSection[]
   signalLength: number
-  selected?: EvidenceItem
-  onSelectSection: (evidence: EvidenceItem | undefined) => void
+  selectedSection?: SectionFocus
+  onSelectSection: (section: SectionFocus | undefined) => void
   onZoomToSection: (range: SampleRange) => void
 }
 
-export function SectionStrip({ sections, signalLength, selected, onSelectSection, onZoomToSection }: SectionStripProps) {
-  const selectedId = useMemo(() => {
-    if (!selected) return undefined
-    return sections.find(section => section.evidence?.id === selected.id || Boolean(selected.observation_id) && section.observation?.id === selected.observation_id)?.id
-  }, [sections, selected])
+export function SectionStrip({ sections, signalLength, selectedSection, onSelectSection, onZoomToSection }: SectionStripProps) {
+  const selectedId = useMemo(() => selectedSection?.id, [selectedSection])
   const [activeId, setActiveId] = useState<string | undefined>(selectedId)
   const buttonRefs = useRef<Array<HTMLButtonElement | null>>([])
   useEffect(() => setActiveId(selectedId), [selectedId])
 
   const select = (section: EcgSection) => {
     setActiveId(section.id)
-    onSelectSection(section.evidence)
+    onSelectSection(section)
     onZoomToSection(section.range)
   }
   const moveByKeyboard = (index: number, event: React.KeyboardEvent<HTMLButtonElement>) => {
@@ -68,9 +65,13 @@ export function SectionStrip({ sections, signalLength, selected, onSelectSection
       {sections.map((section, index) => {
         const left = TRACK_START + position(section.range.start) * TRACK_WIDTH / 100
         const width = Math.max(0.45, (position(section.range.end) - position(section.range.start)) * TRACK_WIDTH / 100)
-        const color = section.direction === 'support' ? 'var(--color-primary)' : section.direction === 'against' ? 'var(--color-against-fill)' : section.direction === 'uncertain' ? 'var(--color-warning)' : 'transparent'
+        const color = section.rhythmClass === 'typical'
+          ? 'color-mix(in srgb, var(--color-primary) 48%, transparent)'
+          : section.rhythmClass === 'longer' || section.rhythmClass === 'shorter'
+            ? 'color-mix(in srgb, var(--color-warning) 72%, transparent)'
+            : 'transparent'
         return <button
-          className={`section-strip-segment${section.id === activeId ? ' is-selected' : ''}${!section.direction ? ' has-no-evidence' : ''}`}
+          className={`section-strip-segment${section.id === activeId ? ' is-selected' : ''}${section.rhythmClass === 'unknown' ? ' has-unknown-rhythm' : ''}`}
           key={section.id}
           type="button"
           role="option"
@@ -86,6 +87,6 @@ export function SectionStrip({ sections, signalLength, selected, onSelectSection
         </button>
       })}
     </div>
-    <div className="section-strip-legend" aria-hidden="true"><span>A favor</span><span>En contra</span><span>Incierta</span><span>Sin evidencia</span></div>
+    <div className="section-strip-legend" aria-hidden="true"><span>Típico</span><span>Más largo/corto</span><span>Sin medición</span></div>
   </div>
 }
