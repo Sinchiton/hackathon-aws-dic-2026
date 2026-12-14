@@ -84,3 +84,67 @@ fn contains_unsafe_text(value: &str) -> bool {
 fn contains_abstention_claim(value: &str) -> bool {
     value.contains('%')
 }
+
+/// Extrae el primer objeto JSON de la salida del modelo (ignora prefijo, sufijo y
+/// fences). El resultado sigue pasando por el parseo estricto y la validacion de ids.
+pub(super) fn extract_json_object(raw: &str) -> Option<&str> {
+    let start = raw.find('{')?;
+    let (mut depth, mut in_string, mut escaped) = (0usize, false, false);
+    for (offset, ch) in raw[start..].char_indices() {
+        if in_string {
+            match (escaped, ch) {
+                (true, _) => escaped = false,
+                (false, '\\') => escaped = true,
+                (false, '"') => in_string = false,
+                _ => {}
+            }
+            continue;
+        }
+        match ch {
+            '"' => in_string = true,
+            '{' => depth += 1,
+            '}' => {
+                depth -= 1;
+                if depth == 0 {
+                    return Some(&raw[start..start + offset + 1]);
+                }
+            }
+            _ => {}
+        }
+    }
+    None
+}
+
+#[cfg(test)]
+mod extract_tests {
+    use super::extract_json_object;
+
+    #[test]
+    fn ignores_prefix_suffix_and_fences() {
+        assert_eq!(extract_json_object("INICIO\n{\"a\":1}"), Some("{\"a\":1}"));
+        assert_eq!(
+            extract_json_object("```json\n{\"a\":1}\n```"),
+            Some("{\"a\":1}")
+        );
+        assert_eq!(
+            extract_json_object("{\"a\":1} texto despues"),
+            Some("{\"a\":1}")
+        );
+    }
+
+    #[test]
+    fn takes_only_first_object_and_respects_strings() {
+        assert_eq!(extract_json_object("{\"a\":1}{\"b\":2}"), Some("{\"a\":1}"));
+        assert_eq!(
+            extract_json_object("{\"a\":\"}{ \\\" }\"}"),
+            Some("{\"a\":\"}{ \\\" }\"}")
+        );
+    }
+
+    #[test]
+    fn rejects_missing_or_unbalanced_objects() {
+        assert_eq!(extract_json_object("sin json"), None);
+        assert_eq!(extract_json_object("{\"a\":1"), None);
+        assert_eq!(extract_json_object("}{"), None);
+    }
+}

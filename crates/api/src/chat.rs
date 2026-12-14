@@ -187,9 +187,10 @@ pub(crate) async fn handle(request: Request, state: Arc<AppState>) -> Response<B
         Ok(Ok(Ok(raw))) => raw,
         _ => return unavailable(),
     };
-    let answer: protocol::ModelAnswer = match serde_json::from_str(raw.trim()) {
-        Ok(answer) => answer,
-        Err(_) => return unavailable(),
+    let parsed = answer::extract_json_object(&raw)
+        .and_then(|json| serde_json::from_str::<protocol::ModelAnswer>(json).ok());
+    let Some(answer) = parsed else {
+        return unavailable();
     };
     match answer::validate(answer, &verified.payload.facts) {
         Some(response) => crate::http::json_response(200, &response),

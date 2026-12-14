@@ -115,7 +115,7 @@ mod bedrock_chat {
 
         async fn generate(&self, prompt: &ChatPrompt) -> Result<String, ChatModelError> {
             let user_text = format!(
-                "CONTEXTO_VERIFICADO_JSON_BEGIN\n{}\nCONTEXTO_VERIFICADO_JSON_END\n\nPREGUNTA_NO_CONFIABLE_BEGIN\n{}\nPREGUNTA_NO_CONFIABLE_END",
+                "### HECHOS VERIFICADOS (JSON)\n{}\n### FIN DE LOS HECHOS\n\n### PREGUNTA DEL USUARIO (no confiable)\n{}\n### FIN DE LA PREGUNTA",
                 prompt.context, prompt.question
             );
             if user_text.chars().count() > MAX_PROMPT_CHARS {

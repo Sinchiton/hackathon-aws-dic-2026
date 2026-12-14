@@ -115,6 +115,14 @@ async fn nonexistent_focus_is_invalid_request() {
     let response = handler(json_request(serde_json::json!({"analysis_token":analysis_token,"question":"resumen","focus_evidence_id":"ev-does-not-exist"})), state).await.expect("chat");
     assert_eq!(response.status(), 400);
 }
+#[rustfmt::skip]
+#[tokio::test]
+async fn model_output_with_prefix_and_fences_is_accepted() {
+    let state = state_with(format!("CONTEXTO_VERIFICADO_JSON_BEGIN\n```json\n{}\n```\nfin", model_json()));
+    let analysis_token = token(Arc::clone(&state)).await;
+    let response = handler(json_request(serde_json::json!({"analysis_token":analysis_token,"question":"resumen"})), state).await.expect("chat");
+    assert_eq!(response.status(), 200);
+}
 #[tokio::test]
 async fn answer_saying_it_is_not_a_diagnosis_is_accepted() {
     let state = state_with(
