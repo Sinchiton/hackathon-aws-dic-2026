@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { FIXTURES } from './fixtures'
-import { mapAnalysisState } from './AnalysisSummary'
+import { mapAnalysisState, narrativeOrigin } from './AnalysisSummary'
 
 describe('AnalysisSummary state mapping', () => {
   it('maps the three fixture recommendations and abstention', () => {
@@ -19,5 +19,12 @@ describe('AnalysisSummary state mapping', () => {
     const reacquire = { ...FIXTURES[0], recommendation: { ...FIXTURES[0].recommendation, action: 'REACQUIRE_FOR_REVIEW' as const }, prediction: null }
     expect(mapAnalysisState(indeterminate, { source: 'api' }).state).toBe('indeterminate')
     expect(mapAnalysisState(reacquire, { source: 'api' }).abstention).toBe(true)
+  })
+})
+
+describe('narrativeOrigin', () => {
+  it('does not claim Bedrock for template text', () => {
+    expect(narrativeOrigin('template')).not.toMatch(/Bedrock/)
+    expect(narrativeOrigin('bedrock')).toMatch(/Bedrock/)
   })
 })

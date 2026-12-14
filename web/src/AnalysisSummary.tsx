@@ -49,6 +49,10 @@ export function mapAnalysisState(
   return actionView[data.recommendation.action]
 }
 
+export function narrativeOrigin(source: 'bedrock' | 'template') {
+  return source === 'bedrock' ? 'Redactada con Amazon Bedrock a partir de las mediciones' : 'Texto determinista a partir de las mediciones'
+}
+
 export function abstentionReasonLabel(reason?: AbstainReason | string) {
   if (!reason) return ''
   const labels: Record<string, string> = {
@@ -84,6 +88,7 @@ export function AnalysisSummary({
     </div>}
     {data.narrative && <div className="narrative-block" role="region" aria-labelledby="narrative-title">
       <h2 id="narrative-title">Explicación automática</h2>
+      {data.narrative_source && <p className="narrative-origin">{narrativeOrigin(data.narrative_source)}</p>}
       <p>{data.narrative}</p>
     </div>}
   </section>

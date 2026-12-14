@@ -59,4 +59,5 @@ export type CaseData = Omit<CaseFixture, 'label' | 'summary' | 'prediction'> & {
   source_record?: string | null
   reference_class?: string | null
   narrative?: string
+  narrative_source?: 'bedrock' | 'template'
 }
