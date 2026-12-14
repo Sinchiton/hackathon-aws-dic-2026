@@ -55,3 +55,13 @@ description: Design, implement and audit VitalGraph's medical research frontend,
 
 ## 8. Finish every change
 Update specs, commit small coherent changes, run existing tests/lint/build, verify three real demo cases plus failures, capture desktop/mobile screenshots, record actual metrics, disclose gaps. Do not claim AWS deployment or SageMaker training from a local score. Verify provenance and real training artifact separately. Keep a known-good deployable checkpoint. Do not push secrets or personal data. Do not add P2 features before P0 is working.
+
+## 9. Fase 2 (CP UX-03): requisitos acumulativos
+
+- **Capacidades por contrato:** la web muestra Copiloto y carga solo si `/api/health` lo declara (`capabilities`); sin dato ⇒ apagado. Nada se simula. Contrato: `docs/design/API_FASE2.md`.
+- **Inspector:** 3 pestañas Hallazgos / Literatura / Copiloto; lista compacta de factores (nombre comprensible, valor+unidad, dirección, barra divergente centrada en 0); detalle técnico, limitaciones y fuentes plegables y contextuales (chips `[1]`); sin bloques repetidos por fila; texto 14–16 px, interlineado ~1,45, mono solo en números; sin scrolls anidados.
+- **Focus Lens 2.0:** vista general con densidad visual reducida (extremos conservados), ventana translúcida con bordes finos y agarraderas discretas (≥ 24 px de área), atajos 2 s · 4 s · 8 s · Todo, etiquetas HTML legibles, arrastre directo, teclado. Prohibido el rectángulo naranja grueso o ensombrecer la señal. Capa "calidad" solo con regiones reales; comparación por opacidad solo con registros compatibles.
+- **Estados reales:** skeletons, vacío, error y reintento; nunca métricas, porcentajes ni datos ficticios en producción; "No disponible" para modalidades futuras (atenuadas y deshabilitadas); ECG con color vivo y acción clara.
+- **Porcentajes:** solo si el contrato trae `prediction.probability` y no hay abstención ni aviso de integridad.
+- **Rendimiento:** cero llamadas cloud por mover lente, zoom o pestañas; sin Three.js, WebGL, WASM ni dependencias pesadas sin necesidad demostrada.
+
