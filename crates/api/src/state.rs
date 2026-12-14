@@ -106,7 +106,9 @@ impl AppState {
             .unwrap_or_default()
             .trim()
             .to_owned();
-        let narrator: Arc<dyn Narrator + Send + Sync> = if model_id.is_empty() {
+        let narration_enabled = std::env::var("BEDROCK_NARRATION_ENABLED").as_deref() == Ok("true");
+        let narrator: Arc<dyn Narrator + Send + Sync> = if !narration_enabled || model_id.is_empty()
+        {
             Arc::new(TemplateNarrator)
         } else {
             let max_tokens = std::env::var("BEDROCK_MAX_TOKENS")
