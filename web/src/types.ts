@@ -42,6 +42,10 @@ export interface Recommendation { action: RecommendationAction; evidence_ids: st
 export interface CaseFixture {
   id: string; label: string; summary: string; exam: Exam; signal: number[]; prediction: Prediction
   observations: Observation[]; evidence: EvidenceItem[]; sources: Source[]; recommendation: Recommendation
+  narrative?: string
+  attribution?: string | null
+  source_record?: string | null
+  reference_class?: string | null
 }
 
 export type CaseData = Omit<CaseFixture, 'label' | 'summary' | 'prediction'> & {
@@ -54,4 +58,5 @@ export type CaseData = Omit<CaseFixture, 'label' | 'summary' | 'prediction'> & {
   attribution?: string | null
   source_record?: string | null
   reference_class?: string | null
+  narrative?: string
 }

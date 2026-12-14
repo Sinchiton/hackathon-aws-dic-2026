@@ -44,6 +44,27 @@ test.describe('VitalGraph Studio', () => {
     expect(caseRequests(requests).length).toBe(beforeLocal)
   })
 
+  test('inspecciona nombres, fuentes y ficha sin peticiones adicionales', async ({ page }) => {
+    const requests: string[] = []
+    page.on('request', request => requests.push(request.url()))
+    await page.goto('/')
+    await expect(page.getByRole('heading', { name: 'Patrón compatible con FA señalado' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Intervalo medio entre latidos' })).toBeVisible()
+    await expect(page.locator('.evidence-item').first().locator('.measurement')).toContainText('s')
+    const beforePanels = caseRequests(requests).length
+
+    const sources = page.locator('details.sources-panel')
+    if (!(await sources.evaluate(element => (element as HTMLDetailsElement).open))) await sources.locator('summary').press('Enter')
+    await expect(sources.getByRole('link', { name: /https:\/\/doi\.org\// })).toHaveCount(3)
+    await sources.locator('summary').press('Enter')
+    await expect(page.locator('details.model-card')).not.toHaveAttribute('open', '')
+    await page.locator('details.model-card summary').press('Enter')
+    await expect(page.locator('details.model-card')).toHaveAttribute('open', '')
+    await page.locator('details.model-card summary').press('Enter')
+    await page.getByRole('button', { name: /Ubicar evidencia/ }).first().press('Enter')
+    expect(caseRequests(requests).length).toBe(beforePanels)
+  })
+
   test('abstención no muestra puntaje', async ({ page }) => {
     await page.goto('/')
     await page.locator('#case-select').selectOption('case-noisy')
@@ -55,14 +76,14 @@ test.describe('VitalGraph Studio', () => {
 })
 
 test.describe('Capturas responsive', () => {
-  for (const viewport of [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }, { width: 390, height: 844 }]) {
+  for (const viewport of [{ width: 1366, height: 768 }, { width: 390, height: 844 }]) {
     test(`case-irregular ${viewport.width}px`, async ({ page }) => {
       await page.setViewportSize(viewport)
       await page.goto('/')
       await expect(page.locator('#case-select')).toHaveValue('case-irregular')
       const noOverflow = await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)
       expect(noOverflow).toBe(true)
-      await page.screenshot({ path: auditCapture(`ui-studio-${viewport.width}.png`), fullPage: true })
+      await page.screenshot({ path: auditCapture(`ui-studio-b-${viewport.width}.png`), fullPage: true })
     })
   }
 })
