@@ -82,5 +82,9 @@ export function AnalysisSummary({
       <span>puntaje del modelo (no calibrado)</span>
       <strong>{data.prediction?.score.toFixed(2)}</strong>
     </div>}
+    {data.narrative && <div className="narrative-block" role="region" aria-labelledby="narrative-title">
+      <h2 id="narrative-title">Explicación automática</h2>
+      <p>{data.narrative}</p>
+    </div>}
   </section>
 }

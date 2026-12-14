@@ -4,7 +4,8 @@ import { CaseHeader } from './CaseHeader'
 import { loadCase } from './api/client'
 import { AnalysisSummary } from './AnalysisSummary'
 import { ExamRenderer } from './exam/ExamRenderer'
-import { EvidencePanel } from './EvidencePanel'
+import { EvidenceInspector } from './EvidenceInspector'
+import { ClinicalSources } from './ClinicalSources'
 import { FIXTURES } from './fixtures'
 import { ModelCard } from './ModelCard'
 import type { CaseData, EvidenceItem } from './types'
@@ -53,8 +54,9 @@ export default function App() {
           <ExamRenderer exam={data.exam} data={data} selected={selected} />
         </div>
         <aside className="inspector-column" aria-label="Inspector de evidencia">
-          <EvidencePanel fixture={data} onLocate={setSelected} />
-          <ModelCard data={data} />
+          <EvidenceInspector fixture={data} onLocate={setSelected} />
+          <ClinicalSources data={data} />
+          <ModelCard />
         </aside>
       </div>
       <AppFooter />
