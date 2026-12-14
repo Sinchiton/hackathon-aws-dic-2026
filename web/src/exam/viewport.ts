@@ -2,11 +2,31 @@ export interface ChartPoint { sampleIndex: number; value: number }
 
 export interface SampleRange { start: number; end: number }
 
+export interface EnvelopeBucket { min: number; max: number }
+
 export function clampRange(range: SampleRange, length: number): SampleRange {
   const max = Math.max(0, length - 1)
   const start = Math.min(Math.max(0, range.start), max)
   const end = Math.min(Math.max(start, range.end), max)
   return { start, end: Math.max(start + (length > 1 ? 1 : 0), end) > max ? max : end }
+}
+
+export function envelope(signal: number[], buckets: number): EnvelopeBucket[] {
+  if (!signal.length || buckets <= 0) return []
+  const bucketCount = Math.max(1, Math.min(Math.floor(buckets), signal.length))
+  const result: EnvelopeBucket[] = []
+  for (let bucket = 0; bucket < bucketCount; bucket += 1) {
+    const start = Math.floor(bucket * signal.length / bucketCount)
+    const end = Math.max(start + 1, Math.floor((bucket + 1) * signal.length / bucketCount))
+    let min = signal[start]
+    let max = signal[start]
+    for (let index = start + 1; index < Math.min(signal.length, end); index += 1) {
+      min = Math.min(min, signal[index])
+      max = Math.max(max, signal[index])
+    }
+    result.push({ min, max })
+  }
+  return result
 }
 
 export function sampleToTime(sample: number, samplingHz: number) {
@@ -19,6 +39,7 @@ export function timeToSample(time: number, samplingHz: number, length: number) {
 }
 
 export function zoomRange(range: SampleRange, factor: number, anchor: number, length: number): SampleRange {
+  if (length <= 1) return { start: 0, end: 0 }
   const safeFactor = Math.min(8, Math.max(0.125, factor))
   const width = Math.max(1, range.end - range.start)
   const nextWidth = Math.min(Math.max(1, length - 1), Math.round(width / safeFactor))
@@ -28,10 +49,34 @@ export function zoomRange(range: SampleRange, factor: number, anchor: number, le
 }
 
 export function panRange(range: SampleRange, delta: number, length: number): SampleRange {
+  if (length <= 1) return { start: 0, end: 0 }
   const width = range.end - range.start
   const maxStart = Math.max(0, length - 1 - width)
   const start = Math.min(maxStart, Math.max(0, range.start + delta))
   return { start, end: Math.min(length - 1, start + width) }
+}
+
+export function resizeRange(
+  range: SampleRange,
+  edge: 'start' | 'end',
+  sample: number,
+  length: number,
+  minWidth: number,
+): SampleRange {
+  if (length <= 1) return { start: 0, end: 0 }
+  const bounded = clampRange(range, length)
+  const maximumWidth = length - 1
+  const requiredWidth = Math.min(maximumWidth, Math.max(0, Math.round(minWidth)))
+  let start = bounded.start
+  let end = bounded.end
+  if (end - start < requiredWidth) {
+    end = Math.min(maximumWidth, start + requiredWidth)
+    start = Math.max(0, end - requiredWidth)
+  }
+  const nextSample = Math.min(maximumWidth, Math.max(0, Math.round(sample)))
+  if (edge === 'start') start = Math.min(nextSample, end - requiredWidth)
+  else end = Math.max(nextSample, start + requiredWidth)
+  return { start: Math.max(0, start), end: Math.min(maximumWidth, end) }
 }
 
 export function downsampleVisible(
