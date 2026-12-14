@@ -36,7 +36,7 @@
 
 .overview-label {
   fill: var(--color-muted);
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   font-size: 9px;
 }
 
@@ -59,6 +59,89 @@
   outline-offset: 3px;
 }
 
+.section-strip {
+  margin-top: 0;
+  border: 1px solid var(--color-border);
+  border-top: 0;
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+  background: var(--color-surface-raised);
+}
+
+.section-strip-heading,
+.section-strip-legend {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3) 0;
+  color: var(--color-muted);
+  font-family: var(--font-data);
+  font-size: 0.68rem;
+}
+
+.section-strip-track {
+  position: relative;
+  height: 2.8rem;
+  margin: 0;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-background);
+}
+
+.section-strip-segment {
+  position: absolute;
+  top: 0.55rem;
+  z-index: 1;
+  min-width: 0;
+  height: 1.65rem;
+  overflow: hidden;
+  padding: 0 var(--space-1);
+  border: 1px solid var(--section-color);
+  border-radius: var(--radius-sm);
+  background: var(--section-color);
+  color: var(--color-background);
+  cursor: pointer;
+  font-family: var(--font-data);
+  font-size: 0.65rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.section-strip-segment.has-no-evidence {
+  border-color: var(--color-border);
+  background: transparent;
+  color: var(--color-muted);
+}
+
+.section-strip-segment:hover,
+.section-strip-segment:focus-visible {
+  z-index: 3;
+  outline: 2px solid var(--color-foreground);
+  outline-offset: 2px;
+}
+
+.section-strip-selection {
+  position: absolute;
+  top: 0.3rem;
+  z-index: 2;
+  height: 2.15rem;
+  border: 2px solid var(--color-trace);
+  border-radius: var(--radius-sm);
+  pointer-events: none;
+  transition: left var(--motion-base) var(--ease-out), width var(--motion-base) var(--ease-out);
+}
+
+.section-strip-legend {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  padding: var(--space-2) var(--space-3);
+  font-size: 0.62rem;
+}
+
+.section-strip-legend span + span::before {
+  margin: 0 var(--space-1);
+  content: '·';
+  color: var(--color-border);
+}
+
 .focus-handle-hit {
   fill: transparent;
   cursor: ew-resize;
@@ -75,7 +158,7 @@
   height: 1.5rem;
   margin: 0 var(--space-3);
   color: var(--color-muted);
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   font-size: 0.75rem;
 }
 
@@ -122,6 +205,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .section-strip-selection {
+    transition-duration: 0s;
+  }
+
   .focus-overview * {
     animation-duration: 0s !important;
     transition-duration: 0s !important;

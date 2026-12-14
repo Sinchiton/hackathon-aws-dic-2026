@@ -1,7 +1,6 @@
 .ecg-viewer {
   padding: var(--space-4);
 }
-
 .viewer-toolbar {
   align-items: center;
   margin-top: var(--space-4);
@@ -54,7 +53,7 @@
   display: block;
   width: 100%;
   height: auto;
-  min-height: 260px;
+  min-height: 350px;
   touch-action: none;
 }
 
@@ -89,16 +88,32 @@
   margin-top: 0;
 }
 
-.grid-line {
+.paper-grid {
   stroke: var(--color-border);
-  stroke-dasharray: 2 6;
-  stroke-width: 0.7;
+  stroke-width: 0.6;
+  opacity: 0.45;
+}
+
+.minor-grid-line {
+  fill: none;
+  stroke: var(--color-border);
+  stroke-width: 0.45;
+  opacity: 0.28;
+}
+
+.major-grid-line {
+  fill: none;
+  stroke: var(--color-border);
+  stroke-width: 0.8;
+  opacity: 0.55;
 }
 
 .trace {
   fill: none;
-  stroke: var(--color-primary);
+  stroke: var(--color-trace);
   stroke-width: 1.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
   vector-effect: non-scaling-stroke;
 }
 
@@ -107,31 +122,45 @@
   stroke-width: 0.7;
 }
 
+.axis-tick {
+  stroke: var(--color-muted);
+  stroke-width: 0.7;
+}
+
 .axis-label {
   fill: var(--color-muted);
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
+  font-size: 11px;
+}
+
+.axis-label-y { text-anchor: end; }
+.axis-label-x { text-anchor: middle; }
+
+.axis-unit {
+  fill: var(--color-muted);
+  font-family: var(--font-data);
   font-size: 10px;
 }
 
 .evidence-window {
-  fill: var(--color-warning);
-  fill-opacity: 0.12;
-  stroke: var(--color-warning);
+  fill: var(--color-trace);
+  fill-opacity: 0.1;
+  stroke: var(--color-trace);
   stroke-dasharray: 4 4;
   stroke-width: 1;
 }
 
 .rr-window {
   fill: none;
-  stroke: var(--color-information);
+  stroke: var(--color-border);
   stroke-dasharray: 3 3;
   stroke-width: 1;
 }
 
 .r-peak {
-  fill: var(--color-warning);
-  stroke: var(--color-background);
-  stroke-width: 1;
+  stroke: var(--color-warning);
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
 }
 
 .crosshair {
@@ -151,6 +180,18 @@
   color: var(--color-foreground);
   font-family: var(--font-mono);
   font-size: 0.7rem;
+}
+
+.cursor-tooltip rect {
+  fill: var(--color-surface-raised);
+  stroke: var(--color-border);
+  stroke-width: 0.8;
+}
+
+.cursor-tooltip text {
+  fill: var(--color-foreground);
+  font-family: var(--font-data);
+  font-size: 10px;
 }
 
 .signal-foot {
