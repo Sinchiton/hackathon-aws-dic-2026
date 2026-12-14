@@ -41,6 +41,9 @@ dist/
 data/raw/
 *.mat
 *.hea
+# excepción: ejemplos públicos autorizados (ODC-By) para /api/analyze
+!web/public/samples/*.mat
+!web/public/samples/*.hea
 
 # salidas de Playwright
 web/test-results/
