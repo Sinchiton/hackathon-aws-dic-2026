@@ -1,0 +1,4 @@
+# Los registros WFDB del catálogo se hashean byte a byte (data/catalog/public_records.json):
+# no se normalizan los saltos de línea en ningún sistema.
+web/public/samples/*.hea -text
+web/public/samples/*.mat -text
