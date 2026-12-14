@@ -23,3 +23,6 @@ pub use validation::{validate_signal, validate_signal_with_config};
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod tests_robustness;
