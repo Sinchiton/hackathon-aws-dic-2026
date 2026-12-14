@@ -23,12 +23,23 @@ pub struct CaseResponse {
     /// `bedrock` o `template`: quién redactó `narrative`.
     pub narrative_source: &'static str,
     pub disclaimer: &'static str,
+    /// Contexto firmado para el copiloto; ausente si el copiloto no está habilitado.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub analysis_token: Option<String>,
 }
 
 #[derive(Debug, Serialize)]
 pub struct HealthResponse {
     pub status: &'static str,
     pub disclaimer: &'static str,
+    pub capabilities: Capabilities,
+}
+
+#[derive(Debug, Serialize)]
+pub struct Capabilities {
+    pub chat: bool,
+    /// `catalog`, `open` u `off`.
+    pub upload: &'static str,
 }
 
 impl CaseResponse {
@@ -57,6 +68,7 @@ impl CaseResponse {
             narrative: narrative.0,
             narrative_source: narrative.1.as_str(),
             disclaimer: DISCLAIMER,
+            analysis_token: None,
         }
     }
 }
