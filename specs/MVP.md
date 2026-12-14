@@ -7,6 +7,9 @@
 - Workspace web público en AWS, sin upload de usuarios, API solo IDs permitidos, repo público y README, video <5 min.
 - Test de contrato con adaptador de laboratorio sintético: renderizar observación, unidad, rango ficticio y evidencia enlazada. No predicción médica adicional.
 
+## UI Studio (G3)
+La interfaz sigue `docs/design/UI_STUDIO.md` (workspace: resultado + visor ECG + inspector + fuentes; estados de resultado y abstención; solo datos reales).
+
 ## Contratos v1
 `Exam` = id, kind, provenance, schema_version, payload_ref, modality metadata.
 `Observation` = id, code, value, unit, reference_range?, quality, locator.
