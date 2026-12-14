@@ -1,14 +1,18 @@
 :root {
   color-scheme: dark;
-  --color-background: #0B111B;
-  --color-surface: #142131;
-  --color-border: #304358;
-  --color-primary: #78DBC5;
-  --color-warning: #F0BD75;
-  --color-error: #E58A8A;
-  --color-information: #8FBFE8;
-  --color-foreground: #EEF4FA;
-  --color-muted: #AABBCD;
+  --color-background: #191516;
+  --color-surface: #261e1f;
+  --color-surface-raised: #332628;
+  --color-border: #4a383a;
+  --color-primary: #00B295;
+  --color-primary-soft: #83d9c7;
+  --color-warning: #e7b879;
+  --color-error: #f09ab0;
+  --color-against-fill: #AB2346;
+  --color-information: #a4c7e7;
+  --color-foreground: #C9DAEA;
+  --color-muted: #9aaebb;
+  --color-trace: #03F7EB;
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
@@ -20,12 +24,12 @@
   --radius-sm: 0.25rem;
   --radius-md: 0.5rem;
   --radius-lg: 0.75rem;
-  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-body: Aleo, Georgia, serif;
+  --font-data: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-body);
   --font-mono: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
-}
-
-@media (prefers-color-scheme: light) {
-  :root[data-theme="light"] {
-    color-scheme: light;
-  }
+  --motion-fast: 140ms;
+  --motion-base: 240ms;
+  --ease-out: cubic-bezier(.2,.8,.2,1);
 }
