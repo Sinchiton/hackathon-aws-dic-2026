@@ -1,7 +1,6 @@
 import { AnalysisSummary } from './AnalysisSummary'
 import { CaseHeader } from './CaseHeader'
 import { ExamRenderer } from './exam/ExamRenderer'
-import { FIXTURES } from './fixtures'
 import { EvidenceInspector } from './EvidenceInspector'
 import { Finish } from './journey/Finish'
 import { InspectorTabs } from './InspectorTabs'
@@ -17,7 +16,7 @@ export function ResultWorkspace({ data, caseId, source, capabilities, fallbackRe
     {source === 'fixture' && <div className="fallback-notice" role="status"><span>{fallbackReason || 'Datos de ejemplo: la API no respondió'}</span><button type="button" className="viewer-control" onClick={onRetry}>Reintentar</button></div>}
     <div className="workspace">
       <div className="primary-column">
-        <CaseHeader caseId={caseId} source={source} data={data} cases={FIXTURES} onChange={onChange} />
+        <CaseHeader caseId={caseId} source={source} data={data} onChange={onChange} />
         <AnalysisSummary data={data} source={source} fallbackReason={fallbackReason} />
         <ExamRenderer exam={data.exam} data={data} selected={selected} />
       </div>

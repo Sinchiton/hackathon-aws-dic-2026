@@ -61,7 +61,7 @@ test.describe('Fase 2 · inspector y cero peticiones locales', () => {
 
     await page.unroute('**/api/health')
     await page.route('**/api/health', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(health({ chat: true })) }))
-    await page.goto('/#/caso/case-irregular')
+    await page.reload()
     await expect(page.getByRole('tab', { name: 'Copiloto' })).toBeVisible()
   })
 

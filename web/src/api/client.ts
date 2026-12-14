@@ -1,12 +1,23 @@
 import type { CaseData } from '../types'
 import { inspectUploadPair, type UploadSummary } from './upload'
 
-export const ALLOWED_CASE_IDS = ['case-irregular', 'case-regular', 'case-noisy'] as const
+export const ALLOWED_CASE_IDS = [
+  'case-irregular', 'case-regular', 'case-noisy',
+  'case-af-clean-1', 'case-af-clean-2', 'case-normal-1', 'case-normal-2',
+  'case-other-1', 'case-af-false-negative', 'case-noisy-demo',
+] as const
 export type AllowedCaseId = (typeof ALLOWED_CASE_IDS)[number]
 export const ALLOWED_CASE_LABELS: Record<AllowedCaseId, string> = {
   'case-irregular': 'Ritmo irregular',
   'case-regular': 'Ritmo regular',
   'case-noisy': 'Señal ruidosa',
+  'case-af-clean-1': 'Referencia FA · señal limpia 1',
+  'case-af-clean-2': 'Referencia FA · señal limpia 2',
+  'case-normal-1': 'Referencia normal 1',
+  'case-normal-2': 'Referencia normal 2',
+  'case-other-1': 'Referencia otro ritmo',
+  'case-af-false-negative': 'Referencia FA · no marcada por el modelo',
+  'case-noisy-demo': 'Señal ruidosa · pocos latidos',
 }
 
 export type UploadMode = 'catalog' | 'open' | 'off'

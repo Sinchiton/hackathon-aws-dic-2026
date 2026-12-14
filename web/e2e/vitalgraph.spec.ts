@@ -3,16 +3,16 @@ import path from 'node:path'
 
 const auditCapture = (name: string) => path.resolve(process.cwd(), '../docs/audit', name)
 const caseRequests = (requests: string[]) => requests.filter(url => url.includes('/api/cases/'))
-const openCase = (id = 'case-irregular') => `/#/caso/${id}`
+const openCase = (id = 'case-af-clean-1') => `/#/caso/${id}`
 
 test.describe('VitalGraph Studio', () => {
-  test('recorre los tres casos y conserva una petición por cambio de caso', async ({ page }) => {
+  test('recorre los casos y conserva una petición por cambio de caso', async ({ page }) => {
     const requests: string[] = []
     page.on('request', request => requests.push(request.url()))
     await page.goto(openCase())
     await expect(page.getByText('API', { exact: true })).toBeVisible()
-    await expect(page.locator('#case-select')).toHaveValue('case-irregular')
-    await expect(page.locator('#case-select option')).toHaveCount(3)
+    await expect(page.locator('#case-select')).toHaveValue('case-af-clean-1')
+    await expect(page.locator('#case-select option')).toHaveCount(10)
     await expect(page.getByRole('heading', { name: 'Patrón compatible con FA señalado' })).toBeVisible()
     const initial = caseRequests(requests).length
 
@@ -23,6 +23,10 @@ test.describe('VitalGraph Studio', () => {
     await page.locator('#case-select').selectOption('case-noisy')
     await expect(page.getByRole('heading', { name: 'Calidad de señal insuficiente: sin conclusión' })).toBeVisible()
     expect(caseRequests(requests).length).toBe(initial + 2)
+
+    await page.locator('#case-select').selectOption('case-irregular')
+    await expect(page.getByRole('heading', { name: 'Calidad de señal insuficiente: sin conclusión' })).toBeVisible()
+    expect(caseRequests(requests).length).toBe(initial + 3)
   })
 
   test('ubica evidencia, hace zoom/reset y no agrega peticiones locales', async ({ page }) => {
@@ -31,7 +35,8 @@ test.describe('VitalGraph Studio', () => {
     await page.goto(openCase())
     await expect(page.getByRole('heading', { name: 'Patrón compatible con FA señalado' })).toBeVisible()
     const beforeLocal = caseRequests(requests).length
-    await page.getByRole('button', { name: /Ubicar evidencia/ }).first().click()
+    await page.locator('.evidence-row').nth(1).click()
+    await page.getByRole('button', { name: 'Ubicar', exact: true }).first().click()
     const selection = page.locator('svg rect.selection')
     await expect(selection).toBeVisible()
     expect(Number(await selection.getAttribute('x'))).toBeGreaterThan(48)
@@ -48,8 +53,8 @@ test.describe('VitalGraph Studio', () => {
     page.on('request', request => requests.push(request.url()))
     await page.goto(openCase())
     await expect(page.getByRole('heading', { name: 'Patrón compatible con FA señalado' })).toBeVisible()
-    await expect(page.getByRole('heading', { name: 'Intervalo medio entre latidos' })).toBeVisible()
-    await expect(page.locator('.evidence-item').first().locator('.measurement')).toContainText('s')
+    await expect(page.locator('.evidence-row strong', { hasText: 'Intervalo medio entre latidos' })).toBeVisible()
+    await expect(page.locator('.evidence-item').nth(1).locator('.measurement')).toContainText(' s')
     const beforePanels = caseRequests(requests).length
     const findingsTab = page.getByRole('tab', { name: 'Hallazgos' })
     const literatureTab = page.getByRole('tab', { name: 'Literatura' })
@@ -60,7 +65,8 @@ test.describe('VitalGraph Studio', () => {
     await expect(sources.getByRole('link', { name: /https:\/\/doi\.org\// })).toHaveCount(3)
     await literatureTab.press('ArrowLeft')
     await expect(findingsTab).toHaveAttribute('aria-selected', 'true')
-    await page.getByRole('button', { name: /Ver en Literatura/ }).first().click()
+    await page.locator('.evidence-row').nth(1).click()
+    await page.getByRole('button', { name: '[1]' }).first().click()
     await expect(literatureTab).toHaveAttribute('aria-selected', 'true')
     await expect(page.locator('.source-entry.highlighted')).toBeVisible()
     await literatureTab.press('ArrowLeft')
@@ -69,7 +75,8 @@ test.describe('VitalGraph Studio', () => {
     await page.locator('details.model-card summary').press('Enter')
     await expect(page.locator('details.model-card')).toHaveAttribute('open', '')
     await page.locator('details.model-card summary').press('Enter')
-    await page.getByRole('button', { name: /Ubicar evidencia/ }).first().press('Enter')
+    await page.locator('.evidence-row').nth(2).click()
+    await page.getByRole('button', { name: 'Ubicar', exact: true }).first().press('Enter')
     expect(caseRequests(requests).length).toBe(beforePanels)
   })
 
