@@ -32,6 +32,8 @@ pub struct AppState {
     pub(crate) artifact: ModelArtifact,
     pub(crate) narrator: Arc<dyn Narrator + Send + Sync>,
     pub(crate) security: SecurityConfig,
+    pub(crate) chat: crate::chat::ChatSettings,
+    pub(crate) upload: crate::upload::UploadSettings,
 }
 
 impl AppState {
@@ -45,6 +47,8 @@ impl AppState {
             artifact: synthetic_model_artifact()?,
             narrator: Arc::new(TemplateNarrator),
             security,
+            chat: crate::chat::ChatSettings::from_env(),
+            upload: crate::upload::UploadSettings::from_env(),
         })
     }
 
@@ -68,6 +72,8 @@ impl AppState {
             artifact: verified.artifact().clone(),
             narrator: Arc::new(TemplateNarrator),
             security,
+            chat: crate::chat::ChatSettings::from_env(),
+            upload: crate::upload::UploadSettings::from_env(),
         })
     }
 
@@ -106,6 +112,8 @@ impl AppState {
             artifact: verified.artifact().clone(),
             narrator,
             security: SecurityConfig::from_env(),
+            chat: crate::chat::ChatSettings::from_env(),
+            upload: crate::upload::UploadSettings::from_env(),
         })
     }
 

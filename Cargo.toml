@@ -24,6 +24,8 @@ serde = { version = "1.0", features = ["derive"] }
 serde_json = { version = "1.0", features = ["float_roundtrip"] }
 thiserror = "2.0"
 sha2 = "0.10"
+hmac = "0.12"
+base64 = "0.22"
 vitalgraph-core = { path = "crates/core" }
 vitalgraph-exam-ecg = { path = "crates/exam-ecg" }
 vitalgraph-model = { path = "crates/model" }
