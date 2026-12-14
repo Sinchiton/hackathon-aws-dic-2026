@@ -54,6 +54,7 @@ async fn valid_case_returns_contract_and_case_signal() {
     assert!(value["sources"].is_array());
     assert!(value["recommendation"].is_object());
     assert!(value["narrative"].as_str().is_some());
+    assert_eq!(value["narrative_source"], "template");
     assert_eq!(value["disclaimer"], crate::DISCLAIMER);
     let signal = value["signal"].as_array().expect("signal array");
     assert!(!signal.is_empty());

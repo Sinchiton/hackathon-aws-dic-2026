@@ -7,7 +7,7 @@ use aws_sdk_bedrockruntime::types::{
     ContentBlock, ConversationRole, InferenceConfiguration, Message,
 };
 use aws_sdk_bedrockruntime::Client;
-use vitalgraph_evidence::{EvidenceReport, Narrator, TemplateNarrator};
+use vitalgraph_evidence::{EvidenceReport, NarrationOrigin, Narrator, TemplateNarrator};
 
 use crate::AdapterError;
 
@@ -110,13 +110,16 @@ impl BedrockNarrator {
 
 impl Narrator for BedrockNarrator {
     fn narrate(&self, facts: &EvidenceReport) -> String {
-        let fallback = TemplateNarrator.narrate(facts);
+        self.narrate_with_origin(facts).0
+    }
+
+    fn narrate_with_origin(&self, facts: &EvidenceReport) -> (String, NarrationOrigin) {
         let prompt = evidence_prompt(facts);
         let generated = run_async(self.generate(prompt));
-        generated
-            .ok()
-            .and_then(|text| sanitize_narrative(&text))
-            .unwrap_or(fallback)
+        match generated.ok().and_then(|text| sanitize_narrative(&text)) {
+            Some(text) => (text, NarrationOrigin::Bedrock),
+            None => (TemplateNarrator.narrate(facts), NarrationOrigin::Template),
+        }
     }
 }
 

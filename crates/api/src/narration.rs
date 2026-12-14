@@ -1,14 +1,19 @@
-use vitalgraph_evidence::{EvidenceReport, Narrator, TemplateNarrator};
+use vitalgraph_evidence::{EvidenceReport, NarrationOrigin, Narrator, TemplateNarrator};
 
 const MAX_NARRATIVE_CHARS: usize = 2_000;
 
-pub fn safe_narrate(narrator: &(dyn Narrator + Send + Sync), report: &EvidenceReport) -> String {
-    let fallback = TemplateNarrator.narrate(report);
-    let candidate = narrator.narrate(report);
+pub fn safe_narrate(
+    narrator: &(dyn Narrator + Send + Sync),
+    report: &EvidenceReport,
+) -> (String, NarrationOrigin) {
+    let (candidate, origin) = narrator.narrate_with_origin(report);
     if acceptable(&candidate) {
-        candidate.chars().take(MAX_NARRATIVE_CHARS).collect()
+        (
+            candidate.chars().take(MAX_NARRATIVE_CHARS).collect(),
+            origin,
+        )
     } else {
-        fallback
+        (TemplateNarrator.narrate(report), NarrationOrigin::Template)
     }
 }
 

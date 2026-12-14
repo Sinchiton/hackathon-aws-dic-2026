@@ -20,6 +20,8 @@ pub struct CaseResponse {
     pub recommendation: Recommendation,
     pub abstain_reason: Option<AbstainReason>,
     pub narrative: String,
+    /// `bedrock` o `template`: quién redactó `narrative`.
+    pub narrative_source: &'static str,
     pub disclaimer: &'static str,
 }
 
@@ -37,7 +39,7 @@ impl CaseResponse {
         attribution: Option<String>,
         source_record: Option<String>,
         reference_class: Option<String>,
-        narrative: String,
+        narrative: (String, vitalgraph_evidence::NarrationOrigin),
     ) -> Self {
         Self {
             case_id: report.case_id,
@@ -52,7 +54,8 @@ impl CaseResponse {
             sources: report.sources,
             recommendation: report.recommendation,
             abstain_reason: report.abstain_reason,
-            narrative,
+            narrative: narrative.0,
+            narrative_source: narrative.1.as_str(),
             disclaimer: DISCLAIMER,
         }
     }

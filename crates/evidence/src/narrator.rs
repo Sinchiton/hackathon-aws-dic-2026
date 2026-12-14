@@ -1,8 +1,29 @@
 use crate::EvidenceReport;
 use vitalgraph_core::{AbstainReason, RecommendationAction};
 
+/// Origen del texto de explicación; la API lo informa para no afirmar de más.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum NarrationOrigin {
+    Template,
+    Bedrock,
+}
+
+impl NarrationOrigin {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Template => "template",
+            Self::Bedrock => "bedrock",
+        }
+    }
+}
+
 pub trait Narrator {
     fn narrate(&self, facts: &EvidenceReport) -> String;
+
+    /// Por defecto el texto se considera de plantilla; un narrador generativo debe sobrescribirlo.
+    fn narrate_with_origin(&self, facts: &EvidenceReport) -> (String, NarrationOrigin) {
+        (self.narrate(facts), NarrationOrigin::Template)
+    }
 }
 
 #[derive(Debug, Clone, Copy, Default)]
