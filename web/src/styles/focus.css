@@ -1,0 +1,90 @@
+.focus-overview {
+  --focus-overview-opacity: 0.4;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-background);
+}
+
+.focus-overview svg {
+  display: block;
+  width: 100%;
+  height: 72px;
+  touch-action: none;
+}
+
+.overview-hit-area {
+  fill: transparent;
+  cursor: crosshair;
+}
+
+.overview-envelope {
+  fill: var(--color-primary);
+  fill-opacity: 0.12;
+  opacity: var(--focus-overview-opacity);
+  pointer-events: none;
+  stroke: var(--color-primary);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.overview-axis {
+  stroke: var(--color-muted);
+  stroke-width: 0.7;
+  vector-effect: non-scaling-stroke;
+}
+
+.overview-label {
+  fill: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 9px;
+}
+
+.focus-window-label {
+  fill: var(--color-warning);
+  font-family: var(--font-mono);
+  font-size: 8px;
+}
+
+.focus-window {
+  fill: var(--color-warning);
+  fill-opacity: 0.14;
+  stroke: var(--color-warning);
+  stroke-width: 1.5;
+  cursor: grab;
+  outline: none;
+  vector-effect: non-scaling-stroke;
+}
+
+.focus-window:active {
+  cursor: grabbing;
+}
+
+.focus-window:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+.focus-handle {
+  fill: var(--color-warning);
+  fill-opacity: 0.8;
+  cursor: ew-resize;
+  opacity: 0.85;
+}
+
+.focus-handle:focus-visible {
+  outline: 2px solid var(--color-primary);
+}
+
+@media (max-width: 420px) {
+  .focus-overview svg {
+    height: 64px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .focus-overview * {
+    animation-duration: 0s !important;
+    transition-duration: 0s !important;
+  }
+}
