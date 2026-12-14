@@ -48,6 +48,7 @@ Cuidado: las skills base asumen nuestro flujo (PowerShell, minions Codex headles
 | `aws-deploy` | claude | Flujo de despliegue - probar primero contra el AWS Emulator local, después desplegar en AWS real (S3 privado + CloudFront, Lambda Rust arm64, API Gateway) y hacer smoke test sobre la URL pública |
 | `aws-emulator-dev` | claude | Levantar y usar el AWS Emulator local como entorno de prueba, con AWS real como fuente de verdad y registro honesto de gaps de fidelidad |
 | `ecg-evidence-contracts` | claude | Contratos v1 de VitalGraph (Exam, Observation, Locator, Prediction, EvidenceItem, Source, Recommendation), reglas de abstención, contribuciones del modelo y uso permitido de Bedrock |
+| `vitalgraph-frontend` | claude | Diseño, recorrido, Focus Viewer y rendimiento del frontend de VitalGraph; contrato en `docs/design/UI_FOCUS.md`. |
 | `gitflow-worktrees` | claude | GitFlow con worktrees aislados, commits convencionales sin atribución de IA y merges --no-ff |
 | `hackathon-hitos` | claude | Hitos H0-H5 de VitalGraph AI en horas efectivas, con gates G0-G4 y límite duro de entrega 14-dic-2026 23:59 UTC-6 |
 | `honest-progress` | claude | Reportar el avance real de un proyecto sin confundir archivos copiados o scaffolding con comportamiento implementado |
