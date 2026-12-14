@@ -1,0 +1,95 @@
+{
+  "schema_version": "v1",
+  "records": [
+    {
+      "id": "pub-a07042",
+      "sha256": "89ba4034e36acd1ceae1eb1de7364829d4af18e3e8d887abedbf9e7833936f9d",
+      "record_id": "A07042",
+      "class": "A",
+      "attribution": "PhysioNet/Computing in Cardiology Challenge 2017 v1.0.0, DOI 10.13026/d3hm-sf11, Open Data Commons Attribution License (ODC-By) v1.0.",
+      "mat_bytes": 10544,
+      "duration_seconds": 17.533333333333335
+    },
+    {
+      "id": "pub-a07028",
+      "sha256": "0eab8c888162fed32d11bbc1886e75f5c4734453a61c75c97db244b952311d3a",
+      "record_id": "A07028",
+      "class": "A",
+      "attribution": "PhysioNet/Computing in Cardiology Challenge 2017 v1.0.0, DOI 10.13026/d3hm-sf11, Open Data Commons Attribution License (ODC-By) v1.0.",
+      "mat_bytes": 9900,
+      "duration_seconds": 16.46
+    },
+    {
+      "id": "pub-a02231",
+      "sha256": "57af2cd87c6521c9751a0f93f07b09c5d31fea20ca8bdc1b9dc960299c773d58",
+      "record_id": "A02231",
+      "class": "N",
+      "attribution": "PhysioNet/Computing in Cardiology Challenge 2017 v1.0.0, DOI 10.13026/d3hm-sf11, Open Data Commons Attribution License (ODC-By) v1.0.",
+      "mat_bytes": 18024,
+      "duration_seconds": 30
+    },
+    {
+      "id": "pub-a07259",
+      "sha256": "5067dca37eb213413959f0195ae93079f3ed04f3dc57ff5fee163ee8992ca1a2",
+      "record_id": "A07259",
+      "class": "N",
+      "attribution": "PhysioNet/Computing in Cardiology Challenge 2017 v1.0.0, DOI 10.13026/d3hm-sf11, Open Data Commons Attribution License (ODC-By) v1.0.",
+      "mat_bytes": 12344,
+      "duration_seconds": 20.533333333333335
+    },
+    {
+      "id": "pub-a02446",
+      "sha256": "9991966d1f1a08f40100b35e1c6c34fbedbe0c30862b4b9ec45e303170b20c86",
+      "record_id": "A02446",
+      "class": "O",
+      "attribution": "PhysioNet/Computing in Cardiology Challenge 2017 v1.0.0, DOI 10.13026/d3hm-sf11, Open Data Commons Attribution License (ODC-By) v1.0.",
+      "mat_bytes": 18024,
+      "duration_seconds": 30
+    },
+    {
+      "id": "pub-a07324",
+      "sha256": "77319565f3b403762eb7e8067f245ae40f7d8db7663b54741301518b85681511",
+      "record_id": "A07324",
+      "class": "A",
+      "attribution": "PhysioNet/Computing in Cardiology Challenge 2017 v1.0.0, DOI 10.13026/d3hm-sf11, Open Data Commons Attribution License (ODC-By) v1.0.",
+      "mat_bytes": 18024,
+      "duration_seconds": 30
+    },
+    {
+      "id": "pub-a02955",
+      "sha256": "8d15ae66df7e5021ce2f0a6df6f87a9ea86f97cb2328ea5434d823384a5c6495",
+      "record_id": "A02955",
+      "class": "~",
+      "attribution": "PhysioNet/Computing in Cardiology Challenge 2017 v1.0.0, DOI 10.13026/d3hm-sf11, Open Data Commons Attribution License (ODC-By) v1.0.",
+      "mat_bytes": 18024,
+      "duration_seconds": 30
+    },
+    {
+      "id": "pub-a03081",
+      "sha256": "7e8776199abbfb9e080ca1889772d4b37c2559d45880f5cffea5dc5854e0dc17",
+      "record_id": "A03081",
+      "class": "A",
+      "attribution": "PhysioNet/Computing in Cardiology Challenge 2017 v1.0.0, DOI 10.13026/d3hm-sf11, Open Data Commons Attribution License (ODC-By) v1.0.",
+      "mat_bytes": 11292,
+      "duration_seconds": 18.78
+    },
+    {
+      "id": "pub-a08387",
+      "sha256": "7d21af992bce332231e9c6f49efb1285ec67453c5bee33caf7c05e85ef12bdf9",
+      "record_id": "A08387",
+      "class": "N",
+      "attribution": "PhysioNet/Computing in Cardiology Challenge 2017 v1.0.0, DOI 10.13026/d3hm-sf11, Open Data Commons Attribution License (ODC-By) v1.0.",
+      "mat_bytes": 18024,
+      "duration_seconds": 30
+    },
+    {
+      "id": "pub-a00022",
+      "sha256": "b1ad1a72813ffb828270bd95eb4684dbd4389fdabb30c7ca2d11991cf66d24cc",
+      "record_id": "A00022",
+      "class": "~",
+      "attribution": "PhysioNet/Computing in Cardiology Challenge 2017 v1.0.0, DOI 10.13026/d3hm-sf11, Open Data Commons Attribution License (ODC-By) v1.0.",
+      "mat_bytes": 18024,
+      "duration_seconds": 30
+    }
+  ]
+}

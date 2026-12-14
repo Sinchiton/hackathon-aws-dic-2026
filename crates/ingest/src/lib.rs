@@ -4,6 +4,7 @@
 //! ingeniería, no valores clínicos. La ingesta nunca diagnostica ni trata.
 
 mod audit;
+mod catalog;
 mod demo;
 mod demo_support;
 mod error;
@@ -15,6 +16,7 @@ mod reference;
 mod wfdb;
 
 pub use audit::{audit, AuditOptions};
+pub use catalog::{catalog, CatalogEntry, CatalogOptions, CatalogSummary, CATALOG_ATTRIBUTION};
 pub use demo::{select_demo, DemoOptions, DemoRecordSummary, DemoSummary};
 pub use error::IngestError;
 pub use extract::{extract, Counts, ExtractOptions, Summary};

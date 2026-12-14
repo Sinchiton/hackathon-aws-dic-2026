@@ -1,7 +1,8 @@
 use std::{env, path::PathBuf, process::ExitCode};
 
 use vitalgraph_ingest::{
-    audit, extract, select_demo, AuditOptions, DemoOptions, ExtractOptions, IngestError,
+    audit, catalog, extract, select_demo, AuditOptions, CatalogOptions, DemoOptions,
+    ExtractOptions, IngestError,
 };
 
 fn main() -> ExitCode {
@@ -20,6 +21,15 @@ fn main() -> ExitCode {
             );
             ExitCode::SUCCESS
         }
+        Ok(Output::Catalog(summary)) => {
+            println!(
+                "catálogo escrito: {} ({} registros, {} bytes MAT)",
+                summary.output.display(),
+                summary.records,
+                summary.total_mat_bytes
+            );
+            ExitCode::SUCCESS
+        }
         Err(error) => {
             eprintln!("error: {error}");
             ExitCode::FAILURE
@@ -30,6 +40,7 @@ fn main() -> ExitCode {
 enum Output {
     Summary(vitalgraph_ingest::Summary),
     Demo(vitalgraph_ingest::DemoSummary),
+    Catalog(vitalgraph_ingest::CatalogSummary),
 }
 
 fn run() -> Result<Output, IngestError> {
@@ -98,11 +109,38 @@ fn run() -> Result<Output, IngestError> {
                 seed,
             })?))
         }
+        Some("catalog") => {
+            let dir = required_path(&mut args, "--dir")?;
+            let mut out = PathBuf::from("data/catalog/public_records.json");
+            let mut record_ids = Vec::new();
+            while let Some(argument) = args.next() {
+                match argument.as_str() {
+                    "--out" => out = PathBuf::from(next_value(&mut args, "--out")?),
+                    "--records" => record_ids.extend(
+                        next_value(&mut args, "--records")?
+                            .split(',')
+                            .filter(|id| !id.trim().is_empty())
+                            .map(|id| id.trim().to_owned()),
+                    ),
+                    value if value.starts_with("--") => {
+                        return Err(IngestError::Arguments(format!(
+                            "opción desconocida: {value}"
+                        )))
+                    }
+                    value => record_ids.push(value.to_owned()),
+                }
+            }
+            Ok(Output::Catalog(catalog(&CatalogOptions {
+                dir,
+                out,
+                record_ids,
+            })?))
+        }
         Some(command) => Err(IngestError::Arguments(format!(
-            "subcomando desconocido: {command}; use extract, audit o select-demo"
+            "subcomando desconocido: {command}; use extract, audit, select-demo o catalog"
         ))),
         None => Err(IngestError::Arguments(
-            "falta subcomando: use extract, audit o select-demo".into(),
+            "falta subcomando: use extract, audit, select-demo o catalog".into(),
         )),
     }
 }
