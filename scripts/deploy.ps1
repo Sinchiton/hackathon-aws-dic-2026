@@ -1,67 +1,219 @@
-# Deploy único a AWS real (H4). Corre SOLO tras: sam validate OK, gates verdes, aws-cost-guard.
-# Uso: powershell -NoProfile -File scripts\deploy.ps1 -StackName vitalgraph -Region us-east-1 [-BedrockModelId <id>] [-Yes]
-# Nunca imprime ni guarda credenciales: usa el perfil/SSO ya configurado en la máquina.
+﻿# Despliegue único después de validar el candidato y aplicar aws-cost-guard.
+# Reutilización: -TemplateFile <candidata con CodeUri al bootstrap> -WebDist <dist validado>.
 param(
+    [Parameter(Mandatory = $true)][ValidateNotNullOrEmpty()][string]$Profile,
+    [Parameter(Mandatory = $true)][ValidateNotNullOrEmpty()][string]$Region,
+    [Parameter(Mandatory = $true)][ValidatePattern('^\d{12}$')][string]$ExpectedAccountId,
     [string]$StackName = 'vitalgraph',
-    [Parameter(Mandatory = $true)][string]$Region,
+    [string]$TemplateFile,
+    [string]$WebDist,
     [string]$BedrockModelId = '',
+    [string]$ChatSigningSecretId = '',
     [string]$ModelJson = 'artifacts\model.json',
     [string]$CasesDir = 'data\cases',
     [switch]$Yes,
-    [switch]$DryRun # solo gates, validate y build; NO crea nada en AWS ni pide credenciales
+    [switch]$DryRun
 )
 $ErrorActionPreference = 'Stop'
-function Step($m) { Write-Host "`n== $m" -ForegroundColor Cyan }
-function Need($cmd) { if (-not (Get-Command $cmd -ErrorAction SilentlyContinue)) { throw "Falta '$cmd' en PATH (ver docs/audit/DEPLOY_CHECKLIST.md)" } }
-# cargo-lambda necesita zig; el paquete pip 'ziglang' lo instala fuera del PATH.
-$zig = python -c "import ziglang,os;print(os.path.dirname(ziglang.__file__))" 2>$null
-if ($zig -and (Test-Path $zig)) { $env:Path += ";$zig" }
-foreach ($c in 'aws', 'sam', 'cargo-lambda', 'pnpm', 'zig') { Need $c }
-if ($DryRun) { Write-Host 'DRY RUN: no se tocará AWS.' -ForegroundColor Yellow }
 
-if (-not $DryRun) {
-Step 'Identidad AWS (confirmá que es la cuenta de la hackathon)'
-aws sts get-caller-identity --region $Region
+function Invoke-Checked {
+    param([string]$Command, [string[]]$Arguments)
+    & $Command @Arguments
+    $code = $LASTEXITCODE
+    if ($code -ne 0) {
+        throw "$Command $($Arguments[0]) falló (código $code)."
+    }
 }
-if (-not $Yes -and -not $DryRun) {
-    $a = Read-Host 'Esto CREA recursos en AWS real. ¿Continuar? (escribí "si")'
-    if ($a -ne 'si') { throw 'Cancelado por el usuario.' }
+
+function Assert-Bootstrap {
+    param([string]$Path)
+    $stream = [IO.File]::OpenRead($Path)
+    try {
+        $header = New-Object byte[] 20
+        if ($stream.Read($header, 0, $header.Length) -ne $header.Length -or
+            [BitConverter]::ToUInt32($header, 0) -ne 0x464C457F -or
+            $header[4] -ne 2 -or $header[5] -ne 1 -or [BitConverter]::ToUInt16($header, 18) -ne 183) {
+            throw "El bootstrap no es ELF64 AArch64: $Path"
+        }
+    } finally { $stream.Dispose() }
 }
-Step 'Gates locales'
-powershell -NoProfile -File scripts\verify-line-limit.ps1
-cargo test --workspace --locked
-Push-Location web; pnpm install --frozen-lockfile; pnpm typecheck; pnpm test; Pop-Location
 
-Step 'sam validate + build'
-sam validate --lint --template-file infra\template.yaml --region $Region
-sam build --template-file infra\template.yaml
-if ($DryRun) { Write-Host 'DRY RUN completo: gates, validate y build OK. Nada se desplegó.' -ForegroundColor Green; return }
-Step 'sam deploy'
-sam deploy --stack-name $StackName --region $Region --resolve-s3 --capabilities CAPABILITY_IAM `
-    --no-confirm-changeset --no-fail-on-empty-changeset `
-    --parameter-overrides "BedrockModelId=$BedrockModelId" --tags project=hackathonaws
+function Assert-HttpStatus {
+    param([string]$Uri, [string[]]$Expected, [string]$Method = 'GET', [string[]]$Request = @())
+    $status = Invoke-Checked 'curl.exe' (@('-sS', '--connect-timeout', '10', '--max-time', '30',
+        '-o', 'NUL', '-w', '%{http_code}', '-X', $Method, $Uri) + $Request)
+    if ($status -notin $Expected) { throw "$Method $Uri devolvió HTTP $status. Esperado: $($Expected -join '/')." }
+    Write-Host "$Method $Uri -> $status"
+}
 
-function Out($k) { aws cloudformation describe-stacks --stack-name $StackName --region $Region --query "Stacks[0].Outputs[?OutputKey=='$k'].OutputValue" --output text }
-$api = Out 'ApiUrl'; $web = Out 'WebUrl'; $bucket = Out 'DataBucketName'; $webBucket = Out 'WebBucketName'; $dist = Out 'DistributionId'
+function Invoke-JsonSmoke {
+    param([string]$Uri, [hashtable]$Body, [string]$ExpectedErrorStatus)
+    $path = Join-Path ([IO.Path]::GetTempPath()) ("vitalgraph-smoke-{0}.json" -f [guid]::NewGuid())
+    try {
+        [IO.File]::WriteAllText($path, ($Body | ConvertTo-Json -Compress), [Text.UTF8Encoding]::new($false))
+        $request = @('-H', 'Content-Type: application/json', '--data-binary', "@$path")
+        if ($ExpectedErrorStatus) {
+            Assert-HttpStatus $Uri $ExpectedErrorStatus -Method POST -Request $request
+        } else {
+            Invoke-Checked 'curl.exe' (@('-sSf', '--connect-timeout', '10', '--max-time', '30', $Uri) + $request) |
+                Out-String | ConvertFrom-Json
+        }
+    } finally {
+        if (Test-Path -LiteralPath $path) { Remove-Item -LiteralPath $path }
+    }
+}
 
-Step 'Subir artefacto y casos reservados al bucket privado'
-if (Test-Path $ModelJson) { aws s3 cp $ModelJson "s3://$bucket/model/model.json" --region $Region } else { Write-Warning "No existe $ModelJson" }
-if (Test-Path $CasesDir) { aws s3 sync $CasesDir "s3://$bucket/cases/" --region $Region --delete }
+$repo = Split-Path -Parent $PSScriptRoot
+$sourceTemplate = Join-Path $repo 'infra\template.yaml'
+$awsContext = @('--profile', $Profile, '--region', $Region)
+$reuseLambda = [bool]$TemplateFile
+$reuseWeb = [bool]$WebDist
+$chatEnabled = [bool]$BedrockModelId
+if ($chatEnabled -ne [bool]$ChatSigningSecretId) {
+    throw 'Para habilitar chat, indicá el modelo regional y el ID del secreto de firma.'
+}
 
-Step 'Build y publicación del front'
-Push-Location web
-Remove-Item Env:VITE_API_BASE_URL -ErrorAction SilentlyContinue # mismo origen: el front llama a /api
-pnpm build
-aws s3 sync dist "s3://$webBucket/" --region $Region --delete
-Pop-Location
-aws cloudfront create-invalidation --distribution-id $dist --paths '/*' | Out-Null
+# Resolver las rutas proporcionadas desde el directorio del usuario antes de entrar al repo.
+if ($reuseLambda) { $TemplateFile = (Resolve-Path -LiteralPath $TemplateFile).Path }
+if ($reuseWeb) { $WebDist = (Resolve-Path -LiteralPath $WebDist).Path }
 
-Step 'Smoke test'
-curl.exe -sS "$web/api/health"
-curl.exe -sI "$web" | Select-String -Pattern 'HTTP/|strict-transport|x-frame|content-security'
-curl.exe -sI "http://$($web -replace '^https://','')" | Select-String -Pattern 'HTTP/|location' # debe redirigir a https
-curl.exe -sS "$web/api/cases/case-regular" | Select-Object -First 1 | ForEach-Object { $_.Substring(0, [Math]::Min(200, $_.Length)) }
-curl.exe -s -o NUL -w "caso inexistente: %{http_code} (esperado 404)`n" "$web/api/cases/case-unknown"
-curl.exe -s -o NUL -w "POST a la API: %{http_code} (esperado 403/405)`n" -X POST "$web/api/cases/case-regular"
-Write-Host "`nWEB: $web`nAPI: $api" -ForegroundColor Green
-Write-Host 'Registrá URL, commit y fecha en docs/audit/DEPLOYS.md y recorré el flujo en el navegador.'
+Push-Location $repo
+try {
+    $modelPath = (Resolve-Path -LiteralPath $ModelJson).Path
+    $casePath = (Resolve-Path -LiteralPath $CasesDir).Path
+    if (-not (Test-Path -LiteralPath $modelPath -PathType Leaf) -or
+        -not (Test-Path -LiteralPath $casePath -PathType Container)) { throw 'Modelo o directorio de casos inválidos.' }
+    foreach ($caseId in 'case-regular', 'case-irregular', 'case-noisy', 'case-af-clean-1', 'case-af-clean-2',
+        'case-af-false-negative', 'case-noisy-demo', 'case-normal-1', 'case-normal-2', 'case-other-1') {
+        if (-not (Test-Path -LiteralPath (Join-Path $casePath "$caseId.json") -PathType Leaf)) {
+            throw "Falta el caso reservado $caseId."
+        }
+    }
+
+    # Para reutilizar un binario, la candidata debe diferir de la plantilla del worktree solo en CodeUri.
+    if ($reuseLambda) {
+        $sourceText = [IO.File]::ReadAllText($sourceTemplate) -replace '\r\n', ([string][char]10)
+        $candidateText = [IO.File]::ReadAllText($TemplateFile) -replace '\r\n', ([string][char]10)
+        $uriPattern = [regex]'(?m)^      CodeUri: (?<path>[^\n]+)$'
+        $codeUri = $uriPattern.Match($candidateText)
+        if ($uriPattern.Matches($candidateText).Count -ne 1 -or
+            $uriPattern.Replace($candidateText, '      CodeUri: ../', 1) -cne $sourceText) {
+            throw 'La plantilla candidata no coincide con infra/template.yaml de este worktree.'
+        }
+        $codePath = $codeUri.Groups['path'].Value.Trim().Trim("'").Trim('"')
+        if (-not [IO.Path]::IsPathRooted($codePath)) {
+            $codePath = Join-Path (Split-Path -Parent $TemplateFile) $codePath
+        }
+        Assert-Bootstrap (Join-Path $codePath 'bootstrap')
+    } else {
+        $TemplateFile = $sourceTemplate
+    }
+
+    Write-Host "Validando SAM: $TemplateFile"
+    Invoke-Checked 'sam' (@('validate', '--lint', '--template-file', $TemplateFile) + $awsContext)
+    Invoke-Checked 'powershell.exe' @('-NoProfile', '-File', (Join-Path $repo 'scripts\verify-line-limit.ps1'))
+
+    if (-not $reuseLambda) {
+        Invoke-Checked 'cargo' @('test', '--workspace', '--locked')
+        $buildDir = Join-Path ([IO.Path]::GetTempPath()) ("vitalgraph-sam-{0}" -f [guid]::NewGuid())
+        Invoke-Checked 'sam' (@('build', '--template-file', $sourceTemplate, '--build-dir', $buildDir) + $awsContext)
+        $TemplateFile = Join-Path $buildDir 'template.yaml'
+        if (-not (Test-Path -LiteralPath $TemplateFile -PathType Leaf)) { throw 'SAM no generó la plantilla de build.' }
+        Assert-Bootstrap (Join-Path $buildDir 'ApiFunction\bootstrap')
+    }
+
+    if (-not $reuseWeb) {
+        Push-Location (Join-Path $repo 'web')
+        $previousApiBase = $env:VITE_API_BASE_URL
+        try {
+            $env:VITE_API_BASE_URL = $null # la web publicada usa /api en el mismo origen
+            Invoke-Checked 'pnpm' @('install', '--frozen-lockfile')
+            Invoke-Checked 'pnpm' @('typecheck')
+            Invoke-Checked 'pnpm' @('test')
+            Invoke-Checked 'pnpm' @('build')
+            $WebDist = Join-Path (Get-Location).Path 'dist'
+        } finally {
+            $env:VITE_API_BASE_URL = $previousApiBase
+            Pop-Location
+        }
+    }
+    if (-not (Test-Path -LiteralPath (Join-Path $WebDist 'index.html') -PathType Leaf)) {
+        throw "El frontend compilado no contiene index.html: $WebDist"
+    }
+
+    if ($DryRun) {
+        Write-Host "DRY RUN OK. Plantilla candidata: $TemplateFile"
+        return
+    }
+
+    $identity = Invoke-Checked 'aws' (@('sts', 'get-caller-identity', '--output', 'json') + $awsContext) |
+        Out-String | ConvertFrom-Json
+    if ($identity.Account -cne $ExpectedAccountId -or
+        $identity.Arn -notmatch "^arn:[^:]+:(iam|sts)::${ExpectedAccountId}:" -or
+        $identity.Arn -match ':root$') {
+        throw 'El perfil no corresponde a una identidad de trabajo de la cuenta esperada.'
+    }
+
+    Write-Host "Cuenta verificada. Perfil: $Profile | Región: $Region | Plantilla: $TemplateFile"
+    if (-not $Yes -and (Read-Host 'Esto crea recursos en AWS. Escribí "si" para continuar') -cne 'si') {
+        throw 'Cancelado por el usuario.'
+    }
+
+    $deployArgs = @('deploy', '--template-file', $TemplateFile, '--stack-name', $StackName,
+        '--resolve-s3', '--capabilities', 'CAPABILITY_IAM', '--no-confirm-changeset',
+        '--no-fail-on-empty-changeset', '--tags', 'project=hackathonaws')
+    # Omitir el parámetro conservaría el valor previo al revertir el chat.
+    $deployArgs += @('--parameter-overrides',
+        "BedrockModelId='$BedrockModelId'", "ChatSigningSecretId='$ChatSigningSecretId'")
+    Invoke-Checked 'sam' ($deployArgs + $awsContext)
+
+    $outputs = Invoke-Checked 'aws' (@('cloudformation', 'describe-stacks', '--stack-name', $StackName,
+            '--query', 'Stacks[0].Outputs', '--output', 'json') + $awsContext) | Out-String | ConvertFrom-Json
+    $values = @{}
+    foreach ($output in $outputs) { $values[$output.OutputKey] = $output.OutputValue }
+    foreach ($key in 'ApiUrl', 'WebUrl', 'DataBucketName', 'WebBucketName', 'DistributionId') {
+        if (-not $values[$key]) { throw "El stack no devolvió $key." }
+    }
+
+    $web = $values.WebUrl
+    $api = $values.ApiUrl
+    $bucket = $values.DataBucketName
+    $webBucket = $values.WebBucketName
+    $dist = $values.DistributionId
+    Invoke-Checked 'aws' (@('s3', 'cp', $modelPath, "s3://$bucket/model/model.json") + $awsContext)
+    Invoke-Checked 'aws' (@('s3', 'sync', $casePath, "s3://$bucket/cases/", '--delete') + $awsContext)
+    Invoke-Checked 'aws' (@('s3', 'sync', $WebDist, "s3://$webBucket/", '--delete') + $awsContext)
+    Invoke-Checked 'aws' (@('cloudfront', 'create-invalidation', '--distribution-id', $dist, '--paths', '/*') + $awsContext) | Out-Null
+
+    $headers = Invoke-Checked 'curl.exe' @('-sSf', '--head', '--connect-timeout', '10', '--max-time', '30', $web)
+    if (-not ($headers -match '^HTTP/\S+\s+200\b')) { throw 'La web no respondió HTTP 200.' }
+    foreach ($name in 'strict-transport-security', 'x-frame-options', 'content-security-policy') {
+        if (-not ($headers -match "^${name}:")) { throw "Falta la cabecera $name en CloudFront." }
+    }
+    Assert-HttpStatus ($web -replace '^https://', 'http://') @('301', '302', '307', '308')
+    $health = Invoke-Checked 'curl.exe' @('-sSf', '--max-time', '30', "$api/health") | Out-String | ConvertFrom-Json
+    if ($health.status -ne 'ok' -or $health.capabilities.upload -ne 'catalog' -or
+        $health.capabilities.chat -ne $chatEnabled) { throw 'Capacidades inesperadas en /api/health.' }
+    if ($chatEnabled) {
+        # La prueba de Converse de la etapa C se ejecuta aparte una sola vez.
+        Write-Host "WEB: $web | API: $api"
+        return
+    }
+    Assert-HttpStatus "$api/cases/case-regular" '200'
+    Assert-HttpStatus "$api/cases/case-unknown" '404'
+    Assert-HttpStatus "$api/cases/case-regular" @('404', '405') -Method POST
+    Assert-HttpStatus "$api/analyze" @('404', '405')
+
+    $samples = Join-Path $repo 'web\public\samples'
+    $hea = [IO.File]::ReadAllText((Join-Path $samples 'A07042.hea'), [Text.Encoding]::UTF8)
+    $mat = [IO.File]::ReadAllBytes((Join-Path $samples 'A07042.mat'))
+    $body = @{ hea = $hea; mat_b64 = [Convert]::ToBase64String($mat) }
+    $result = Invoke-JsonSmoke "$api/analyze" $body
+    if ($result.case_id -notlike 'upload-*') { throw 'El par de catálogo no produjo un análisis.' }
+    $mat[$mat.Length - 1] = $mat[$mat.Length - 1] -bxor 255
+    $body.mat_b64 = [Convert]::ToBase64String($mat)
+    Invoke-JsonSmoke "$api/analyze" $body '422'
+
+    Invoke-JsonSmoke "$api/chat" @{ analysis_token = ''; question = '¿Qué no puede concluir el sistema?' } '503'
+    Write-Host "WEB: $web | API: $api"
+} finally { Pop-Location }

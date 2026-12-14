@@ -1,4 +1,4 @@
-import type { CaseData } from '../types'
+import type { CaseData, ModelProvenance } from '../types'
 import { inspectUploadPair, type UploadSummary } from './upload'
 
 export const ALLOWED_CASE_IDS = [
@@ -22,11 +22,6 @@ export const ALLOWED_CASE_LABELS: Record<AllowedCaseId, string> = {
 
 export type UploadMode = 'catalog' | 'open' | 'off'
 export interface HealthCapabilities { chat: boolean; upload: UploadMode }
-export interface ModelProvenance {
-  provider: string
-  training_job_arn?: string
-  artifact_sha256?: string
-}
 export interface HealthResponse {
   status?: string
   disclaimer?: string

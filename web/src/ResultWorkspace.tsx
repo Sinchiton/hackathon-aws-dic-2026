@@ -33,7 +33,7 @@ export function ResultWorkspace({ data, caseId, source, capabilities, fallbackRe
       </div>
       <aside className="inspector-column" aria-label="Inspector de evidencia">
         <InspectorTabs data={data} selected={selected} section={section} capabilities={capabilities} onLocate={locateEvidence} />
-        <ModelCard data={data} />
+        <ModelCard data={data} source={source} />
       </aside>
     </div>
     <Finish onNewAnalysis={onNewAnalysis} onCases={onCases} />

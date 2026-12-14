@@ -5,6 +5,13 @@ use vitalgraph_core::{
 
 use crate::DISCLAIMER;
 
+#[derive(Debug, Clone, Serialize)]
+pub struct ModelProvenance {
+    pub provider: &'static str,
+    pub training_job_arn: String,
+    pub artifact_sha256: String,
+}
+
 #[derive(Debug, Serialize)]
 pub struct CaseResponse {
     pub case_id: String,
@@ -23,6 +30,8 @@ pub struct CaseResponse {
     /// `bedrock` o `template`: quién redactó `narrative`.
     pub narrative_source: &'static str,
     pub disclaimer: &'static str,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub model_provenance: Option<ModelProvenance>,
     /// Contexto firmado para el copiloto; ausente si el copiloto no está habilitado.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub analysis_token: Option<String>,
@@ -33,6 +42,8 @@ pub struct HealthResponse {
     pub status: &'static str,
     pub disclaimer: &'static str,
     pub capabilities: Capabilities,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub model_provenance: Option<ModelProvenance>,
 }
 
 #[derive(Debug, Serialize)]
@@ -68,6 +79,7 @@ impl CaseResponse {
             narrative: narrative.0,
             narrative_source: narrative.1.as_str(),
             disclaimer: DISCLAIMER,
+            model_provenance: None,
             analysis_token: None,
         }
     }

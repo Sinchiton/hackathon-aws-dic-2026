@@ -39,6 +39,12 @@ export interface EvidenceItem {
 
 export interface Recommendation { action: RecommendationAction; evidence_ids: string[]; caveats: string[] }
 
+export interface ModelProvenance {
+  provider: string
+  training_job_arn?: string
+  artifact_sha256?: string
+}
+
 export interface CaseFixture {
   id: string; label: string; summary: string; exam: Exam; signal: number[]; prediction: Prediction
   observations: Observation[]; evidence: EvidenceItem[]; sources: Source[]; recommendation: Recommendation
@@ -50,6 +56,7 @@ export interface CaseFixture {
 
 export type CaseData = Omit<CaseFixture, 'label' | 'summary' | 'prediction'> & {
   case_id?: string
+  model_provenance?: ModelProvenance
   analysis_token?: string
   label?: string
   summary?: string
