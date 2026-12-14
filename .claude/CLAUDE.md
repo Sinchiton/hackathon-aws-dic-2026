@@ -110,6 +110,7 @@ Falta:         gh y Docker (no salvo pedido; ver ADR-0001 para la imagen de trai
 | Usar aws-sdk-rust, lambda_http, cargo-lambda | `rust-aws-stack` |
 | Entrenar en SageMaker, artefacto del modelo | `sagemaker-rust-training` |
 | Contratos ECG, evidencia, abstención, Bedrock | `ecg-evidence-contracts` |
+| Cambios de frontend (recorrido, Focus Viewer, diseño) | `vitalgraph-frontend` |
 | Reportar % de avance | `honest-progress` |
 | Cortar o retomar una sesión | `session-handoff` |
 | Cambiar skills o trabajar con otro LLM | `docs/SKILLS.md` (base + overlay `.local/`) |

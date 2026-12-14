@@ -40,3 +40,7 @@ H2 4–7: entrenamiento SageMaker y evaluación, artefacto, inferencia, evidenci
 H3 7–10: visualización real, revisión, referencias, abstención, prueba adaptador tabular.
 H4 10–12: desplegar HTTPS, seguridad, pruebas, métricas, README. Congelar alcance.
 H5 12–14: demo y video 4:40, verificación de entregables. Mantener margen y descanso. Ajustar a horas restantes reales.
+
+## UI Focus (G3, CP UX-02)
+
+Recorrido inicio → intake → validación → análisis → resultado → nuevo análisis y Focus Viewer (vista general + ventana + detalle). Detalle en `docs/design/UI_FOCUS.md`; criterios `UX-01..20` en `specs/UX_ACCEPTANCE.md`. Sin carga real de archivos ni historial en esta entrega.
