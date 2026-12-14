@@ -15,5 +15,6 @@ export function CaseHeader({ caseId, source, data, cases, onChange }: CaseHeader
       {cases.map(item => <option key={item.id} value={item.id}>{item.id === 'case-irregular' ? 'Ritmo irregular' : item.id === 'case-regular' ? 'Ritmo regular' : 'Señal ruidosa'}</option>)}
     </select>
     <span className="case-meta">{data.exam.modality.leads[0]} · {data.exam.modality.sampling_hz} Hz</span>
+    <span className="api-status"><i className={`status-dot ${source === 'fixture' ? 'fixture' : ''}`} />{source === 'api' ? 'API' : 'Datos de ejemplo'}</span>
   </div>
 }

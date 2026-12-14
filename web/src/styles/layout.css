@@ -70,6 +70,32 @@ summary {
   gap: var(--space-2);
   margin-right: auto;
   white-space: nowrap;
+  color: var(--color-foreground);
+  text-decoration: none;
+}
+
+.brand:hover { color: var(--color-primary); }
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.topbar-action {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-primary);
+  font-size: 0.82rem;
+  font-weight: 700;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.topbar-action:hover {
+  background: var(--color-primary);
+  color: var(--color-background);
 }
 
 .case-selector {
@@ -169,6 +195,10 @@ main {
 
   .brand {
     margin-right: 0;
+  }
+
+  .topbar-actions {
+    margin-left: auto;
   }
 
   .case-selector {
