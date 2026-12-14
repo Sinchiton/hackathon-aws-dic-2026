@@ -49,6 +49,7 @@ async fn failing_narrator_uses_template_fallback() {
         .as_str()
         .expect("narrative")
         .contains("Caso"));
+    assert_eq!(value["narrative_source"], "template");
 }
 
 #[tokio::test]
@@ -65,4 +66,5 @@ async fn diagnostic_narrator_output_is_discarded() {
         .as_str()
         .expect("narrative")
         .contains("Caso"));
+    assert_eq!(value["narrative_source"], "template");
 }
