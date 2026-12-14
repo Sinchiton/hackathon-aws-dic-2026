@@ -23,6 +23,10 @@ const makeFixture = (kind: 'positive' | 'negative' | 'noise'): CaseFixture => {
     { id: 'obs-quality', code: 'signal_quality', value: 'poor', unit: 'grade', quality: 'poor' as const, locator: loc(0, 179) },
   ] : [
     { id: 'obs-rate', code: 'rr_interval', value: kind === 'positive' ? 43 : 62, unit: 'samples', reference_range: 'context only', quality: 'good' as const, locator: loc(kind === 'positive' ? 10 : 10, kind === 'positive' ? 53 : 72) },
+    ...Array.from({ length: kind === 'positive' ? 4 : 3 }, (_, index) => {
+      const sample = 10 + index * (kind === 'positive' ? 43 : 62)
+      return { id: `obs-r-${index}`, code: 'r_peak', value: sample, unit: 'sample', quality: 'good' as const, locator: loc(sample, sample) }
+    }),
   ]
   const support = { feature: 'rhythm_regularity', weight: kind === 'positive' ? -1.8 : 1.4, standardized_value: kind === 'positive' ? 1.1 : -0.9, logit: kind === 'positive' ? -1.98 : -1.26 }
   const evidence = kind === 'noise' ? [{ id: 'ev-noise', observation_id: 'obs-quality', locator: loc(0, 179), claim: 'La calidad de señal no permite un score confiable.', direction: 'uncertain' as const, method: 'synthetic_quality_gate@v1', source_ids: ['src-physionet'], limitations: ['No se infiere desde este caso.'] }] : [
@@ -34,7 +38,7 @@ const makeFixture = (kind: 'positive' | 'negative' | 'noise'): CaseFixture => {
     summary: kind === 'positive' ? 'Ritmo sintético irregular' : kind === 'negative' ? 'Ritmo sintético regular' : 'Calidad de señal insuficiente',
     exam: { id: `exam-${kind}`, kind: 'ecg', provenance: 'synthetic', schema_version: 'v1', payload_ref: `fixture://${kind}`, modality: { name: 'ECG', leads: ['lead-I'], sampling_hz: 250 } },
     signal: signal(kind), prediction: { model_id: 'vitalgraph-baseline', model_version: 'fixture-v1', target: 'rhythm_pattern', score: kind === 'positive' ? 1.24 : kind === 'negative' ? -1.07 : 0, score_kind: 'raw_score', quality: abstain ? 'poor' : 'good', abstain_reason: abstain ? 'noise' : undefined, features: ['rhythm_regularity'], contributions: abstain ? [] : [support] },
-    observations, evidence, sources: [source('src-physionet', 'PhysioNet/CinC Challenge 2017', 'data description')], recommendation: { action: abstain ? 'INDETERMINATE' : 'REVIEW', evidence_ids: evidence.map(item => item.id), caveats: ['Human review is required. This interface is for research only.'] },
+    observations, evidence, sources: [source('src-physionet', 'PhysioNet/CinC Challenge 2017', 'data description')], recommendation: { action: abstain ? 'INDETERMINATE' : kind === 'positive' ? 'REVIEW' : 'ROUTINE_REVIEW', evidence_ids: evidence.map(item => item.id), caveats: ['Human review is required. This interface is for research only.'] },
   }
 }
 

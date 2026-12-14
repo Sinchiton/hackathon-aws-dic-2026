@@ -1,0 +1,151 @@
+.evidence-panel {
+  padding: var(--space-4);
+}
+
+.badge {
+  color: var(--color-muted);
+  font-size: 0.7rem;
+}
+
+.evidence-group {
+  margin-top: var(--space-5);
+}
+
+.evidence-group h3 {
+  margin: 0 0 var(--space-2);
+  font-size: 0.82rem;
+}
+
+.evidence-group h3 small {
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+}
+
+.direction-dot {
+  display: inline-block;
+  width: 0.45rem;
+  height: 0.45rem;
+  margin-right: var(--space-2);
+  border-radius: 50%;
+  background: var(--color-primary);
+}
+
+.against .direction-dot {
+  background: var(--color-error);
+}
+
+.uncertain .direction-dot {
+  background: var(--color-warning);
+}
+
+.evidence-card {
+  margin-bottom: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.evidence-card p {
+  margin: 0 0 var(--space-2);
+  color: var(--color-foreground);
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.locator-link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-primary);
+  font-size: 0.75rem;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.evidence-card details,
+.model-card {
+  color: var(--color-muted);
+  font-size: 0.72rem;
+}
+
+.evidence-card details {
+  margin-top: var(--space-2);
+}
+
+.limitations {
+  padding: var(--space-2) 0;
+  line-height: 1.4;
+}
+
+.evidence-card footer {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+}
+
+.model-card {
+  padding: var(--space-4);
+}
+
+.model-card summary {
+  color: var(--color-foreground);
+  font-size: 0.85rem;
+}
+
+.model-content {
+  padding-top: var(--space-4);
+}
+
+.model-content h2 {
+  margin: 0 0 var(--space-3);
+  font-size: 1rem;
+}
+
+.model-card dl {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-3);
+  margin: 0 0 var(--space-4);
+}
+
+.model-card dt {
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+}
+
+.model-card dd {
+  margin: var(--space-1) 0 0;
+  color: var(--color-primary);
+  font-family: var(--font-mono);
+}
+
+.model-detail,
+.source-attribution p {
+  color: var(--color-muted);
+  font-size: 0.72rem;
+  line-height: 1.45;
+}
+
+.source-attribution {
+  margin-top: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+.source-attribution h3 {
+  margin: 0 0 var(--space-2);
+  color: var(--color-foreground);
+  font-size: 0.78rem;
+}
+
+.source-attribution p {
+  margin: var(--space-2) 0;
+}
+
+.source-attribution strong {
+  color: var(--color-foreground);
+}

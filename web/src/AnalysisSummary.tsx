@@ -1,0 +1,86 @@
+import type { CaseData, RecommendationAction, AbstainReason } from './types'
+
+export type AnalysisState = 'review' | 'routine' | 'indeterminate' | 'abstain' | 'error' | 'loading'
+
+export interface AnalysisStateView {
+  state: AnalysisState
+  title: string
+  action: string
+  icon: string
+  abstention: boolean
+}
+
+const actionView: Record<RecommendationAction, AnalysisStateView> = {
+  REVIEW: {
+    state: 'review', title: 'Patrón compatible con FA señalado',
+    action: 'Revisión humana del trazado', icon: '!', abstention: false,
+  },
+  ROUTINE_REVIEW: {
+    state: 'routine', title: 'Patrón no señalado por el modelo',
+    action: 'Revisión de rutina; no descarta enfermedad', icon: '✓', abstention: false,
+  },
+  INDETERMINATE: {
+    state: 'indeterminate', title: 'Resultado indeterminado',
+    action: 'Revisión humana', icon: '?', abstention: false,
+  },
+  REACQUIRE_FOR_REVIEW: {
+    state: 'abstain', title: 'Calidad de señal insuficiente: sin conclusión',
+    action: 'Readquirir la señal', icon: '∼', abstention: true,
+  },
+}
+
+export function mapAnalysisState(
+  data: CaseData,
+  options: { loading?: boolean; source?: 'api' | 'fixture'; fallbackReason?: string } = {},
+): AnalysisStateView {
+  if (options.loading) {
+    return { state: 'loading', title: 'Analizando…', action: '—', icon: '…', abstention: false }
+  }
+  if (options.source === 'fixture' && options.fallbackReason) {
+    return { state: 'error', title: 'Servicio no disponible: datos de ejemplo', action: 'Reintentar la conexión', icon: '×', abstention: false }
+  }
+  const reason = data.prediction?.abstain_reason ?? data.abstain_reason
+  if (reason) {
+    return {
+      state: 'abstain', title: 'Calidad de señal insuficiente: sin conclusión',
+      action: 'Readquirir la señal', icon: '∼', abstention: true,
+    }
+  }
+  return actionView[data.recommendation.action]
+}
+
+export function abstentionReasonLabel(reason?: AbstainReason | string) {
+  if (!reason) return ''
+  const labels: Record<string, string> = {
+    noise: 'ruido', missing_variables: 'variables faltantes', out_of_domain: 'fuera de dominio', error: 'error',
+  }
+  return labels[reason] ?? reason
+}
+
+export function AnalysisSummary({
+  data,
+  loading = false,
+  source,
+  fallbackReason,
+}: { data: CaseData; loading?: boolean; source: 'api' | 'fixture'; fallbackReason: string }) {
+  const view = mapAnalysisState(data, { loading, source, fallbackReason })
+  const reason = data.prediction?.abstain_reason ?? data.abstain_reason
+  const showScore = !view.abstention && view.state !== 'loading' && view.state !== 'error' && Boolean(data.prediction)
+
+  return <section className={`section-panel analysis-summary ${view.state}`} aria-live="polite">
+    <div className="summary-heading">
+      <div>
+        <p className="eyebrow">Resultado del análisis</p>
+        <h1>{view.title}</h1>
+        {reason && view.abstention && <p>Motivo registrado: {abstentionReasonLabel(reason)}.</p>}
+      </div>
+      <span className="status-icon" aria-hidden="true">{view.icon}</span>
+    </div>
+    <p className="summary-action"><strong>Siguiente acción:</strong> {view.action}</p>
+    {view.state === 'routine' && <p className="summary-note">No detectado no equivale a sano.</p>}
+    {showScore && <div className="summary-score">
+      <span>puntaje del modelo (no calibrado)</span>
+      <strong>{data.prediction?.score.toFixed(2)}</strong>
+    </div>}
+  </section>
+}
