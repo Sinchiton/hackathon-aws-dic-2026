@@ -47,3 +47,22 @@ determinista mediante un LCG local y no añade dependencias.
   por registro/paciente antes de inferir robustez fuera de estas señales.
 - Mantener trazables los índices originales y exponer contraevidencia cuando
   las métricas RR resulten de detecciones incompletas o espurias.
+
+## Caso real A03081 (`case-irregular`), auditado el 2026-12-13
+
+Hallazgo con datos reales, no sintéticos. El registro dura 18,78 s a 300 Hz (5.634 muestras) y tiene ~21 latidos limpios; los últimos ~2 s son una ráfaga de ruido.
+
+| Qué | Resultado |
+| --- | --- |
+| Picos que devuelve la API | 3: muestras 5118, 5303, 5462 (17,06–18,21 s) |
+| Dónde caen | Los tres dentro de la ráfaga de ruido final |
+| Por qué | El umbral global `media + 0,35·(máx − media)` lo domina la energía del ruido (2,6× la del resto), así que los latidos limpios quedan bajo el umbral |
+| Réplica independiente (Python, mismos parámetros) | Reproduce el efecto: 4 candidatos, todos en la cola |
+| Exploratorio (umbral por ventana de 2 s; **no es el sistema**) | ~22 picos, RR medio 0,87 s |
+| Consecuencia | El puntaje 0,93 y las 5 contribuciones a favor salen de RR medidos sobre ruido |
+
+Sobre el "29 vs 3" que se comentó: el 29 **no aparece** en ninguna captura ni documento del repo. `ui-case-irregular.png` (anterior a Studio) ya decía "3 picos R" y `case-irregular.json` tiene un solo commit.
+No hubo regresión: el conteo siempre fue 3. Lo que sí hay es una discrepancia entre 3 detectados y ~21 visibles.
+
+**Acción tomada (sin tocar el modelo):** la UI avisa "Pocos latidos detectados: el puntaje puede no ser representativo" cuando hay menos de 0,3 picos/s o todos los picos caen en el último 20 % del registro (`web/src/exam/beatQuality.ts`, umbrales de ingeniería, no clínicos). Es un aviso: no cambia la predicción ni la abstención.
+**No resuelto:** corregir el detector exige reextraer features de los 8.528 registros y reentrenar (cambia AUC y sensibilidad); queda como decisión posterior.
