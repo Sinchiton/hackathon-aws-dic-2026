@@ -10,6 +10,7 @@ vitalgraph-core.workspace = true
 vitalgraph-evidence.workspace = true
 vitalgraph-model.workspace = true
 vitalgraph-aws-adapter = { path = "../aws-adapter" }
+vitalgraph-ingest = { path = "../ingest" }
 lambda_http.workspace = true
 tokio = { workspace = true, features = ["time"] }
 serde.workspace = true
