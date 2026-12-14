@@ -44,6 +44,9 @@ data/raw/
 # excepción: ejemplos públicos autorizados (ODC-By) para /api/analyze
 !web/public/samples/*.mat
 !web/public/samples/*.hea
+# excepción: par fuera de dominio JS00001 (CC BY 4.0) para la demo de rechazo
+!docs/demo/*.mat
+!docs/demo/*.hea
 
 # salidas de Playwright
 web/test-results/
