@@ -11,9 +11,15 @@ function observationName(observation?: Observation) {
   if (!observation) return ''
   if (FEATURE_DEFINITIONS[observation.code]) return featureDefinition(observation.code).name
   const names: Record<string, string> = {
-    signal_quality: 'Calidad de señal', rr_interval: 'Intervalo RR', r_peak: 'Pico R',
+    signal_quality: 'Calidad de señal', signal_quality_score: 'Puntaje de calidad de señal', rr_interval: 'Intervalo RR', r_peak: 'Pico R',
   }
   return names[observation.code] ?? observation.code
+}
+
+const UNIT_LABELS: Record<string, string> = { engineering_score: 'puntaje de ingeniería', sample: 'muestra' }
+
+function unitLabel(unit: string) {
+  return UNIT_LABELS[unit] ?? unit
 }
 
 function signedNumber(value: number) {
@@ -69,7 +75,7 @@ function EvidenceItemView({ item, data, maximum, onLocate }: {
       </div>
       <span className="direction-label"><span className="direction-dot" aria-hidden="true" />{directionLabels[item.direction]}</span>
     </div>
-    {observation && <p className="measurement"><strong>{formatEsAr(observation.value)}</strong> <span>{feature?.unit || observation.unit}</span></p>}
+    {observation && <p className="measurement"><strong>{formatEsAr(observation.value)}</strong> <span>{feature?.unit || unitLabel(observation.unit)}</span></p>}
     <ContributionBar item={item} maximum={maximum} />
     <p className="evidence-explanation">{explanation}</p>
     <div className="evidence-actions">
