@@ -28,6 +28,14 @@ Parameters:
     Type: String
     Default: model/model.json
     Description: Clave en DataBucket del artefacto de modelo verificado (checksum SHA-256).
+  ArtifactSha256:
+    Type: String
+    Default: ''
+    AllowedPattern: '(^$|^[0-9a-f]{64}$)'
+  TrainingJobArn:
+    Type: String
+    Default: ''
+    AllowedPattern: '(^$|^arn:aws:sagemaker:[a-z0-9-]+:[0-9]{12}:training-job/[a-zA-Z0-9-]+$)'
 
 Conditions:
   UseBedrock: !Not [!Equals [!Ref BedrockModelId, '']]
@@ -58,6 +66,8 @@ Resources:
         Variables:
           VITALGRAPH_CASES_BUCKET: !Ref DataBucket
           VITALGRAPH_ARTIFACT_KEY: !Ref ArtifactKey
+          VITALGRAPH_ARTIFACT_SHA256: !Ref ArtifactSha256
+          VITALGRAPH_TRAINING_JOB_ARN: !Ref TrainingJobArn
           BEDROCK_MODEL_ID: !Ref BedrockModelId
           BEDROCK_MAX_TOKENS: !Ref BedrockMaxTokens
           BEDROCK_CHAT_MAX_TOKENS: !Ref BedrockChatMaxTokens

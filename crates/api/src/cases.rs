@@ -25,6 +25,7 @@ pub(crate) fn analyze_record(state: &AppState, case: &CaseRecord) -> Option<Case
         case.reference_class.clone(),
         narrative,
     );
+    response.model_provenance = state.model_provenance.clone();
     response.analysis_token = crate::chat::issue_token(&state.chat, &response);
     Some(response)
 }

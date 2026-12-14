@@ -10,8 +10,11 @@ use vitalgraph_evidence::{Narrator, TemplateNarrator};
 use vitalgraph_model::ModelArtifact;
 
 #[cfg(feature = "aws")]
-use vitalgraph_aws_adapter::{BedrockNarrator, S3ObjectStore};
+use sha2::{Digest, Sha256};
+#[cfg(feature = "aws")]
+use vitalgraph_aws_adapter::{AdapterError, BedrockNarrator, ObjectStore, S3ObjectStore};
 
+use crate::response::ModelProvenance;
 use crate::security::SecurityConfig;
 
 #[derive(Debug, Error)]
@@ -30,6 +33,7 @@ pub enum AppInitError {
 pub struct AppState {
     pub(crate) repository: Arc<dyn CaseRepository>,
     pub(crate) artifact: ModelArtifact,
+    pub(crate) model_provenance: Option<ModelProvenance>,
     pub(crate) narrator: Arc<dyn Narrator + Send + Sync>,
     pub(crate) security: SecurityConfig,
     pub(crate) chat: crate::chat::ChatSettings,
@@ -45,6 +49,7 @@ impl AppState {
         Ok(Self {
             repository: Arc::new(fixture_repository()),
             artifact: synthetic_model_artifact()?,
+            model_provenance: None,
             narrator: Arc::new(TemplateNarrator),
             security,
             chat: crate::chat::ChatSettings::from_env(),
@@ -70,6 +75,7 @@ impl AppState {
         Ok(Self {
             repository: Arc::new(repository),
             artifact: verified.artifact().clone(),
+            model_provenance: None,
             narrator: Arc::new(TemplateNarrator),
             security,
             chat: crate::chat::ChatSettings::from_env(),
@@ -84,8 +90,16 @@ impl AppState {
         let artifact_key = required_env("VITALGRAPH_ARTIFACT_KEY")?;
         let max_object_bytes = vitalgraph_aws_adapter::DEFAULT_MAX_OBJECT_BYTES;
         let artifact_store = S3ObjectStore::from_env(bucket.clone(), "", max_object_bytes)?;
-        let verified =
-            ArtifactLoader::new(Arc::new(artifact_store), artifact_key).load_verified()?;
+        let bytes = artifact_store
+            .get_bytes(&artifact_key)?
+            .ok_or(AdapterError::ObjectNotFound)?;
+        let model_provenance = verified_provenance(
+            &bytes,
+            &std::env::var("VITALGRAPH_TRAINING_JOB_ARN").unwrap_or_default(),
+            &std::env::var("VITALGRAPH_ARTIFACT_SHA256").unwrap_or_default(),
+        )?;
+        let json = std::str::from_utf8(&bytes).map_err(|_| AdapterError::ArtifactEncoding)?;
+        let artifact = ModelArtifact::from_json(json)?;
         let case_store = S3ObjectStore::from_env(bucket, "cases/", max_object_bytes)?;
         let repository = ObjectStoreCaseRepository::new(case_store, "")?;
         let model_id = std::env::var("BEDROCK_MODEL_ID")
@@ -109,7 +123,8 @@ impl AppState {
         };
         Ok(Self {
             repository: Arc::new(repository),
-            artifact: verified.artifact().clone(),
+            artifact,
+            model_provenance,
             narrator,
             security: SecurityConfig::from_env(),
             chat: crate::chat::ChatSettings::from_env(),
@@ -132,6 +147,41 @@ impl AppState {
         state.narrator = narrator;
         Ok(state)
     }
+}
+
+#[cfg(feature = "aws")]
+fn verified_provenance(
+    bytes: &[u8],
+    job_arn: &str,
+    expected_sha256: &str,
+) -> Result<Option<ModelProvenance>, AppInitError> {
+    if job_arn.is_empty() && expected_sha256.is_empty() {
+        return Ok(None);
+    }
+    let artifact_sha256 = format!("{:x}", Sha256::digest(bytes));
+    if job_arn.is_empty() || expected_sha256 != artifact_sha256 {
+        return Err(AppInitError::Configuration("procedencia del modelo"));
+    }
+    Ok(Some(ModelProvenance {
+        provider: "amazon_sagemaker",
+        training_job_arn: job_arn.to_owned(),
+        artifact_sha256,
+    }))
+}
+
+#[cfg(all(test, feature = "aws"))]
+#[test]
+fn reports_provenance_only_for_the_configured_artifact() {
+    let bytes = b"model";
+    let sha = format!("{:x}", Sha256::digest(bytes));
+    let arn = "arn:aws:sagemaker:us-east-2:000000000000:training-job/fixture";
+    let provenance = verified_provenance(bytes, arn, &sha).unwrap().unwrap();
+    assert_eq!(provenance.training_job_arn, arn);
+    assert_eq!(provenance.artifact_sha256, sha);
+    assert!(verified_provenance(b"other", arn, &sha).is_err());
+    assert!(verified_provenance(bytes, arn, "").is_err());
+    assert!(verified_provenance(bytes, "", &sha).is_err());
+    assert!(verified_provenance(bytes, "", "").unwrap().is_none());
 }
 
 fn local_paths() -> Option<(String, String)> {
