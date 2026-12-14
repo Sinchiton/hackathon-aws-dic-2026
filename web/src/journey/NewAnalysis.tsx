@@ -10,6 +10,14 @@ const modalities = [
   { name: 'Documentos', description: 'Expansión prevista', available: false },
 ]
 
+const publicSamples = [
+  { id: 'A02231', label: 'Ritmo normal', reference: 'N · normal' },
+  { id: 'A02446', label: 'Otro ritmo', reference: 'O · otro ritmo' },
+  { id: 'A03081', label: 'Ritmo irregular', reference: 'A · irregular; abstención' },
+  { id: 'A07028', label: 'FA limpia · ejemplo 1', reference: 'A · FA' },
+  { id: 'A07042', label: 'FA limpia · ejemplo 2', reference: 'A · FA' },
+] as const
+
 function bytesLabel(bytes: number) {
   if (bytes < 1024) return `${bytes} B`
   return `${(bytes / 1024).toFixed(1)} KB`
@@ -41,6 +49,8 @@ export function NewAnalysis({
 }) {
   const [summary, setSummary] = useState<UploadSummary>()
   const [dragging, setDragging] = useState(false)
+  const [loadingSample, setLoadingSample] = useState<string>()
+  const [sampleError, setSampleError] = useState<string>()
   const uploadEnabled = capabilities.upload !== 'off'
 
   const inspectFiles = async (files: File[]) => {
@@ -51,6 +61,23 @@ export function NewAnalysis({
   const onDrop = (event: DragEvent<HTMLDivElement>) => {
     event.preventDefault(); setDragging(false)
     void inspectFiles(Array.from(event.dataTransfer.files))
+  }
+  const loadSample = async (id: string) => {
+    if (!uploadEnabled) return
+    setLoadingSample(id)
+    setSampleError(undefined)
+    try {
+      const responses = await Promise.all(['hea', 'mat'].map(extension => fetch(`/samples/${id}.${extension}`)))
+      const failed = responses.find(response => !response.ok)
+      if (failed) throw new Error(`No se pudo descargar ${id} (${failed.status}).`)
+      const files = await Promise.all(responses.map(async (response, index) => {
+        const extension = index === 0 ? 'hea' : 'mat'
+        return new File([await response.blob()], `${id}.${extension}`)
+      }))
+      setSummary(await inspectUploadPair(files))
+    } catch (error) {
+      setSampleError(error instanceof Error ? error.message : `No se pudo cargar el ejemplo ${id}.`)
+    } finally { setLoadingSample(undefined) }
   }
 
   return <section className="journey-page" aria-labelledby="new-analysis-title">
@@ -85,6 +112,21 @@ export function NewAnalysis({
             </button>
           })}
         </div>
+      </div>
+
+      <div className="journey-section sample-section">
+        <div className="section-heading-inline"><div><h2>Ejemplos para probar la carga</h2><p>Pares públicos servidos por esta aplicación; solo investigación.</p></div><span className="attribution-badge">5 pares</span></div>
+        <div className="sample-grid">
+          {publicSamples.map(sample => <article className="sample-card" key={sample.id}>
+            <div><h3>{sample.label}</h3><p className="sample-id">{sample.id}</p><p>Clase de referencia: <strong>{sample.reference}</strong></p></div>
+            <div className="sample-actions">
+              {uploadEnabled && <button className="journey-button secondary" type="button" onClick={() => void loadSample(sample.id)} disabled={Boolean(loadingSample)}>{loadingSample === sample.id ? 'Cargando…' : 'Cargar ejemplo'}</button>}
+              <a href={`/samples/${sample.id}.hea`} download>Descargar .hea</a><a href={`/samples/${sample.id}.mat`} download>Descargar .mat</a>
+            </div>
+          </article>)}
+        </div>
+        {!uploadEnabled && <p className="upload-disabled-message">La carga está deshabilitada; los archivos siguen disponibles para descarga.</p>}
+        {sampleError && <p className="journey-message error" role="alert">{sampleError}</p>}
       </div>
 
       <div className={`journey-section upload-section${!uploadEnabled ? ' upload-disabled' : ''}`}>
