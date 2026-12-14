@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { fetchCase, loadCase, mapAnalyzeError, mapChatError } from './client'
+import { askCopilot, fetchCase, loadCase, mapAnalyzeError, mapChatError } from './client'
 import { FIXTURES } from '../fixtures'
 
 describe('case API client', () => {
@@ -44,5 +44,22 @@ describe('case API client', () => {
   it('traduce los estados del copiloto', () => {
     expect(mapChatError(401, 'invalid_token')).toContain('expiró')
     expect(mapChatError(503, 'chat_unavailable')).toContain('no está disponible')
+  })
+
+  it('envía el foco solo cuando la llamada lo recibe', async () => {
+    const response = JSON.stringify({ origin: 'bedrock', answer: 'Respuesta' })
+    vi.stubGlobal('fetch', vi.fn()
+      .mockResolvedValueOnce(new Response(response, { status: 200 }))
+      .mockResolvedValueOnce(new Response(response, { status: 200 })))
+    await askCopilot('token', 'pregunta')
+    expect(fetch).toHaveBeenCalledWith('https://api.example.test/chat', expect.objectContaining({
+      body: JSON.stringify({ analysis_token: 'token', question: 'pregunta' }),
+    }))
+
+    vi.mocked(fetch).mockClear()
+    await askCopilot('token', 'pregunta', undefined, 'ev-quality')
+    expect(fetch).toHaveBeenCalledWith('https://api.example.test/chat', expect.objectContaining({
+      body: JSON.stringify({ analysis_token: 'token', question: 'pregunta', focus_evidence_id: 'ev-quality' }),
+    }))
   })
 })
