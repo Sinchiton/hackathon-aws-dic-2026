@@ -1,0 +1,31 @@
+:root {
+  color-scheme: dark;
+  --color-background: #0B111B;
+  --color-surface: #142131;
+  --color-border: #304358;
+  --color-primary: #78DBC5;
+  --color-warning: #F0BD75;
+  --color-error: #E58A8A;
+  --color-information: #8FBFE8;
+  --color-foreground: #EEF4FA;
+  --color-muted: #AABBCD;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+}
+
+@media (prefers-color-scheme: light) {
+  :root[data-theme="light"] {
+    color-scheme: light;
+  }
+}

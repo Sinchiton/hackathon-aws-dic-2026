@@ -1,56 +1,6 @@
-﻿:root { color: #e9edf3; background: #101316; font-family: Arial, sans-serif; font-synthesis: none; } * {
-box-sizing: border-box; } body { margin: 0; min-width: 320px; } button, select { font: inherit; } .app-shell {
-min-height: 100vh; background: radial-gradient(circle at 76% 0%, #1c2d32 0, transparent 32%), #101316; } .topbar {
-min-height: 68px; padding: 12px clamp(18px, 5vw, 80px); border-bottom: 1px solid #293137; display: flex;
-align-items: center; gap: 28px; } .brand { display: flex; align-items: center; gap: 10px; margin-right: auto; }
-.brand-mark { width: 28px; height: 28px; border: 1px solid #8dd8c5; border-radius: 8px; display: grid;
-place-items: center; color: #8dd8c5; font-weight: 800; } .brand strong { font-size: 15px; letter-spacing: .02em; }
-.case-selector { display: flex; align-items: center; gap: 9px; } .case-selector label { color: #7d9495;
-font-size: 10px; } .case-selector select { background: #151d1f; color: #e7eeeb; border: 1px solid #354648;
-border-radius: 4px; padding: 8px 10px; min-width: 190px; }
-.case-meta, .api-status, .quality, .signal-foot, .app-footer { color: #849194; font: 10px 'DM Mono', monospace;
-letter-spacing: .04em; } .api-status { white-space: nowrap; } .api-status i, .quality i { display: inline-block;
-width: 6px; height: 6px; margin-right: 7px; border-radius: 50%; background: #8dd8c5; } main { max-width: 1280px;
-margin: auto; padding: 34px clamp(18px, 5vw, 80px) 26px; } .fallback-notice { color: #e5c18c;
-border-left: 2px solid #d6a06c; padding: 8px 12px; margin-bottom: 16px; font-size: 12px; }
-.signal-panel, .evidence-panel, .score-card, .model-card { border: 1px solid #293338;
-background: rgba(19, 24, 27, .86); } .signal-panel { padding: 22px; } .section-heading { display: flex;
-justify-content: space-between; align-items: start; gap: 12px; } h1, h2, h3, p { margin-top: 0; }
-.section-heading h1 { font-size: 18px; margin-bottom: 3px; } .section-heading span { color: #718084; font-size: 12px;
-} .quality { padding-top: 4px; } .quality i.poor { background: #e5a66f; } .chart-wrap { margin: 25px 0 0;
-background: #11191a; border: 1px solid #273b39; padding: 10px 0 0; } .chart-wrap svg { width: 100%; height: auto;
-display: block; } .grid line { stroke: #254039; stroke-width: .5; stroke-dasharray: 2 5; } .trace { fill: none;
-stroke: #80d5bf; stroke-width: 1.8; vector-effect: non-scaling-stroke; } .axis { stroke: #526966; stroke-width: .7; }
-.selection { fill: #c7a874; opacity: .12; stroke: #e2bb7c; stroke-width: 1; stroke-dasharray: 3 3; } .axis-labels {
-display: flex; justify-content: space-between; color: #76908c; padding: 8px 12px; font: 9px 'DM Mono', monospace; }
-.abstain-banner { display: flex; align-items: center; gap: 10px; border: 1px solid #765a3e; background: #241e18;
-padding: 11px 14px; margin-top: 16px; } .alert-icon { width: 20px; height: 20px; border: 1px solid #d6a06c;
-color: #d6a06c; border-radius: 50%; display: grid; place-items: center; font-weight: 700; } .abstain-banner p {
-margin: 0; color: #e5c18c; font-size: 12px; } .workspace-grid { display: grid;
-grid-template-columns: minmax(0, 1.45fr) minmax(330px, .9fr); gap: 16px; margin-top: 16px; } .left-column {
-display: grid; gap: 16px; align-content: start; } .score-card { padding: 20px 22px; display: flex;
-justify-content: space-between; align-items: center; } .eyebrow { color: #84c9ba; font: 10px 'DM Mono', monospace;
-letter-spacing: .1em; text-transform: uppercase; margin-bottom: 8px; } .score-card h2 { margin: 0; font-size: 20px; }
-.score-value { font: 32px 'DM Mono', monospace; color: #d5b77c; } .evidence-panel { padding: 22px 19px; }
-.evidence-panel h2 { margin: 0; font-size: 18px; } .badge { color: #849194; font: 10px 'DM Mono', monospace; }
-.evidence-group { margin-top: 24px; } .evidence-group h3 { margin: 0 0 9px; color: #d4dfdc; font-size: 12px; }
-.evidence-group h3 small { color: #667477; font: 10px 'DM Mono', monospace; margin-left: 5px; } .direction-dot {
-display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #84d4b9; margin: 0 8px 1px 1px; }
-.against .direction-dot { background: #df9b7f; } .uncertain .direction-dot { background: #cbb379; } .evidence-card {
-background: #171f21; border: 1px solid #2a3639; padding: 12px; margin-bottom: 7px; } .evidence-card p {
-margin: 0 0 9px; color: #c2cecb; font-size: 12px; line-height: 1.45; } .locator-link { border: 0; padding: 0;
-color: #81cdbb; background: transparent; cursor: pointer; font-size: 11px; } .evidence-card details { margin-top: 9px;
-color: #7e8d90; font-size: 10px; } .evidence-card summary { cursor: pointer; color: #9bb7b0; } .limitations {
-padding: 8px 0; line-height: 1.4; } .evidence-card footer { display: flex; justify-content: space-between;
-color: #67777a; font: 8px 'DM Mono', monospace; gap: 8px; } .model-card { padding: 16px 20px; } .model-card summary {
-cursor: pointer; color: #d4dfdc; font-size: 14px; } .model-content { padding-top: 18px; } .model-content h2 {
-font-size: 16px; } .model-card dl { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px;
-margin: 18px 0 14px; } .model-card dl div { border-left: 1px solid #3b4b4b; padding-left: 8px; } .model-card dt {
-color: #7e8d90; font: 9px 'DM Mono', monospace; } .model-card dd { color: #d5b77c; font: 17px 'DM Mono', monospace;
-margin: 4px 0 0; } .model-detail, .source-attribution p { color: #89979a; font-size: 11px; line-height: 1.45; }
-.source-attribution { border-top: 1px solid #2b383a; margin-top: 14px; padding-top: 13px; } .source-attribution h3 {
-color: #b8cbc5; font-size: 12px; margin-bottom: 7px; } .source-attribution p { margin: 5px 0; }
-.source-attribution strong { color: #b8cbc5; } .app-footer { border-top: 1px solid #293338; margin-top: 30px;
-padding-top: 14px; text-align: center; } @media (max-width: 800px) { .topbar { flex-wrap: wrap; gap: 12px; } .brand {
-margin-right: 0; } .case-selector { order: 3; width: 100%; } .case-selector select { flex: 1; } .workspace-grid {
-grid-template-columns: 1fr; } .model-card dl { grid-template-columns: repeat(2, 1fr); row-gap: 14px; } }
+@import './styles/tokens.css';
+@import './styles/layout.css';
+@import './styles/components.css';
+@import './styles/inspector.css';
+@import './styles/viewer.css';
+@import './styles/feedback.css';

@@ -5,7 +5,9 @@ const repoRoot = path.resolve('..')
 
 export default defineConfig({
   testDir: './e2e',
-  fullyParallel: true,
+  fullyParallel: false,
+  workers: 1,
+  expect: { timeout: 10_000 }, // la primera petición a la API en frío puede tardar más de 5 s
   reporter: [['list']],
   use: {
     baseURL: 'http://127.0.0.1:4173',
