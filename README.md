@@ -86,7 +86,7 @@ Claude (orquestador)
    `cargo test --workspace --locked`; web: `cd web && pnpm install --frozen-lockfile && pnpm typecheck && pnpm test`.
 6. Reproducir el modelo (datos en `CHALLENGE2017_DIR`, fuera del repo):
    `vitalgraph-ingest extract --dir $CHALLENGE2017_DIR --out artifacts/run` y
-   `vitalgraph-train train --input artifacts/run/features.csv --classes artifacts/run/classes.csv --output artifacts/run/model --data-provenance challenge2017_public`.
+   `vitalgraph-train train --input artifacts/run/features.csv --classes artifacts/run/classes.csv --output artifacts/run/model --data-provenance challenge2017_public --target atrial_fibrillation`.
 7. API local: `cargo lambda watch -P 9000 -p vitalgraph-api` (con `VITALGRAPH_CASES_DIR=data/cases` y
    `VITALGRAPH_MODEL_PATH=artifacts/model.json`); la web usa `/api` (proxy de Vite hacia `127.0.0.1:9000`); en AWS la API vive en el mismo origen vía CloudFront `/api/*`.
 

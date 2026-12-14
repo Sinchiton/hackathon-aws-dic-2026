@@ -76,6 +76,9 @@ fn run_train(args: &[String]) -> Result<(), TrainError> {
         }
     }
     let mut config = TrainConfig::default();
+    if let Some(target) = value(args, "--target") {
+        config.target = target;
+    }
     config.seed = parse_value(args, "--seed", config.seed)?;
     config.epochs = parse_value(args, "--epochs", config.epochs)?;
     config.learning_rate = parse_value(args, "--learning-rate", config.learning_rate)?;
