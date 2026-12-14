@@ -35,13 +35,15 @@ export default function App() {
       </nav>
     </header>
     <main id="main-content">
-      {flow.state === 'home' && <Home onNewAnalysis={flow.goToNewAnalysis} onExplore={flow.goToCases} />}
-      {flow.state === 'intake' && <NewAnalysis cases={FIXTURES} selectedCaseId={flow.caseId} invalidMessage={flow.routeError} capabilities={capabilities} onSelectCase={flow.selectCase} onAnalyzeUpload={flow.analyzeUpload} />}
-      {flow.state === 'validating' && flow.data && <Validation data={flow.data} onAnalyze={flow.analyzeSelected} />}
-      {flow.state === 'analyzing' && <Processing caseId={flow.caseId} onCancel={flow.cancelAnalysis} />}
-      {flow.state === 'error' && <ErrorState message={flow.errorMessage} showExample={Boolean(flow.caseId)} onRetry={flow.retry} onCases={flow.goToCases} onExample={flow.showExample} />}
-      {flow.state === 'result' && flow.data && <ResultWorkspace data={flow.data} caseId={flow.caseId ?? flow.data.id} source={flow.source} capabilities={capabilities} fallbackReason={flow.fallbackReason} selected={selected} onSelect={setSelected} onChange={flow.selectCase} onRetry={flow.retry} onNewAnalysis={flow.goToNewAnalysis} onCases={flow.goToCases} />}
-      {flow.state !== 'home' && <AppFooter />}
+      <div key={flow.state} className="view-enter">
+        {flow.state === 'home' && <Home onNewAnalysis={flow.goToNewAnalysis} onExplore={flow.goToCases} />}
+        {flow.state === 'intake' && <NewAnalysis cases={FIXTURES} selectedCaseId={flow.caseId} invalidMessage={flow.routeError} capabilities={capabilities} onSelectCase={flow.selectCase} onAnalyzeUpload={flow.analyzeUpload} />}
+        {flow.state === 'validating' && flow.data && <Validation data={flow.data} onAnalyze={flow.analyzeSelected} />}
+        {flow.state === 'analyzing' && <Processing caseId={flow.caseId} onCancel={flow.cancelAnalysis} />}
+        {flow.state === 'error' && <ErrorState message={flow.errorMessage} showExample={Boolean(flow.caseId)} onRetry={flow.retry} onCases={flow.goToCases} onExample={flow.showExample} />}
+        {flow.state === 'result' && flow.data && <ResultWorkspace data={flow.data} caseId={flow.caseId ?? flow.data.id} source={flow.source} capabilities={capabilities} fallbackReason={flow.fallbackReason} selected={selected} onSelect={setSelected} onChange={flow.selectCase} onRetry={flow.retry} onNewAnalysis={flow.goToNewAnalysis} onCases={flow.goToCases} />}
+        {flow.state !== 'home' && <AppFooter />}
+      </div>
     </main>
   </div>
 }
