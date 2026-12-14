@@ -7,6 +7,7 @@ export function Processing({ caseId, onCancel }: { caseId?: string; onCancel: ()
         <span className="indeterminate-indicator" aria-hidden="true" />
         <span>Esperando la respuesta del análisis para {caseId}.</span>
       </div>
+      <div className="journey-skeleton" aria-label="Cargando caso e inspector" role="status"><span /><span /><span /></div>
       <p className="journey-lead">La API responde de forma atómica; no mostramos porcentajes ni etapas que no estén confirmadas.</p>
       <button className="journey-button secondary" type="button" onClick={onCancel}>Cancelar espera</button>
     </div>

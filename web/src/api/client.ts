@@ -1,7 +1,25 @@
 import type { CaseData } from '../types'
+import { inspectUploadPair, type UploadSummary } from './upload'
 
 export const ALLOWED_CASE_IDS = ['case-irregular', 'case-regular', 'case-noisy'] as const
 export type AllowedCaseId = (typeof ALLOWED_CASE_IDS)[number]
+export const ALLOWED_CASE_LABELS: Record<AllowedCaseId, string> = {
+  'case-irregular': 'Ritmo irregular',
+  'case-regular': 'Ritmo regular',
+  'case-noisy': 'Señal ruidosa',
+}
+
+export type UploadMode = 'catalog' | 'open' | 'off'
+export interface HealthCapabilities { chat: boolean; upload: UploadMode }
+export interface HealthResponse { status?: string; disclaimer?: string; capabilities?: Partial<HealthCapabilities> }
+
+export function normalizeCapabilities(value: unknown): HealthCapabilities {
+  if (!value || typeof value !== 'object') return { chat: false, upload: 'off' }
+  const capabilities = (value as HealthResponse).capabilities
+  if (!capabilities || typeof capabilities !== 'object') return { chat: false, upload: 'off' }
+  const upload = capabilities.upload === 'catalog' || capabilities.upload === 'open' ? capabilities.upload : 'off'
+  return { chat: capabilities.chat === true, upload }
+}
 
 export type CaseLoad =
   | { source: 'api'; data: CaseData }
@@ -27,10 +45,68 @@ export async function fetchCase(caseId: string, signal?: AbortSignal): Promise<C
   return { ...payload, id: payload.id ?? payload.case_id ?? caseId }
 }
 
-export async function fetchHealth(signal?: AbortSignal): Promise<unknown> {
+export async function fetchHealth(signal?: AbortSignal): Promise<HealthResponse> {
   const response = await fetch(`${apiBaseUrl()}/health`, { signal })
   if (!response.ok) throw new Error(`Health request failed (${response.status})`)
-  return response.json()
+  return response.json() as Promise<HealthResponse>
+}
+
+export class ApiRequestError extends Error {
+  constructor(public status: number, public code: string, message: string) { super(message) }
+}
+
+async function jsonError(response: Response, mapper: (status: number, code?: string) => string = mapAnalyzeError) {
+  let code = ''
+  try { code = String((await response.json() as { error?: unknown }).error ?? '') } catch { /* error genérico */ }
+  return new ApiRequestError(response.status, code, mapper(response.status, code))
+}
+
+export function mapAnalyzeError(status: number, code = '') {
+  if (status === 413 || code === 'payload_too_large') return 'El par supera el límite de 96 KB.'
+  if (status === 415 || code === 'unsupported_media_type') return 'La API requiere un cuerpo JSON con Content-Type application/json.'
+  if (status === 422 && code === 'not_in_catalog') return 'Este par no está en el catálogo público permitido.'
+  if (status === 422 || code === 'invalid_record') return 'El registro no es válido: revisá la cabecera y el archivo de señal.'
+  if (status === 400) return 'La solicitud no es válida. Revisá el par elegido.'
+  if (status === 404) return 'La carga no está habilitada en este despliegue.'
+  return 'No se pudo analizar el par. Podés corregirlo y reintentar.'
+}
+
+export async function analyzeUpload(files: File[] | FileList, signal?: AbortSignal): Promise<CaseData> {
+  const summary: UploadSummary = await inspectUploadPair(files)
+  if (summary.errors.length || !summary.heaText || !summary.matBase64) {
+    throw new Error(summary.errors[0] ?? 'El par de archivos no está listo para analizar.')
+  }
+  const response = await fetch(`${apiBaseUrl()}/analyze`, {
+    method: 'POST', signal, headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ hea: summary.heaText, mat_b64: summary.matBase64 }),
+  })
+  if (!response.ok) throw await jsonError(response)
+  return await response.json() as CaseData
+}
+
+export interface ChatResponse {
+  origin: 'bedrock' | string
+  answer: string
+  evidence_ids?: string[]
+  source_ids?: string[]
+  limitations?: string[]
+  suggested_action?: { type: 'focus_evidence' | 'open_source'; id: string } | null
+}
+
+export function mapChatError(status: number, code = '') {
+  if (status === 401 || code === 'invalid_token') return 'El análisis expiró: volvé a analizar.'
+  if (status === 429 || status === 503 || code === 'throttled' || code === 'chat_unavailable') return 'El copiloto no está disponible.'
+  if (status === 400 || code === 'invalid_request') return 'La pregunta debe tener entre 1 y 300 caracteres.'
+  return 'No se pudo consultar el copiloto. Podés reintentar.'
+}
+
+export async function askCopilot(analysisToken: string, question: string, signal?: AbortSignal): Promise<ChatResponse> {
+  const response = await fetch(`${apiBaseUrl()}/chat`, {
+    method: 'POST', signal, headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ analysis_token: analysisToken, question }),
+  })
+  if (!response.ok) throw await jsonError(response, mapChatError)
+  return await response.json() as ChatResponse
 }
 
 export async function loadCase(caseId: string, fallback: CaseData, signal?: AbortSignal): Promise<CaseLoad> {

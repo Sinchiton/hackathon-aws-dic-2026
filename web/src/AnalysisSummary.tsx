@@ -56,7 +56,8 @@ export function narrativeOrigin(source: 'bedrock' | 'template') {
 export function abstentionReasonLabel(reason?: AbstainReason | string) {
   if (!reason) return ''
   const labels: Record<string, string> = {
-    noise: 'ruido', missing_variables: 'variables faltantes', out_of_domain: 'fuera de dominio', error: 'error',
+    noise: 'ruido', missing_variables: 'variables faltantes', out_of_domain: 'fuera de dominio',
+    insufficient_beats: 'latidos insuficientes o incoherentes', error: 'error',
   }
   return labels[reason] ?? reason
 }

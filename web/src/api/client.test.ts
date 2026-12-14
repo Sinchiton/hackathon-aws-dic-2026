@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { fetchCase, loadCase } from './client'
+import { fetchCase, loadCase, mapAnalyzeError, mapChatError } from './client'
 import { FIXTURES } from '../fixtures'
 
 describe('case API client', () => {
@@ -33,5 +33,16 @@ describe('case API client', () => {
     expect(result.source).toBe('fixture')
     expect(result.data.id).toBe('case-noisy')
     if (result.source === 'fixture') expect(result.reason).toBe('offline')
+  })
+
+  it('traduce errores del contrato de analyze', () => {
+    expect(mapAnalyzeError(413, 'payload_too_large')).toContain('96 KB')
+    expect(mapAnalyzeError(422, 'not_in_catalog')).toContain('catálogo')
+    expect(mapAnalyzeError(422, 'invalid_record')).toContain('no es válido')
+  })
+
+  it('traduce los estados del copiloto', () => {
+    expect(mapChatError(401, 'invalid_token')).toContain('expiró')
+    expect(mapChatError(503, 'chat_unavailable')).toContain('no está disponible')
   })
 })

@@ -1,115 +1,65 @@
 import type { CaseData, Direction, EvidenceItem, Observation } from './types'
-import {
-  directionLabels, directionTitles, featureDefinition, formatEsAr,
-  groupEvidence, locatorIsInterval, modelClassLabel, observationFor, sourceFor,
-  FEATURE_DEFINITIONS,
-} from './evidence'
+import { directionLabels, featureDefinition, formatEsAr, FEATURE_DEFINITIONS, observationFor, sourceFor } from './evidence'
 
-const directions: Direction[] = ['support', 'against', 'uncertain']
+const directionIcon: Record<Direction, string> = { support: '↑', against: '↓', uncertain: '?' }
+const observationNames: Record<string, string> = {
+  signal_quality: 'Calidad de señal', signal_quality_score: 'Puntaje de calidad de señal',
+  rr_interval: 'Intervalo RR', r_peak: 'Pico R',
+}
+const units: Record<string, string> = { engineering_score: 'puntaje de ingeniería', sample: 'muestra' }
 
 function observationName(observation?: Observation) {
   if (!observation) return ''
-  if (FEATURE_DEFINITIONS[observation.code]) return featureDefinition(observation.code).name
-  const names: Record<string, string> = {
-    signal_quality: 'Calidad de señal', signal_quality_score: 'Puntaje de calidad de señal', rr_interval: 'Intervalo RR', r_peak: 'Pico R',
-  }
-  return names[observation.code] ?? observation.code
+  return FEATURE_DEFINITIONS[observation.code]
+    ? featureDefinition(observation.code).name
+    : observationNames[observation.code] ?? observation.code
 }
 
-const UNIT_LABELS: Record<string, string> = { engineering_score: 'puntaje de ingeniería', sample: 'muestra' }
-
-function unitLabel(unit: string) {
-  return UNIT_LABELS[unit] ?? unit
-}
-
-function signedNumber(value: number) {
-  return `${value >= 0 ? '+' : ''}${formatEsAr(value)}`
-}
-
-function ContributionBar({ item, maximum }: { item: EvidenceItem; maximum: number }) {
-  if (!item.contribution) return null
-  const { logit } = item.contribution
-  const width = maximum > 0 ? Math.abs(logit) / maximum * 100 : 0
-  return <div className="contribution" aria-label={`Contribución ${signedNumber(logit)}; ${directionLabels[item.direction]}`}>
-    <div className="contribution-track" aria-hidden="true"><span style={{ width: `${width}%` }} /></div>
-    <span className="contribution-value">logit {signedNumber(logit)} · {directionLabels[item.direction]}</span>
+function DivergingBar({ item, maximum }: { item: EvidenceItem; maximum: number }) {
+  const value = item.contribution?.logit ?? 0
+  const width = maximum ? Math.min(50, Math.abs(value) / maximum * 50) : 0
+  return <div className={`diverging-bar ${item.direction}`} aria-label={`Contribución ${value >= 0 ? '+' : ''}${formatEsAr(value)}; ${directionLabels[item.direction]}`}>
+    <div className="diverging-track"><span className="diverging-zero" /><span className="diverging-fill" style={{ width: `${width}%` }} /></div>
+    <span className="diverging-value">{value >= 0 ? '+' : ''}{formatEsAr(value)}</span>
   </div>
 }
 
-function TechnicalDetails({ item }: { item: EvidenceItem }) {
-  const contribution = item.contribution
-  return <details className="technical-details">
-    <summary>Limitaciones y detalle técnico</summary>
-    {item.limitations.length > 0 && <p className="limitations"><strong>Limitaciones:</strong> {item.limitations.join(' · ')}</p>}
-    <dl>
-      <div><dt>method</dt><dd>{item.method}</dd></div>
-      <div><dt>id</dt><dd>{item.id}</dd></div>
-      {item.observation_id && <div><dt>observation_id</dt><dd>{item.observation_id}</dd></div>}
-      {contribution && <>
-        <div><dt>feature</dt><dd>{contribution.feature}</dd></div>
-        <div><dt>weight</dt><dd>{formatEsAr(contribution.weight)}</dd></div>
-        <div><dt>standardized_value</dt><dd>{formatEsAr(contribution.standardized_value)}</dd></div>
-        <div><dt>logit</dt><dd>{signedNumber(contribution.logit)}</dd></div>
-      </>}
-      {item.locator && <div><dt>locator</dt><dd><code>{JSON.stringify(item.locator)}</code></dd></div>}
-      <div><dt>claim</dt><dd>{item.claim}</dd></div>
-    </dl>
-  </details>
-}
-
-function EvidenceItemView({ item, data, maximum, onLocate, onViewSource }: {
+function EvidenceRow({ item, data, maximum, onLocate, onViewSource }: {
   item: EvidenceItem; data: CaseData; maximum: number; onLocate: (item: EvidenceItem) => void; onViewSource: (sourceId: string) => void
 }) {
   const observation = observationFor(item, data.observations)
-  const feature = item.contribution
-    ? featureDefinition(item.contribution.feature)
-    : observation && FEATURE_DEFINITIONS[observation.code] ? featureDefinition(observation.code) : undefined
+  const contribution = item.contribution
+  const feature = contribution ? featureDefinition(contribution.feature) : observation && FEATURE_DEFINITIONS[observation.code] ? featureDefinition(observation.code) : undefined
   const title = feature?.name ?? (observationName(observation) || item.claim)
-  const explanation = feature?.definition || item.claim
-  const intervalLabel = locatorIsInterval(item) ? 'Intervalo usado en la medición' : ''
-  return <article className={`evidence-item ${item.direction}`}>
-    <div className="evidence-item-heading">
-      <div>
-        <span className="evidence-type">{item.contribution ? 'Contribución del modelo' : 'Medición'}</span>
-        <h4>{title}</h4>
+  const measurement = observation ? `${formatEsAr(observation.value)} ${feature?.unit ?? units[observation.unit] ?? observation.unit}` : undefined
+  const sources = item.source_ids.filter(id => Boolean(sourceFor(id, data.sources)))
+  return <details className={`evidence-item ${item.direction}`}>
+    <summary className="evidence-row">
+      <span className="evidence-row-copy"><strong>{title}</strong>{measurement && <span className="measurement">{measurement}</span>}</span>
+      <span className="direction-label"><span className="direction-icon" aria-hidden="true">{directionIcon[item.direction]}</span>{directionLabels[item.direction]}</span>
+      <DivergingBar item={item} maximum={maximum} />
+    </summary>
+    <div className="evidence-detail">
+      <p>{feature?.definition || item.claim}</p>
+      {contribution && <p className="technical-copy">Contribución matemática al logit: <code>{formatEsAr(contribution.logit)}</code>. No implica causalidad.</p>}
+      <div className="evidence-detail-actions"><button className="locator-link" type="button" onClick={() => onLocate(item)}>Ubicar</button>
+        {sources.length > 0 && <div className="evidence-source-chips" aria-label="Fuentes de esta evidencia">{sources.map((id, index) => <button type="button" key={id} onClick={() => onViewSource(id)}>[{index + 1}]</button>)}</div>}
       </div>
-      <span className="direction-label"><span className="direction-dot" aria-hidden="true" />{directionLabels[item.direction]}</span>
+      {item.limitations.length > 0 && <p className="limitations"><strong>Limitaciones:</strong> {item.limitations.join(' · ')}</p>}
+      <details className="technical-details"><summary>Detalle técnico</summary><dl><div><dt>Método</dt><dd>{item.method}</dd></div><div><dt>ID</dt><dd>{item.id}</dd></div>{item.observation_id && <div><dt>Observación</dt><dd>{item.observation_id}</dd></div>}</dl></details>
     </div>
-    {observation && <p className="measurement"><strong>{formatEsAr(observation.value)}</strong> <span>{feature?.unit || unitLabel(observation.unit)}</span></p>}
-    <ContributionBar item={item} maximum={maximum} />
-    <p className="evidence-explanation">{explanation}</p>
-    <div className="evidence-actions">
-      <button className="locator-link" type="button" onClick={() => onLocate(item)} aria-label={`Ubicar evidencia ${item.id}${intervalLabel ? ` · ${intervalLabel}` : ''}`}>
-        Ubicar{intervalLabel && <span className="locator-context"> · {intervalLabel}</span>}
-      </button>
-    </div>
-    {item.source_ids.length > 0 && <div className="evidence-sources"><strong>Fuente(s):</strong> {item.source_ids.map((id, index) => {
-      const source = sourceFor(id, data.sources)
-      return <span key={id}>{index > 0 && ' · '}{source ? <><a href={source.url} target="_blank" rel="noopener noreferrer">{source.title}</a> <button className="source-action" type="button" onClick={() => onViewSource(id)}>Ver en Literatura</button></> : id}</span>
-    })}</div>}
-    <TechnicalDetails item={item} />
-  </article>
+  </details>
 }
 
 export function EvidenceInspector({ fixture, onLocate, onViewSource }: {
   fixture: CaseData; onLocate: (item: EvidenceItem) => void; onViewSource?: (sourceId: string) => void
 }) {
-  const contributions = fixture.evidence.flatMap(item => item.contribution ? [Math.abs(item.contribution.logit)] : [])
-  const maximum = Math.max(0, ...contributions)
-  const handleViewSource = onViewSource ?? (() => undefined)
+  const maximum = Math.max(0, ...fixture.evidence.map(item => Math.abs(item.contribution?.logit ?? 0)))
+  const viewSource = onViewSource ?? (() => undefined)
   return <section className="evidence-inspector" aria-labelledby="evidence-title">
-    <div className="section-heading">
-      <div><h2 id="evidence-title">Inspector de evidencia</h2><p>{fixture.evidence.length} elementos trazables{fixture.prediction && <> · clase del modelo: <strong>{modelClassLabel(fixture.prediction.target)}</strong></>}</p></div>
-      <span className="badge" aria-label={`${fixture.evidence.length} evidencias`}>{fixture.evidence.length}</span>
-    </div>
-    {directions.map(direction => {
-      const items = groupEvidence(fixture.evidence, direction)
-      return <section className={`evidence-group ${direction}`} key={direction} aria-labelledby={`evidence-group-${direction}`}>
-        <h3 id={`evidence-group-${direction}`}><span className="direction-dot" aria-hidden="true" />{directionTitles[direction]} <small>{items.length}</small></h3>
-        {items.length === 0 && <p className="empty-group">Sin elementos.</p>}
-        {items.map(item => <EvidenceItemView key={item.id} item={item} data={fixture} maximum={maximum} onLocate={onLocate} onViewSource={handleViewSource} />)}
-      </section>
-    })}
+    <div className="section-heading"><div><h2 id="evidence-title">Qué empujó el resultado</h2><p>{fixture.evidence.length} mediciones y observaciones trazables</p></div></div>
+    {fixture.evidence.length === 0 && <p className="inspector-empty">No hay evidencias disponibles para este análisis.</p>}
+    <div className="evidence-list">{fixture.evidence.map(item => <EvidenceRow key={item.id} item={item} data={fixture} maximum={maximum} onLocate={onLocate} onViewSource={viewSource} />)}</div>
     <p className="inspector-notice" role="note">Una contribución positiva no es un criterio médico confirmatorio.</p>
   </section>
 }

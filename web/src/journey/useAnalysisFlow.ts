@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { fetchCase, isAllowedCaseId, type AllowedCaseId } from '../api/client'
+import { analyzeUpload, fetchCase, isAllowedCaseId, type AllowedCaseId } from '../api/client'
 import { FIXTURES } from '../fixtures'
 import type { CaseData } from '../types'
 
@@ -13,13 +13,14 @@ export type HashRoute =
 
 export interface AnalysisFlow {
   state: FlowState
-  caseId?: AllowedCaseId
+  caseId?: string
   data?: CaseData
   source: 'api' | 'fixture'
   fallbackReason: string
   errorMessage: string
   routeError: string
   selectCase: (caseId: string) => void
+  analyzeUpload: (files: File[]) => void
   analyzeSelected: () => void
   cancelAnalysis: () => void
   retry: () => void
@@ -70,7 +71,7 @@ const caseHash = (caseId: AllowedCaseId) => `#/caso/${encodeURIComponent(caseId)
 
 export function useAnalysisFlow(): AnalysisFlow {
   const [route, setRoute] = useState<HashRoute>(() => parseHash(window.location.hash))
-  const [flow, setFlow] = useState<Omit<AnalysisFlow, 'selectCase' | 'analyzeSelected' | 'cancelAnalysis' | 'retry' | 'showExample' | 'goHome' | 'goToCases' | 'goToNewAnalysis'>>(() => ({
+  const [flow, setFlow] = useState<Omit<AnalysisFlow, 'selectCase' | 'analyzeUpload' | 'analyzeSelected' | 'cancelAnalysis' | 'retry' | 'showExample' | 'goHome' | 'goToCases' | 'goToNewAnalysis'>>(() => ({
     state: route.kind === 'home' ? 'home' : 'intake',
     caseId: route.kind === 'case' ? route.caseId : undefined,
     source: 'fixture', fallbackReason: '', errorMessage: '', routeError: route.kind === 'intake' ? route.message ?? '' : '',
@@ -78,6 +79,7 @@ export function useAnalysisFlow(): AnalysisFlow {
   const requestId = useRef(0)
   const controller = useRef<AbortController>()
   const activeCase = useRef<AllowedCaseId>()
+  const lastUploadFiles = useRef<File[]>()
 
   const invalidateRequest = useCallback(() => {
     requestId.current += 1
@@ -87,6 +89,7 @@ export function useAnalysisFlow(): AnalysisFlow {
 
   const runAnalysis = useCallback(async (caseId: AllowedCaseId) => {
     invalidateRequest()
+    lastUploadFiles.current = undefined
     const currentId = requestId.current
     const abortController = new AbortController()
     controller.current = abortController
@@ -100,6 +103,24 @@ export function useAnalysisFlow(): AnalysisFlow {
       if (!isCurrentResponse(currentId, requestId.current, caseId, activeCase.current ?? '', abortController.signal)) return
       const message = error instanceof Error ? error.message : 'La API no respondió con un error legible.'
       setFlow(previous => ({ ...previous, state: 'error', caseId, errorMessage: message, fallbackReason: '', source: 'api' }))
+    }
+  }, [invalidateRequest])
+
+  const runUpload = useCallback(async (files: File[]) => {
+    invalidateRequest()
+    const currentId = requestId.current
+    const abortController = new AbortController()
+    controller.current = abortController
+    activeCase.current = undefined
+    lastUploadFiles.current = files
+    setFlow(previous => ({ ...previous, state: 'analyzing', caseId: undefined, errorMessage: '', fallbackReason: '' }))
+    try {
+      const data = await analyzeUpload(files, abortController.signal)
+      if (currentId !== requestId.current || abortController.signal.aborted) return
+      setFlow({ state: 'result', caseId: data.id ?? data.case_id, data, source: 'api', fallbackReason: '', errorMessage: '', routeError: '' })
+    } catch (error) {
+      if (currentId !== requestId.current || abortController.signal.aborted) return
+      setFlow(previous => ({ ...previous, state: 'error', errorMessage: error instanceof Error ? error.message : 'No se pudo analizar el par.', source: 'api' }))
     }
   }, [invalidateRequest])
 
@@ -145,15 +166,22 @@ export function useAnalysisFlow(): AnalysisFlow {
   }, [runAnalysis])
 
   const cancelAnalysis = useCallback(() => {
-    if (!activeCase.current) return
+    if (!activeCase.current) {
+      invalidateRequest()
+      setFlow(previous => ({ ...previous, state: 'intake', caseId: undefined, data: undefined, errorMessage: '', fallbackReason: '' }))
+      return
+    }
     invalidateRequest()
     const data = fixtureFor(activeCase.current)
     setFlow(previous => ({ ...previous, state: 'validating', data, source: 'fixture', fallbackReason: '', errorMessage: '' }))
   }, [invalidateRequest])
 
+  const analyzeUploadFiles = useCallback((files: File[]) => { void runUpload(files) }, [runUpload])
+
   const retry = useCallback(() => {
     if (activeCase.current) void runAnalysis(activeCase.current)
-  }, [runAnalysis])
+    else if (lastUploadFiles.current) void runUpload(lastUploadFiles.current)
+  }, [runAnalysis, runUpload])
 
   const showExample = useCallback(() => {
     if (!activeCase.current) return
@@ -172,5 +200,5 @@ export function useAnalysisFlow(): AnalysisFlow {
     } else window.location.hash = '#/nuevo'
   }, [invalidateRequest])
 
-  return { ...flow, selectCase, analyzeSelected, cancelAnalysis, retry, showExample, goHome, goToCases, goToNewAnalysis }
+  return { ...flow, selectCase, analyzeUpload: analyzeUploadFiles, analyzeSelected, cancelAnalysis, retry, showExample, goHome, goToCases, goToNewAnalysis }
 }

@@ -129,10 +129,32 @@
 .modality-option:not(:disabled):hover,
 .case-option:hover,
 .case-option.selected { border-color: var(--color-primary); background: var(--color-surface); }
+.modality-available { border-color: var(--color-primary); background: var(--color-primary); color: var(--color-background); }
+.modality-available small { color: var(--color-background); opacity: 0.78; }
+.modality-unavailable { position: relative; cursor: not-allowed; opacity: 0.48; }
+.modality-name { font-size: 1rem; font-weight: 700; }
+.availability-badge { width: fit-content; padding: 0.15rem var(--space-2); border: 1px solid currentColor; border-radius: 999px; font-size: 0.7rem; }
 .modality-option small { color: var(--color-muted); }
 .case-option-title { font-weight: 700; }
 .case-option span { overflow-wrap: anywhere; }
 .journey-footnote { margin: var(--space-5) 0 0; }
+
+.upload-section { padding-top: var(--space-2); }
+.upload-disabled { opacity: 0.72; }
+.upload-disabled-message { margin: 0; padding: var(--space-4); border: 1px dashed var(--color-border); color: var(--color-muted); font-size: 0.9rem; line-height: 1.45; }
+.upload-dropzone { display: grid; justify-items: center; gap: var(--space-1); padding: var(--space-6); border: 1px dashed var(--color-primary); border-radius: var(--radius-md); background: color-mix(in srgb, var(--color-primary) 7%, transparent); text-align: center; }
+.upload-dropzone.is-dragging { background: color-mix(in srgb, var(--color-primary) 16%, transparent); }
+.upload-dropzone p { margin: 0; color: var(--color-muted); font-size: 0.9rem; }
+.upload-dropzone p strong { color: var(--color-foreground); }
+.upload-picker { position: relative; margin-top: var(--space-3); display: inline-flex; cursor: pointer; }
+.upload-picker input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.upload-summary { margin-top: var(--space-4); padding: var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-background); }
+.upload-summary h3 { margin: 0 0 var(--space-2); font-size: 0.95rem; }
+.upload-summary p { margin: var(--space-1) 0; color: var(--color-muted); font-size: 0.82rem; line-height: 1.45; }
+.upload-summary strong { color: var(--color-foreground); font-family: var(--font-mono); }
+.upload-valid { color: var(--color-primary) !important; }
+.upload-errors { margin: var(--space-3) 0 0; padding-left: 1.1rem; color: var(--color-error); font-size: 0.82rem; line-height: 1.45; }
+.upload-section > .journey-button { margin-top: var(--space-4); }
 
 .validation-list {
   display: grid;
@@ -163,6 +185,12 @@
   color: var(--color-foreground);
   font-size: 1.05rem;
 }
+
+.journey-skeleton { display: grid; gap: var(--space-2); width: min(100%, 34rem); margin-top: var(--space-6); }
+.journey-skeleton span { display: block; height: 0.9rem; border-radius: var(--radius-sm); background: var(--color-border); animation: journey-skeleton-pulse 1.2s ease-in-out infinite alternate; }
+.journey-skeleton span:nth-child(2) { width: 78%; }
+.journey-skeleton span:nth-child(3) { width: 55%; }
+@keyframes journey-skeleton-pulse { to { opacity: 0.45; } }
 
 .indeterminate-indicator {
   width: 2.5rem;
@@ -207,4 +235,5 @@
   .topbar-action { transition: none; }
   .journey-button:hover:not(:disabled) { transform: none; }
   .indeterminate-indicator::after { animation: none; }
+  .journey-skeleton span { animation: none; }
 }
