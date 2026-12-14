@@ -1,7 +1,6 @@
 import { AnalysisSummary } from './AnalysisSummary'
 import { CaseHeader } from './CaseHeader'
 import { ExamRenderer } from './exam/ExamRenderer'
-import { EvidenceInspector } from './EvidenceInspector'
 import { Finish } from './journey/Finish'
 import { InspectorTabs } from './InspectorTabs'
 import { ModelCard } from './ModelCard'
@@ -21,7 +20,7 @@ export function ResultWorkspace({ data, caseId, source, capabilities, fallbackRe
         <ExamRenderer exam={data.exam} data={data} selected={selected} />
       </div>
       <aside className="inspector-column" aria-label="Inspector de evidencia">
-        <InspectorTabs data={data} capabilities={capabilities} onLocate={onSelect} />
+        <InspectorTabs data={data} selected={selected} capabilities={capabilities} onLocate={onSelect} />
         <ModelCard data={data} />
       </aside>
     </div>
