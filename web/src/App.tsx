@@ -1,21 +1,15 @@
 import { useEffect, useState } from 'react'
 import { AppFooter } from './AppFooter'
-import { CaseHeader } from './CaseHeader'
-import { AnalysisSummary } from './AnalysisSummary'
-import { ExamRenderer } from './exam/ExamRenderer'
-import { EvidenceInspector } from './EvidenceInspector'
-import { ClinicalSources } from './ClinicalSources'
-import { ModelCard } from './ModelCard'
 import { FIXTURES } from './fixtures'
 import { ErrorState } from './journey/ErrorState'
-import { Finish } from './journey/Finish'
 import { Home } from './journey/Home'
 import { NewAnalysis } from './journey/NewAnalysis'
 import { Processing } from './journey/Processing'
 import { Validation } from './journey/Validation'
 import { useAnalysisFlow } from './journey/useAnalysisFlow'
+import { ResultWorkspace } from './ResultWorkspace'
 import './styles.css'
-import type { CaseData, EvidenceItem } from './types'
+import type { EvidenceItem } from './types'
 
 export default function App() {
   const flow = useAnalysisFlow()
@@ -48,26 +42,4 @@ export default function App() {
       {flow.state !== 'home' && <AppFooter />}
     </main>
   </div>
-}
-
-function ResultWorkspace({ data, caseId, source, fallbackReason, selected, onSelect, onChange, onRetry, onNewAnalysis, onCases }: {
-  data: CaseData; caseId: string; source: 'api' | 'fixture'; fallbackReason: string; selected?: EvidenceItem
-  onSelect: (item: EvidenceItem | undefined) => void; onChange: (caseId: string) => void; onRetry: () => void; onNewAnalysis: () => void; onCases: () => void
-}) {
-  return <>
-    {source === 'fixture' && <div className="fallback-notice" role="status"><span>{fallbackReason || 'Datos de ejemplo: la API no respondió'}</span><button type="button" className="viewer-control" onClick={onRetry}>Reintentar</button></div>}
-    <div className="workspace">
-      <div className="primary-column">
-        <CaseHeader caseId={caseId} source={source} data={data} cases={FIXTURES} onChange={onChange} />
-        <AnalysisSummary data={data} source={source} fallbackReason={fallbackReason} />
-        <ExamRenderer exam={data.exam} data={data} selected={selected} />
-      </div>
-      <aside className="inspector-column" aria-label="Inspector de evidencia">
-        <EvidenceInspector fixture={data} onLocate={onSelect} />
-        <ClinicalSources data={data} />
-        <ModelCard />
-      </aside>
-    </div>
-    <Finish onNewAnalysis={onNewAnalysis} onCases={onCases} />
-  </>
 }

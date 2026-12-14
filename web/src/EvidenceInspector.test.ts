@@ -3,7 +3,7 @@ import { parseLocator } from './api/contracts'
 import { FIXTURES } from './fixtures'
 import {
   FEATURE_DEFINITIONS, featureDefinition, formatEsAr, groupEvidence,
-  pnn50Percentage, sourceStatus,
+  pnn50Percentage, sourceCategory, sourceStatus,
 } from './evidence'
 
 describe('evidence presentation contract', () => {
@@ -28,6 +28,12 @@ describe('evidence presentation contract', () => {
     const pending = { ...verified, review_status: 'PENDIENTE' }
     expect(sourceStatus(verified)).toEqual({ label: 'DOI verificado', note: 'identidad comprobada; contenido y sección no revisados' })
     expect(sourceStatus(pending)).toEqual({ label: 'Pendiente', note: '' })
+  })
+
+  it('classifies the catalog source by its declared id or URL', () => {
+    expect(sourceCategory(FIXTURES[0].sources[0])).toBe('Dataset')
+    expect(sourceCategory(FIXTURES[0].sources[1])).toBe('Guía clínica')
+    expect(sourceCategory(FIXTURES[0].sources[2])).toBe('Guía clínica')
   })
 
   it('groups evidence by its declared direction', () => {

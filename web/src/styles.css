@@ -2,6 +2,7 @@
 @import './styles/layout.css';
 @import './styles/components.css';
 @import './styles/inspector.css';
+@import './styles/tabs.css';
 @import './styles/viewer.css';
 @import './styles/focus.css';
 @import './styles/feedback.css';

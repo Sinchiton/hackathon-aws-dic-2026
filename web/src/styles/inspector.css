@@ -57,6 +57,21 @@
   gap: var(--space-2);
 }
 
+.source-badges {
+  display: grid;
+  justify-items: end;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.source-category {
+  padding: 0.15rem var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-foreground);
+  font-size: 0.62rem;
+}
+
 .evidence-type,
 .source-status {
   display: inline-block;
@@ -119,6 +134,19 @@
 .evidence-sources { margin: var(--space-2) 0 0; }
 .evidence-sources a,
 .source-link a { color: var(--color-information); text-decoration: underline; text-underline-offset: 2px; }
+
+.source-action {
+  min-height: 1.9rem;
+  margin-top: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-information);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-information);
+  font-size: 0.7rem;
+}
+
+.source-action:hover { background: var(--color-background); }
 
 .contribution { margin-top: var(--space-3); }
 
@@ -215,6 +243,11 @@
   border-top: 1px solid var(--color-border);
 }
 
+.source-entry.highlighted {
+  border-color: var(--color-information);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-information) 28%, transparent);
+}
+
 .source-entry h3 { max-width: 26rem; margin: 0; font-size: 0.78rem; line-height: 1.35; }
 .source-meta { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-2) 0 0; }
 .source-link { margin: var(--space-2) 0 0; overflow-wrap: anywhere; }
@@ -245,6 +278,7 @@
 .model-limits ul { margin: var(--space-2) 0 0; padding-left: 1.1rem; }
 .model-limits li { margin-top: var(--space-2); line-height: 1.4; }
 .model-detail { margin: var(--space-4) 0 0; }
+.model-provenance { margin: var(--space-3) 0 0; }
 
 @media (max-width: 899px) {
   .evidence-inspector,

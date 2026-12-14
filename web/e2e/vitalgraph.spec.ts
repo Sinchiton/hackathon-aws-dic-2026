@@ -51,10 +51,20 @@ test.describe('VitalGraph Studio', () => {
     await expect(page.getByRole('heading', { name: 'Intervalo medio entre latidos' })).toBeVisible()
     await expect(page.locator('.evidence-item').first().locator('.measurement')).toContainText('s')
     const beforePanels = caseRequests(requests).length
-    const sources = page.locator('details.sources-panel')
-    if (!(await sources.evaluate(element => (element as HTMLDetailsElement).open))) await sources.locator('summary').press('Enter')
+    const findingsTab = page.getByRole('tab', { name: 'Hallazgos' })
+    const literatureTab = page.getByRole('tab', { name: 'Literatura' })
+    await findingsTab.focus()
+    await page.keyboard.press('ArrowRight')
+    await expect(literatureTab).toHaveAttribute('aria-selected', 'true')
+    const sources = page.locator('.sources-panel')
     await expect(sources.getByRole('link', { name: /https:\/\/doi\.org\// })).toHaveCount(3)
-    await sources.locator('summary').press('Enter')
+    await literatureTab.press('ArrowLeft')
+    await expect(findingsTab).toHaveAttribute('aria-selected', 'true')
+    await page.getByRole('button', { name: /Ver en Literatura/ }).first().click()
+    await expect(literatureTab).toHaveAttribute('aria-selected', 'true')
+    await expect(page.locator('.source-entry.highlighted')).toBeVisible()
+    await literatureTab.press('ArrowLeft')
+    await expect(findingsTab).toHaveAttribute('aria-selected', 'true')
     await expect(page.locator('details.model-card')).not.toHaveAttribute('open', '')
     await page.locator('details.model-card summary').press('Enter')
     await expect(page.locator('details.model-card')).toHaveAttribute('open', '')
@@ -70,6 +80,39 @@ test.describe('VitalGraph Studio', () => {
     await expect(page.getByRole('alert')).toHaveCount(0)
     await expect(page.getByText('puntaje del modelo (no calibrado)', { exact: true })).toHaveCount(0)
     await expect(page.locator('.summary-action')).toContainText('Readquirir la señal')
+  })
+
+  test('las pestañas usan teclado y el zoom no genera peticiones locales', async ({ page }) => {
+    const requests: string[] = []
+    page.on('request', request => requests.push(request.url()))
+    await page.goto(openCase())
+    await expect(page.getByRole('heading', { name: 'Patrón compatible con FA señalado' })).toBeVisible()
+    const before = caseRequests(requests).length
+    const findings = page.getByRole('tab', { name: 'Hallazgos' })
+    await findings.focus()
+    await page.keyboard.press('End')
+    await expect(page.getByRole('tab', { name: 'Literatura' })).toBeFocused()
+    await page.keyboard.press('Home')
+    await expect(findings).toBeFocused()
+    await page.getByRole('button', { name: 'Acercar' }).click()
+    expect(caseRequests(requests).length).toBe(before)
+  })
+
+  test('el workspace conserva un solo scroll en escritorio', async ({ page }) => {
+    for (const viewport of [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }]) {
+      await page.setViewportSize(viewport)
+      await page.goto(openCase())
+      await expect(page.getByRole('heading', { name: 'Patrón compatible con FA señalado' })).toBeVisible()
+      const summaryHeight = await page.locator('.analysis-summary').evaluate(element => element.getBoundingClientRect().height)
+      expect(summaryHeight).toBeLessThan(viewport.height * 0.3)
+      const internalScrollers = await page.locator('.workspace *').evaluateAll(elements => elements
+        .filter(element => {
+          const style = getComputedStyle(element)
+          return !element.closest('.ecg-viewer') && ['auto', 'scroll'].includes(style.overflowY) && element.scrollHeight > element.clientHeight
+        })
+        .map(element => element.className))
+      expect(internalScrollers).toEqual([])
+    }
   })
 })
 
@@ -167,6 +210,29 @@ test.describe('Capturas responsive', () => {
     await page.goto(openCase())
     await expect(page.getByRole('heading', { name: 'Patrón compatible con FA señalado' })).toBeVisible()
     await page.screenshot({ path: auditCapture('ui-focus-result-1366.png'), fullPage: true })
+  })
+
+  test('workspace 1366px', async ({ page }) => {
+    await page.setViewportSize({ width: 1366, height: 768 })
+    await page.goto(openCase())
+    await expect(page.getByRole('heading', { name: 'Patrón compatible con FA señalado' })).toBeVisible()
+    await page.screenshot({ path: auditCapture('ui-focus-workspace-1366.png'), fullPage: true })
+  })
+
+  test('workspace 1920px', async ({ page }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 })
+    await page.goto(openCase())
+    await expect(page.getByRole('heading', { name: 'Patrón compatible con FA señalado' })).toBeVisible()
+    await page.screenshot({ path: auditCapture('ui-focus-workspace-1920.png'), fullPage: true })
+  })
+
+  test('workspace 390px no desborda', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto(openCase())
+    await expect(page.getByRole('heading', { name: 'Patrón compatible con FA señalado' })).toBeVisible()
+    const noOverflow = await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)
+    expect(noOverflow).toBe(true)
+    await page.screenshot({ path: auditCapture('ui-focus-workspace-390.png'), fullPage: true })
   })
 
   test('home 390px no desborda', async ({ page }) => {
