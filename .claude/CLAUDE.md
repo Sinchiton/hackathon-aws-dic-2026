@@ -88,6 +88,8 @@ Falta:         gh y Docker (no salvo pedido; ver ADR-0001 para la imagen de trai
   (`cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets -- -D warnings`,
   `cargo test --workspace --locked`; web: `pnpm typecheck && pnpm test`; ver `verify-gates`).
   Un solo `cargo` a la vez en la laptop; `CARGO_TARGET_DIR` en la unidad con espacio.
+  Con `CARGO_TARGET_DIR` compartido entre worktrees, Cargo puede reusar artefactos de otro worktree (falsos verdes):
+  antes del gate final hacer `cargo clean -p` de los crates del workspace.
 - Build completo, descargas de red e imágenes Docker: OK explícito del usuario.
 - El build del emulador desde fuente pide ~100 GB libres: **no lo hacemos**. Emulador con
   timebox de 30 min en H0 (WSL primero); fallback: dobles propios + pruebas reales mínimas (`aws-emulator-dev`).
