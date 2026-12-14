@@ -29,6 +29,7 @@ const SIGNING_KEY_ENV: &str = "VITALGRAPH_SIGNING_KEY";
 const MODEL_ID_ENV: &str = "BEDROCK_MODEL_ID";
 const MAX_SIGNING_KEY_BYTES: usize = 32;
 const DEFAULT_MAX_TOKENS: u32 = 400;
+const MAX_FOCUS_EVIDENCE_ID_CHARS: usize = 64;
 
 #[derive(Clone)]
 pub(crate) struct ChatSettings {
@@ -150,6 +151,17 @@ pub(crate) async fn handle(request: Request, state: Arc<AppState>) -> Response<B
         Ok(token) => token,
         Err(_) => return generic_response(401, "invalid_token"),
     };
+    if request.focus_evidence_id.as_deref().is_some_and(|id| {
+        id.chars().count() > MAX_FOCUS_EVIDENCE_ID_CHARS
+            || !verified
+                .payload
+                .facts
+                .evidence
+                .iter()
+                .any(|fact| fact.id == id)
+    }) {
+        return generic_response(400, "invalid_request");
+    }
     if !state.chat.enabled() || !state.chat.limiter.try_acquire() {
         return if state.chat.enabled() {
             generic_response(429, "throttled")
@@ -160,7 +172,12 @@ pub(crate) async fn handle(request: Request, state: Arc<AppState>) -> Response<B
     let Some(model) = state.chat.model.clone() else {
         return unavailable();
     };
-    let prompt = protocol::prompt_for(&verified.payload.facts, question, state.chat.max_tokens);
+    let prompt = protocol::prompt_for(
+        &verified.payload.facts,
+        question,
+        request.focus_evidence_id.as_deref(),
+        state.chat.max_tokens,
+    );
     let result = tokio::time::timeout(
         MODEL_CALL_TIMEOUT,
         tokio::task::spawn_blocking(move || model.complete(&prompt)),

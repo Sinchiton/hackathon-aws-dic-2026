@@ -22,7 +22,17 @@ export const ALLOWED_CASE_LABELS: Record<AllowedCaseId, string> = {
 
 export type UploadMode = 'catalog' | 'open' | 'off'
 export interface HealthCapabilities { chat: boolean; upload: UploadMode }
-export interface HealthResponse { status?: string; disclaimer?: string; capabilities?: Partial<HealthCapabilities> }
+export interface ModelProvenance {
+  provider: string
+  training_job_arn?: string
+  artifact_sha256?: string
+}
+export interface HealthResponse {
+  status?: string
+  disclaimer?: string
+  capabilities?: Partial<HealthCapabilities>
+  model_provenance?: ModelProvenance
+}
 
 export function normalizeCapabilities(value: unknown): HealthCapabilities {
   if (!value || typeof value !== 'object') return { chat: false, upload: 'off' }
@@ -111,10 +121,12 @@ export function mapChatError(status: number, code = '') {
   return 'No se pudo consultar el copiloto. Podés reintentar.'
 }
 
-export async function askCopilot(analysisToken: string, question: string, signal?: AbortSignal): Promise<ChatResponse> {
+export async function askCopilot(analysisToken: string, question: string, signal?: AbortSignal, focusEvidenceId?: string): Promise<ChatResponse> {
+  const payload: { analysis_token: string; question: string; focus_evidence_id?: string } = { analysis_token: analysisToken, question }
+  if (focusEvidenceId) payload.focus_evidence_id = focusEvidenceId
   const response = await fetch(`${apiBaseUrl()}/chat`, {
     method: 'POST', signal, headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ analysis_token: analysisToken, question }),
+    body: JSON.stringify(payload),
   })
   if (!response.ok) throw await jsonError(response, mapChatError)
   return await response.json() as ChatResponse
