@@ -9,7 +9,7 @@
     "coefficient_of_variation",
     "pnn50"
   ],
-  "target": "target",
+  "target": "atrial_fibrillation",
   "classes": [
     "negative",
     "positive"
@@ -37,5 +37,5 @@
   ],
   "intercept": -0.8643091741648884,
   "decision_threshold": 0.7529626046741937,
-  "checksum_sha256": "2e96ad1c666033a4958e8cbf3fb8b174804b627369c1dc83b9c93594c011a3a9"
+  "checksum_sha256": "86a376ee0474493705d4411f83899e3e9cc59d201ca04898e78a8c9e4f538c55"
 }

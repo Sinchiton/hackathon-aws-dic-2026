@@ -12,6 +12,9 @@ Generadas el 2026-12-13 con `vitalgraph-ingest extract` + `vitalgraph-train trai
 - **La abstención usa solo el gate de calidad de `exam-ecg`** (`quality_gate`). La versión anterior de estas métricas abstenía además
   por la etiqueta real `~`, que en inferencia no existe: era optimista. La vista con etiqueta queda aparte (`label_assisted` en `metrics.json`).
 
+- El artefacto desplegable se regeneró con `--target atrial_fibrillation` (antes la etiqueta era el literal `target`). Se reentrenó con los mismos
+  datos y semilla: pesos, medias, desvíos, intercepto, umbral y `metrics.json` son idénticos (0 diferencias); solo cambian `target` y el checksum.
+
 ## Resultados en test (sin ayuda de etiquetas)
 
 | Métrica | Valor |
