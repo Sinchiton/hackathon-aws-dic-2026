@@ -13,6 +13,8 @@ const LIMITS = [
   'Investigación; no es un dispositivo médico validado.',
 ]
 
+export const TRAINING_PROVENANCE = 'Entrenamiento local (CPU); sin job de SageMaker registrado'
+
 export function ModelCard() {
   return <details className="model-card">
     <summary>Ficha del modelo</summary>
@@ -22,6 +24,7 @@ export function ModelCard() {
         <dt>{label}</dt><dd>{value}</dd><p>{definition}</p>
       </div>)}</dl>
       <p className="threshold"><strong>Umbral de decisión:</strong> 0,753, elegido en validación, no en test.</p>
+      <p className="model-provenance"><strong>Procedencia:</strong> {TRAINING_PROVENANCE}</p>
       <div className="model-limits"><h3>Límites de interpretación</h3><ul>{LIMITS.map(limit => <li key={limit}>{limit}</li>)}</ul></div>
       <p className="model-detail">Modelo baseline de regresión logística; split por registro sin ID de paciente.</p>
     </div>

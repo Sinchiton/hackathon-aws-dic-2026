@@ -100,6 +100,7 @@ summary {
 
 .case-selector {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
 }
@@ -164,14 +165,13 @@ main {
 .primary-column,
 .inspector-column {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
   min-width: 0;
 }
 
 .inspector-column {
-  max-height: calc(100vh - 96px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  align-self: start;
 }
 
 .app-footer {
@@ -212,11 +212,13 @@ main {
   }
 
   .workspace {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .inspector-column {
-    max-height: none;
-    overflow: visible;
+    align-self: stretch;
   }
 }
+
+/* El h1 recibe foco programático al terminar el análisis; no es un control, no necesita aro. */
+.analysis-summary h1:focus { outline: none; }

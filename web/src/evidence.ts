@@ -84,6 +84,15 @@ export function sourceStatus(source: Source) {
     : { label: 'Pendiente', note: '' }
 }
 
+export type SourceCategory = 'Dataset' | 'Guía clínica' | 'Fuente'
+
+export function sourceCategory(source: Pick<Source, 'id' | 'url'>): SourceCategory {
+  const identifier = `${source.id} ${source.url}`.toLowerCase()
+  if (identifier.includes('physionet') || identifier.includes('d3hm-sf11')) return 'Dataset'
+  if (identifier.includes('acc') || identifier.includes('aha') || identifier.includes('esc') || identifier.includes('ehae176')) return 'Guía clínica'
+  return 'Fuente'
+}
+
 export function modelClassLabel(target: string): string {
   const normalized = target.trim().toUpperCase().replace(/[-_ ]/g, '')
   return ['A', 'AF', 'FA', 'ATRIALFIBRILLATION'].includes(normalized) ? 'FA (A)' : target

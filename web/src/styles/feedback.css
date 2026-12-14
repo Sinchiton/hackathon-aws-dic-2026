@@ -19,6 +19,10 @@
   font-size: 0.75rem;
 }
 
+.source-entry.highlighted {
+  scroll-margin-block: var(--space-5);
+}
+
 .loading-panel {
   color: var(--color-muted);
   font-size: 0.9rem;

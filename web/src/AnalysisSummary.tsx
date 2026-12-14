@@ -1,4 +1,4 @@
-import type { CaseData, RecommendationAction, AbstainReason } from './types'
+import type { CaseData, Quality, RecommendationAction, AbstainReason } from './types'
 
 export type AnalysisState = 'review' | 'routine' | 'indeterminate' | 'abstain' | 'error' | 'loading'
 
@@ -61,6 +61,13 @@ export function abstentionReasonLabel(reason?: AbstainReason | string) {
   return labels[reason] ?? reason
 }
 
+export function qualityLabel(quality?: Quality | null) {
+  if (quality === 'good') return 'Adecuada'
+  if (quality === 'limited') return 'Limitada'
+  if (quality === 'poor') return 'Baja'
+  return 'No disponible'
+}
+
 export function AnalysisSummary({
   data,
   loading = false,
@@ -70,26 +77,27 @@ export function AnalysisSummary({
   const view = mapAnalysisState(data, { loading, source, fallbackReason })
   const reason = data.prediction?.abstain_reason ?? data.abstain_reason
   const showScore = !view.abstention && view.state !== 'loading' && view.state !== 'error' && Boolean(data.prediction)
+  const quality = view.state === 'loading' || view.state === 'error' ? 'No disponible' : qualityLabel(data.prediction?.quality)
 
   return <section className={`section-panel analysis-summary ${view.state}`} aria-live="polite">
-    <div className="summary-heading">
-      <div>
+    <div className="summary-row">
+      <div className="summary-status">
+        <span className="status-icon" aria-hidden="true">{view.icon}</span>
+        <div>
         <p className="eyebrow">Resultado del análisis</p>
-        <h1>{view.title}</h1>
+          <h1>{view.title}</h1>
         {reason && view.abstention && <p>Motivo registrado: {abstentionReasonLabel(reason)}.</p>}
+        </div>
       </div>
-      <span className="status-icon" aria-hidden="true">{view.icon}</span>
+      <p className="summary-action"><span>Siguiente acción</span><strong>{view.action}</strong></p>
+      <p className="summary-quality"><span>Calidad</span><strong>{quality}</strong></p>
+      {showScore && <p className="summary-score"><span>puntaje del modelo (no calibrado)</span><strong>{data.prediction?.score.toFixed(2)}</strong></p>}
     </div>
-    <p className="summary-action"><strong>Siguiente acción:</strong> {view.action}</p>
     {view.state === 'routine' && <p className="summary-note">No detectado no equivale a sano.</p>}
-    {showScore && <div className="summary-score">
-      <span>puntaje del modelo (no calibrado)</span>
-      <strong>{data.prediction?.score.toFixed(2)}</strong>
-    </div>}
-    {data.narrative && view.state !== 'loading' && view.state !== 'error' && <div className="narrative-block" role="region" aria-labelledby="narrative-title">
-      <h2 id="narrative-title">Explicación automática</h2>
+    {data.narrative && view.state !== 'loading' && view.state !== 'error' && <details className="narrative-block">
+      <summary>Explicación automática</summary>
       {data.narrative_source && <p className="narrative-origin">{narrativeOrigin(data.narrative_source)}</p>}
       <p>{data.narrative}</p>
-    </div>}
+    </details>}
   </section>
 }

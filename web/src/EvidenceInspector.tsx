@@ -57,8 +57,8 @@ function TechnicalDetails({ item }: { item: EvidenceItem }) {
   </details>
 }
 
-function EvidenceItemView({ item, data, maximum, onLocate }: {
-  item: EvidenceItem; data: CaseData; maximum: number; onLocate: (item: EvidenceItem) => void
+function EvidenceItemView({ item, data, maximum, onLocate, onViewSource }: {
+  item: EvidenceItem; data: CaseData; maximum: number; onLocate: (item: EvidenceItem) => void; onViewSource: (sourceId: string) => void
 }) {
   const observation = observationFor(item, data.observations)
   const feature = item.contribution
@@ -83,19 +83,20 @@ function EvidenceItemView({ item, data, maximum, onLocate }: {
         Ubicar{intervalLabel && <span className="locator-context"> · {intervalLabel}</span>}
       </button>
     </div>
-    {item.source_ids.length > 0 && <p className="evidence-sources"><strong>Fuente(s):</strong> {item.source_ids.map((id, index) => {
+    {item.source_ids.length > 0 && <div className="evidence-sources"><strong>Fuente(s):</strong> {item.source_ids.map((id, index) => {
       const source = sourceFor(id, data.sources)
-      return <span key={id}>{index > 0 && ' · '}{source ? <a href={source.url} target="_blank" rel="noopener noreferrer">{source.title}</a> : id}</span>
-    })}</p>}
+      return <span key={id}>{index > 0 && ' · '}{source ? <><a href={source.url} target="_blank" rel="noopener noreferrer">{source.title}</a> <button className="source-action" type="button" onClick={() => onViewSource(id)}>Ver en Literatura</button></> : id}</span>
+    })}</div>}
     <TechnicalDetails item={item} />
   </article>
 }
 
-export function EvidenceInspector({ fixture, onLocate }: {
-  fixture: CaseData; onLocate: (item: EvidenceItem) => void
+export function EvidenceInspector({ fixture, onLocate, onViewSource }: {
+  fixture: CaseData; onLocate: (item: EvidenceItem) => void; onViewSource?: (sourceId: string) => void
 }) {
   const contributions = fixture.evidence.flatMap(item => item.contribution ? [Math.abs(item.contribution.logit)] : [])
   const maximum = Math.max(0, ...contributions)
+  const handleViewSource = onViewSource ?? (() => undefined)
   return <section className="evidence-inspector" aria-labelledby="evidence-title">
     <div className="section-heading">
       <div><h2 id="evidence-title">Inspector de evidencia</h2><p>{fixture.evidence.length} elementos trazables{fixture.prediction && <> · clase del modelo: <strong>{modelClassLabel(fixture.prediction.target)}</strong></>}</p></div>
@@ -106,7 +107,7 @@ export function EvidenceInspector({ fixture, onLocate }: {
       return <section className={`evidence-group ${direction}`} key={direction} aria-labelledby={`evidence-group-${direction}`}>
         <h3 id={`evidence-group-${direction}`}><span className="direction-dot" aria-hidden="true" />{directionTitles[direction]} <small>{items.length}</small></h3>
         {items.length === 0 && <p className="empty-group">Sin elementos.</p>}
-        {items.map(item => <EvidenceItemView key={item.id} item={item} data={fixture} maximum={maximum} onLocate={onLocate} />)}
+        {items.map(item => <EvidenceItemView key={item.id} item={item} data={fixture} maximum={maximum} onLocate={onLocate} onViewSource={handleViewSource} />)}
       </section>
     })}
     <p className="inspector-notice" role="note">Una contribución positiva no es un criterio médico confirmatorio.</p>
