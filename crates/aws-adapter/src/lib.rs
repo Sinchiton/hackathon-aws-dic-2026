@@ -24,7 +24,30 @@ pub use s3::{S3ObjectStore, DEFAULT_MAX_OBJECT_BYTES};
 pub const CASE_REGULAR: &str = "case-regular";
 pub const CASE_IRREGULAR: &str = "case-irregular";
 pub const CASE_NOISY: &str = "case-noisy";
-pub const ALLOWED_CASE_IDS: [&str; 3] = [CASE_REGULAR, CASE_IRREGULAR, CASE_NOISY];
+/// Casos deterministas sintéticos usados por el repositorio de fixtures.
+pub const FIXTURE_CASE_IDS: [&str; 3] = [CASE_REGULAR, CASE_IRREGULAR, CASE_NOISY];
+/// Siete registros públicos del split reservado (`docs/audit/DEMO_CASES.md`).
+pub const DEMO_CASE_IDS: [&str; 7] = [
+    "case-af-clean-1",
+    "case-af-clean-2",
+    "case-normal-1",
+    "case-normal-2",
+    "case-other-1",
+    "case-af-false-negative",
+    "case-noisy-demo",
+];
+pub const ALLOWED_CASE_IDS: [&str; 10] = [
+    CASE_REGULAR,
+    CASE_IRREGULAR,
+    CASE_NOISY,
+    DEMO_CASE_IDS[0],
+    DEMO_CASE_IDS[1],
+    DEMO_CASE_IDS[2],
+    DEMO_CASE_IDS[3],
+    DEMO_CASE_IDS[4],
+    DEMO_CASE_IDS[5],
+    DEMO_CASE_IDS[6],
+];
 
 #[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
 pub struct CaseRecord {
@@ -219,7 +242,7 @@ mod tests {
     #[test]
     fn fixture_repository_contains_only_reserved_deterministic_cases() {
         let repository = fixture_repository();
-        for id in ALLOWED_CASE_IDS {
+        for id in FIXTURE_CASE_IDS {
             let case = repository.get_case(id).expect("fixture lookup");
             assert!(case.is_some());
             assert_eq!(case.as_ref().expect("case").id, id);
@@ -232,6 +255,19 @@ mod tests {
             repository.get_case(CASE_REGULAR).expect("lookup"),
             repository.get_case(CASE_REGULAR).expect("lookup")
         );
+    }
+
+    #[test]
+    fn every_allowed_case_has_a_valid_public_record_file() {
+        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/cases");
+        for id in ALLOWED_CASE_IDS {
+            let bytes = std::fs::read(dir.join(format!("{id}.json"))).expect("archivo del caso");
+            let record: CaseRecord = serde_json::from_slice(&bytes).expect("caso válido");
+            assert_eq!(record.id, id);
+            assert!(record.attribution.is_some(), "{id} sin atribución");
+        }
+        assert!(is_allowed_case_id("case-af-clean-1"));
+        assert!(!is_allowed_case_id("case-unknown"));
     }
 
     #[test]
