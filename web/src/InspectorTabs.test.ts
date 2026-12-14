@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { INSPECTOR_TABS, inspectorTabFromKey } from './InspectorTabs'
+import type { EvidenceItem } from './types'
+import { INSPECTOR_TABS, inspectorPanelKey, inspectorTabFromKey } from './InspectorTabs'
 
 describe('InspectorTabs keyboard model', () => {
   it('keeps the two accessible tabs in a roving order', () => {
@@ -14,5 +15,12 @@ describe('InspectorTabs keyboard model', () => {
     expect(inspectorTabFromKey('literature', 'Home')).toBe('findings')
     expect(inspectorTabFromKey('findings', 'End')).toBe('literature')
     expect(inspectorTabFromKey('findings', 'Tab')).toBeUndefined()
+  })
+
+  it('cambia la clave del panel entre evidencia, tramo y estado vacío', () => {
+    const selected: EvidenceItem = { id: 'ev-7', claim: 'medición', direction: 'uncertain', method: 'test@v1', source_ids: [], limitations: [] }
+    expect(inspectorPanelKey()).toBe('empty')
+    expect(inspectorPanelKey({ id: 'rr-7', label: 'Tramo 7', range: { start: 1, end: 2 }, rhythmClass: 'typical' })).toBe('rr-7')
+    expect(inspectorPanelKey({ id: 'rr-7', label: 'Tramo 7', range: { start: 1, end: 2 }, rhythmClass: 'typical' }, selected)).toBe('ev-7')
   })
 })

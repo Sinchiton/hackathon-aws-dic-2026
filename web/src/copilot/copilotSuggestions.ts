@@ -15,6 +15,13 @@ const FOCUS_SUGGESTIONS = [
   '¿Qué otra evidencia puede contradecir este tramo?',
 ] as const
 
-export function copilotSuggestions(focus?: EvidenceItem): readonly string[] {
+const SECTION_SUGGESTIONS = [
+  '¿Es este intervalo RR más largo o más corto que el resto del registro?',
+  '¿Cómo influye la variabilidad del registro en el resultado?',
+  '¿Qué limita interpretar este tramo?',
+] as const
+
+export function copilotSuggestions(focus?: EvidenceItem, sectionContext?: string): readonly string[] {
+  if (sectionContext) return SECTION_SUGGESTIONS
   return focus ? FOCUS_SUGGESTIONS : DEFAULT_SUGGESTIONS
 }

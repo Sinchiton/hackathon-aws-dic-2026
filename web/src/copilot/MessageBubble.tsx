@@ -41,7 +41,7 @@ export function MessageBubble({ message, data, onLocate, onViewSource }: Message
     <div className="copilot-bubble" {...(assistant ? { 'aria-live': 'polite' } : {})}>
       {assistant
         ? <AssistantMessage response={message.response} data={data} onLocate={onLocate} onViewSource={onViewSource} />
-        : <p>{message.text}</p>}
+        : <>{message.sectionContext && <small className="copilot-message-context">{message.sectionContext}</small>}<p>{message.text}</p></>}
     </div>
   </article>
 }
