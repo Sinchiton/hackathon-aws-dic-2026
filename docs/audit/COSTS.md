@@ -60,3 +60,25 @@ Bedrock no esté disponible en la región. Tras el deploy: `scripts/teardown.ps1
 
 Se decide en el momento (A pagar con tope ~US$10, o B plan B sin ese servicio). Registrar acá
 la decisión, quién la tomó y la fecha.
+
+## Chat de evaluación · 14 al 17 de diciembre de 2026
+
+Lambda ARM64 conserva el timeout de 15 s. La política de organización deniega
+`lambda:PutFunctionConcurrency`. API Gateway limita el chat a 1 req/s con ráfaga 1
+y las demás rutas a 2 req/s con ráfaga 4. El throttling es best effort.
+
+Nova Lite bajo demanda en Ohio permite hasta 400 tokens de salida. La narración
+usa plantilla. A 1 req/s sostenida durante 24 horas, con 2.000 tokens de entrada y
+400 de salida, la inferencia costaría US$18,66 por día. Con 2.803 tokens de entrada,
+como en una prueba real, serían US$22,83 con 400 de salida. Se excluyen Lambda,
+API Gateway y transferencia.
+
+El presupuesto existente tiene alertas ACTUAL verificadas sobre US$0,01, US$1 y
+US$5. Pueden llegar con retraso y no detienen solicitudes. Las cinco invocaciones
+de preflight se estiman en US$0,00087624. Al inicio, Free Plan ACTIVE con US$140
+de crédito y US$0,00 visibles en Budgets.
+
+Apagar el chat el 17-dic-2026 al finalizar la evaluación, hora de Ecuador, o antes
+ante abuso o alerta. Actualizar el mismo stack con `BedrockModelId` vacío y
+comprobar `capabilities.chat=false`. Teardown completo después del 17-dic y del
+anuncio de ganadores.
