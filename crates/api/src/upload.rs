@@ -1,7 +1,11 @@
 //! `POST /analyze`: análisis de un par `.hea+.mat`.
+#[path = "upload_catalog.rs"]
 mod upload_catalog;
+#[path = "upload_request.rs"]
 mod upload_request;
+#[path = "upload_settings.rs"]
 mod upload_settings;
+#[path = "upload_validation.rs"]
 mod upload_validation;
 
 #[cfg(test)]
