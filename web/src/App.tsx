@@ -51,11 +51,14 @@ export default function App() {
       <div className="workspace">
         <div className="primary-column">
           <AnalysisSummary data={data} loading={loading} source={source} fallbackReason={fallbackReason} />
-          <ExamRenderer exam={data.exam} data={data} selected={selected} />
+          {loading
+            ? <section className="section-panel loading-panel" aria-busy="true"><p>Cargando el trazado del caso…</p></section>
+            : <ExamRenderer exam={data.exam} data={data} selected={selected} />}
         </div>
         <aside className="inspector-column" aria-label="Inspector de evidencia">
-          <EvidenceInspector fixture={data} onLocate={setSelected} />
-          <ClinicalSources data={data} />
+          {loading
+            ? <section className="section-panel loading-panel" aria-busy="true"><p>Cargando evidencia…</p></section>
+            : <><EvidenceInspector fixture={data} onLocate={setSelected} /><ClinicalSources data={data} /></>}
           <ModelCard />
         </aside>
       </div>

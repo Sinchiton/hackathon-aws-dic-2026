@@ -80,7 +80,8 @@ test.describe('Capturas responsive', () => {
     test(`case-irregular ${viewport.width}px`, async ({ page }) => {
       await page.setViewportSize(viewport)
       await page.goto('/')
-      await expect(page.locator('#case-select')).toHaveValue('case-irregular')
+      await expect(page.getByText('API', { exact: true })).toBeVisible()
+      await expect(page.getByRole('heading', { name: 'Patrón compatible con FA señalado' })).toBeVisible()
       const noOverflow = await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)
       expect(noOverflow).toBe(true)
       await page.screenshot({ path: auditCapture(`ui-studio-b-${viewport.width}.png`), fullPage: true })
