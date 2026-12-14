@@ -29,6 +29,8 @@ pub struct QualityReport {
     pub fit_for_analysis: bool,
     pub reason: String,
     pub abstain_reason: Option<String>,
+    pub insufficient_beats: bool,
+    pub integrity: IntegrityMetrics,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -39,3 +41,4 @@ pub struct EcgAnalysis {
     pub features: EcgFeatures,
     pub quality: QualityReport,
 }
+use crate::integrity::IntegrityMetrics;

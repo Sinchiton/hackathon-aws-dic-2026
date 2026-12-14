@@ -15,6 +15,7 @@ pub struct WfdbHeader {
 #[derive(Debug, PartialEq)]
 pub struct Record {
     pub sampling_hz: f32,
+    pub gain_per_mv: f32,
     pub signal_mv: Vec<f32>,
 }
 
@@ -45,6 +46,7 @@ pub fn read_record(dir: &Path, record_id: &str) -> Result<Record, IngestError> {
         .collect();
     Ok(Record {
         sampling_hz: header.sampling_hz,
+        gain_per_mv: header.gain_per_mv,
         signal_mv,
     })
 }

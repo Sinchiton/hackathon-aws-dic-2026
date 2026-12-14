@@ -5,6 +5,7 @@ use serde::{Deserialize, Serialize};
 #[serde(rename_all = "snake_case")]
 pub enum AbstainReason {
     Noise,
+    InsufficientBeats,
     MissingVariables,
     OutOfDomain,
     Error,
@@ -35,6 +36,7 @@ mod tests {
     fn every_abstention_reason_round_trips() {
         let reasons = [
             AbstainReason::Noise,
+            AbstainReason::InsufficientBeats,
             AbstainReason::MissingVariables,
             AbstainReason::OutOfDomain,
             AbstainReason::Error,
@@ -45,6 +47,9 @@ mod tests {
             let json = serde_json::to_string(&value).expect("abstention serializes");
             let decoded: Abstention = serde_json::from_str(&json).expect("abstention parses");
             assert_eq!(decoded, value);
+            if reason == AbstainReason::InsufficientBeats {
+                assert_eq!(json, r#"{"abstain_reason":"insufficient_beats"}"#);
+            }
         }
     }
 
@@ -53,6 +58,10 @@ mod tests {
         assert_eq!(
             abstain(AbstainReason::Noise).abstain_reason,
             AbstainReason::Noise
+        );
+        assert_eq!(
+            abstain(AbstainReason::InsufficientBeats).abstain_reason,
+            AbstainReason::InsufficientBeats
         );
         assert_eq!(
             abstain(AbstainReason::MissingVariables).abstain_reason,
