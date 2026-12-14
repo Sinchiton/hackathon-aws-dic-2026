@@ -55,6 +55,7 @@ impl Narrator for TemplateNarrator {
 fn abstention_label(reason: Option<AbstainReason>) -> &'static str {
     match reason {
         Some(AbstainReason::Noise) => "ruido o calidad no apta",
+        Some(AbstainReason::InsufficientBeats) => "latidos insuficientes o no coherentes",
         Some(AbstainReason::MissingVariables) => "variables faltantes",
         Some(AbstainReason::OutOfDomain) => "fuera de dominio",
         Some(AbstainReason::Error) => "error",

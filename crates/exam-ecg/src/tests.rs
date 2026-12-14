@@ -92,3 +92,58 @@ fn missing_measurements_remain_none() {
     assert!(!quality.fit_for_analysis);
     assert!(quality.abstain_reason.is_some());
 }
+
+fn signal_with_peaks(length: usize, peaks: &[usize]) -> Vec<f32> {
+    let mut signal: Vec<f32> = (0..length)
+        .map(|index| 0.01 + 0.001 * (index as f32 / 17.0).sin())
+        .collect();
+    for peak in peaks {
+        for offset in -3..=3 {
+            let index = (*peak as isize + offset) as usize;
+            if index < signal.len() {
+                signal[index] += 1.0 - offset.unsigned_abs() as f32 / 4.0;
+            }
+        }
+    }
+    signal
+}
+
+#[test]
+fn zero_one_and_two_peaks_abstain_as_insufficient_beats() {
+    for peaks in [Vec::new(), vec![200], vec![200, 400]] {
+        let signal = signal_with_peaks(1_000, &peaks);
+        let quality = assess_quality(&signal, 100.0, &peaks, &QualityConfig::default())
+            .expect("picos ordenados");
+        assert!(quality.insufficient_beats);
+        assert!(!quality.fit_for_analysis);
+        assert_eq!(quality.score, 0.0);
+    }
+}
+
+#[test]
+fn concentrated_peak_burst_abstains() {
+    let peaks = [800, 820, 840, 860];
+    let signal = signal_with_peaks(1_000, &peaks);
+    let quality =
+        assess_quality(&signal, 100.0, &peaks, &QualityConfig::default()).expect("picos ordenados");
+    assert!(quality.insufficient_beats);
+    assert!(quality
+        .integrity
+        .last_20_peak_fraction
+        .is_some_and(|fraction| fraction == 1.0));
+}
+
+#[test]
+fn regular_and_inverted_beats_remain_eligible() {
+    let signal = pulse_train(&[100, 100, 100, 100, 100, 100], 720);
+    let peaks = detect_r_peaks(&signal, 100.0).expect("señal regular");
+    let inverted: Vec<f32> = signal.iter().map(|sample| -*sample).collect();
+    let inverted_peaks = detect_r_peaks(&inverted, 100.0).expect("señal invertida");
+    let quality =
+        assess_quality(&signal, 100.0, &peaks, &QualityConfig::default()).expect("calidad regular");
+    let inverted_quality =
+        assess_quality(&inverted, 100.0, &inverted_peaks, &QualityConfig::default())
+            .expect("calidad invertida");
+    assert!(!quality.insufficient_beats);
+    assert!(!inverted_quality.insufficient_beats);
+}

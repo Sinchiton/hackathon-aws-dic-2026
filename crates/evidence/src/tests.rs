@@ -102,6 +102,34 @@ fn noisy_signal_abstains_without_prediction() {
 }
 
 #[test]
+fn real_a03081_abstains_without_model_score() {
+    #[derive(serde::Deserialize)]
+    struct Case {
+        sampling_hz: f32,
+        signal_mv: Vec<f32>,
+    }
+    let case: Case = serde_json::from_str(include_str!("../../../data/cases/case-irregular.json"))
+        .expect("caso A03081 válido");
+    let report = EvidenceEngine::default()
+        .analyze(
+            &case.signal_mv,
+            case.sampling_hz,
+            &artifact(vec!["pnn50"], vec![8.0]),
+            "case-irregular",
+        )
+        .expect("A03081 es analizable como reporte");
+    assert_eq!(
+        report.abstain_reason,
+        Some(AbstainReason::InsufficientBeats)
+    );
+    assert!(report.prediction.is_none());
+    assert_eq!(
+        report.recommendation.action,
+        RecommendationAction::REACQUIRE_FOR_REVIEW
+    );
+}
+
+#[test]
 fn missing_feature_abstains_with_indeterminate_recommendation() {
     let signal = pulse_train(&[100, 100, 100, 100], 520);
     let report = EvidenceEngine::default()

@@ -69,6 +69,11 @@ impl EvidenceEngine {
         )];
 
         if !analysis.quality.fit_for_analysis {
+            let abstain_reason = if analysis.quality.insufficient_beats {
+                AbstainReason::InsufficientBeats
+            } else {
+                AbstainReason::Noise
+            };
             return self.finish(
                 ReportContext {
                     case_id,
@@ -79,7 +84,7 @@ impl EvidenceEngine {
                     analysis,
                 },
                 RecommendationAction::REACQUIRE_FOR_REVIEW,
-                Some(AbstainReason::Noise),
+                Some(abstain_reason),
                 "La señal no pasó el gate de calidad; no se generó predicción.",
             );
         }

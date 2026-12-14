@@ -71,40 +71,43 @@ fn process_reference(
     increment_count(summary, &class_key, CountKind::Read)?;
     summary.totals.read += 1;
     match result {
-        Ok(analysis) if analysis_is_usable(&analysis) => {
-            output.write_feature(
-                &reference.id,
-                label_for(reference.class),
-                &analysis.features,
-            )?;
-            output.write_class_with_noise_ratio(
-                &reference.id,
-                reference.class,
-                analysis.quality.score,
-                true,
-                None,
-                analysis.quality.noise_ratio,
-            )?;
-            increment_count(summary, &class_key, CountKind::Analyzed)?;
-            summary.totals.analyzed += 1;
-        }
         Ok(analysis) => {
-            let reason = analysis
-                .quality
-                .abstain_reason
-                .as_deref()
-                .unwrap_or("Abstención: faltan features requeridas para análisis.");
-            write_abstention(
-                output,
-                reference,
-                analysis.quality.score,
-                reason,
-                analysis.quality.noise_ratio,
-            )?;
-            increment_count(summary, &class_key, CountKind::Abstained)?;
-            summary.totals.abstained += 1;
+            output.write_integrity(&reference.id, reference.class, &analysis.quality.integrity)?;
+            if analysis_is_usable(&analysis) {
+                output.write_feature(
+                    &reference.id,
+                    label_for(reference.class),
+                    &analysis.features,
+                )?;
+                output.write_class_with_noise_ratio(
+                    &reference.id,
+                    reference.class,
+                    analysis.quality.score,
+                    true,
+                    None,
+                    analysis.quality.noise_ratio,
+                )?;
+                increment_count(summary, &class_key, CountKind::Analyzed)?;
+                summary.totals.analyzed += 1;
+            } else {
+                let reason = analysis
+                    .quality
+                    .abstain_reason
+                    .as_deref()
+                    .unwrap_or("Abstención: faltan features requeridas para análisis.");
+                write_abstention(
+                    output,
+                    reference,
+                    analysis.quality.score,
+                    reason,
+                    analysis.quality.noise_ratio,
+                )?;
+                increment_count(summary, &class_key, CountKind::Abstained)?;
+                summary.totals.abstained += 1;
+            }
         }
         Err(error) => {
+            output.write_empty_integrity(&reference.id, reference.class)?;
             let reason = format!("Abstención por entrada: {error}");
             write_abstention(output, reference, 0.0, &reason, None)?;
             increment_count(summary, &class_key, CountKind::Abstained)?;

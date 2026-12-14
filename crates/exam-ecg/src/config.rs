@@ -70,6 +70,24 @@ pub struct QualityConfig {
     pub minimum_score_for_analysis: f32,
     /// Cantidad mínima de picos para considerar que existe una medida RR.
     pub minimum_r_peaks: usize,
+    /// Cantidad mínima de intervalos RR para habilitar las features.
+    /// Valor de ingeniería, no clínico.
+    pub minimum_rr_intervals: usize,
+    /// Densidad mínima de picos por segundo. Valor de ingeniería, no clínico.
+    pub minimum_peak_density_per_second: f32,
+    /// Fracción máxima de picos permitida en cualquiera de los bordes.
+    /// Valor de ingeniería, no clínico.
+    pub maximum_edge_peak_fraction: f32,
+    /// Límite inferior de coherencia RR en segundos. Valor de ingeniería, no clínico.
+    pub rr_min_seconds: f32,
+    /// Límite superior de coherencia RR en segundos. Valor de ingeniería, no clínico.
+    pub rr_max_seconds: f32,
+    /// Fracción máxima de intervalos RR fuera del rango. Valor de ingeniería, no clínico.
+    pub maximum_rr_out_of_range_fraction: f32,
+    /// Tamaño de ventana para energía localizada. Valor de ingeniería, no clínico.
+    pub local_energy_window_seconds: f32,
+    /// Razón máxima de energía local contra la mediana. Valor de ingeniería, no clínico.
+    pub maximum_local_energy_ratio: f32,
 }
 
 impl Default for QualityConfig {
@@ -78,6 +96,14 @@ impl Default for QualityConfig {
             noise_ratio_for_zero_score: 1.0,
             minimum_score_for_analysis: 0.40,
             minimum_r_peaks: 2,
+            minimum_rr_intervals: 3,
+            minimum_peak_density_per_second: 0.30,
+            maximum_edge_peak_fraction: 0.75,
+            rr_min_seconds: 0.25,
+            rr_max_seconds: 2.5,
+            maximum_rr_out_of_range_fraction: 0.5,
+            local_energy_window_seconds: 2.0,
+            maximum_local_energy_ratio: 6.0,
         }
     }
 }

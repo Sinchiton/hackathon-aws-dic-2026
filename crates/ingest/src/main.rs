@@ -1,13 +1,22 @@
 use std::{env, path::PathBuf, process::ExitCode};
 
-use vitalgraph_ingest::{extract, ExtractOptions, IngestError};
+use vitalgraph_ingest::{
+    audit, extract, select_demo, AuditOptions, DemoOptions, ExtractOptions, IngestError,
+};
 
 fn main() -> ExitCode {
     match run() {
-        Ok(summary) => {
+        Ok(Output::Summary(summary)) => {
             println!(
                 "procesados: {}, analizados: {}, abstenciones: {}",
                 summary.totals.read, summary.totals.analyzed, summary.totals.abstained
+            );
+            ExitCode::SUCCESS
+        }
+        Ok(Output::Demo(summary)) => {
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&summary).expect("resumen serializable")
             );
             ExitCode::SUCCESS
         }
@@ -18,47 +27,122 @@ fn main() -> ExitCode {
     }
 }
 
-fn run() -> Result<vitalgraph_ingest::Summary, IngestError> {
-    let mut args = env::args().skip(1);
-    if args.next().as_deref() != Some("extract") {
-        return Err(IngestError::Arguments(
-            "uso: vitalgraph-ingest extract --dir <ruta> --out <carpeta> [--limit N]".into(),
-        ));
-    }
-    let mut dir = None;
-    let mut out = None;
-    let mut limit = None;
-    while let Some(argument) = args.next() {
-        match argument.as_str() {
-            "--dir" => dir = Some(next_path(&mut args, "--dir")?),
-            "--out" => out = Some(next_path(&mut args, "--out")?),
-            "--limit" => {
-                let value = args
-                    .next()
-                    .ok_or_else(|| IngestError::Arguments("--limit requiere un entero".into()))?;
-                limit = Some(value.parse::<usize>().map_err(|_| {
-                    IngestError::Arguments("--limit requiere un entero no negativo".into())
-                })?);
-            }
-            _ => {
-                return Err(IngestError::Arguments(format!(
-                    "opción desconocida: {argument}"
-                )))
-            }
-        }
-    }
-    let dir = dir
-        .or_else(|| env::var_os("CHALLENGE2017_DIR").map(PathBuf::from))
-        .ok_or_else(|| IngestError::Arguments("falta --dir o CHALLENGE2017_DIR".into()))?;
-    let out = out.ok_or_else(|| IngestError::Arguments("falta --out".into()))?;
-    extract(&ExtractOptions { dir, out, limit })
+enum Output {
+    Summary(vitalgraph_ingest::Summary),
+    Demo(vitalgraph_ingest::DemoSummary),
 }
 
-fn next_path<I>(args: &mut I, flag: &str) -> Result<PathBuf, IngestError>
+fn run() -> Result<Output, IngestError> {
+    let mut args = env::args().skip(1);
+    match args.next().as_deref() {
+        Some("extract") => {
+            let dir = required_path(&mut args, "--dir")?;
+            let out = required_path(&mut args, "--out")?;
+            let mut limit = None;
+            while let Some(argument) = args.next() {
+                if argument == "--limit" {
+                    limit = Some(next_value(&mut args, "--limit")?.parse::<usize>().map_err(
+                        |_| IngestError::Arguments("--limit requiere un entero no negativo".into()),
+                    )?);
+                } else {
+                    return Err(IngestError::Arguments(format!(
+                        "opción desconocida: {argument}"
+                    )));
+                }
+            }
+            Ok(Output::Summary(extract(&ExtractOptions {
+                dir,
+                out,
+                limit,
+            })?))
+        }
+        Some("audit") => {
+            let dir = required_path(&mut args, "--dir")?;
+            let out = required_path(&mut args, "--out")?;
+            let split_source = required_path(&mut args, "--split-source")?;
+            let seed = optional_seed(&mut args)?;
+            Ok(Output::Summary(audit(&AuditOptions {
+                dir,
+                out,
+                split_source,
+                seed,
+            })?))
+        }
+        Some("select-demo") => {
+            let dir = required_path(&mut args, "--dir")?;
+            let out = required_path(&mut args, "--out")?;
+            let split_source = required_path(&mut args, "--split-source")?;
+            let mut model = None;
+            let mut seed = 42;
+            while let Some(argument) = args.next() {
+                match argument.as_str() {
+                    "--model" => model = Some(PathBuf::from(next_value(&mut args, "--model")?)),
+                    "--seed" => {
+                        seed = next_value(&mut args, "--seed")?.parse().map_err(|_| {
+                            IngestError::Arguments("--seed requiere un entero".into())
+                        })?
+                    }
+                    _ => {
+                        return Err(IngestError::Arguments(format!(
+                            "opción desconocida: {argument}"
+                        )))
+                    }
+                }
+            }
+            let model = model.unwrap_or_else(|| split_source.join("model").join("model.json"));
+            Ok(Output::Demo(select_demo(&DemoOptions {
+                dir,
+                out,
+                split_source,
+                model,
+                seed,
+            })?))
+        }
+        Some(command) => Err(IngestError::Arguments(format!(
+            "subcomando desconocido: {command}; use extract, audit o select-demo"
+        ))),
+        None => Err(IngestError::Arguments(
+            "falta subcomando: use extract, audit o select-demo".into(),
+        )),
+    }
+}
+
+fn required_path<I>(args: &mut I, flag: &str) -> Result<PathBuf, IngestError>
+where
+    I: Iterator<Item = String>,
+{
+    let actual = args
+        .next()
+        .ok_or_else(|| IngestError::Arguments(format!("falta {flag}")))?;
+    if actual != flag {
+        return Err(IngestError::Arguments(format!("se esperaba {flag}")));
+    }
+    Ok(PathBuf::from(next_value(args, flag)?))
+}
+
+fn next_value<I>(args: &mut I, flag: &str) -> Result<String, IngestError>
 where
     I: Iterator<Item = String>,
 {
     args.next()
-        .map(PathBuf::from)
-        .ok_or_else(|| IngestError::Arguments(format!("{flag} requiere una ruta")))
+        .ok_or_else(|| IngestError::Arguments(format!("{flag} requiere un valor")))
+}
+
+fn optional_seed<I>(args: &mut I) -> Result<u64, IngestError>
+where
+    I: Iterator<Item = String>,
+{
+    let mut seed = 42;
+    while let Some(argument) = args.next() {
+        if argument == "--seed" {
+            seed = next_value(args, "--seed")?
+                .parse()
+                .map_err(|_| IngestError::Arguments("--seed requiere un entero".into()))?;
+        } else {
+            return Err(IngestError::Arguments(format!(
+                "opción desconocida: {argument}"
+            )));
+        }
+    }
+    Ok(seed)
 }
