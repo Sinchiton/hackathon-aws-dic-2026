@@ -44,7 +44,7 @@ exigen, AFPDB sustituye el objetivo (no se suma otro modelo).
   caracteres: se bloquea el envío, nunca se trunca). Evidencia y limitaciones en
   [`docs/audit/UI_CP05_REPORT.md`](docs/audit/UI_CP05_REPORT.md).
 - **Demo en línea** [VitalGraph AI](https://d3kkbzf1u0jgp3.cloudfront.net/)
-- **Video (≤ 5 min):** _pendiente_
+- **Video demo (≤ 5 min):** [Ver en Google Drive](https://drive.google.com/file/d/1rihzbIHIOniXKKanYwgGEgZLIgIeUxD9/view?usp=sharing)
 
 ## Stack
 
