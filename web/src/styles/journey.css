@@ -85,16 +85,15 @@
 }
 
 .journey-button:hover:not(:disabled) { transform: translateY(-1px); }
-.journey-button.primary { background: var(--color-primary); color: var(--color-background); }
+.journey-button.primary { background: var(--color-primary); color: var(--color-on-primary); }
 .journey-button.primary:hover:not(:disabled) { background: var(--color-foreground); }
 .journey-button.secondary { border-color: var(--color-primary); background: transparent; color: var(--color-primary); }
-.journey-button.secondary:hover:not(:disabled) { background: var(--color-primary); color: var(--color-background); }
+.journey-button.secondary:hover:not(:disabled) { background: var(--color-primary); color: var(--color-on-primary); }
 .journey-button.tertiary { border-color: transparent; background: transparent; color: var(--color-muted); }
 .journey-button:disabled { cursor: not-allowed; opacity: 0.48; }
 .journey-button:focus-visible,
 .modality-option:focus-visible,
 .case-option:focus-visible,
-.topbar-action:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
 
 .research-notice {
   display: inline-block;
@@ -116,7 +115,7 @@
 .sample-card { display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-5); min-height: 11rem; padding: var(--space-5); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface-raised); }
 .sample-card h3 { margin: 0; font-size: 1.15rem; }
 .sample-card p { margin: var(--space-2) 0 0; color: var(--color-muted); font-size: .84rem; line-height: 1.45; }
-.sample-card .sample-id { color: var(--color-primary-soft); font-family: var(--font-data); letter-spacing: .04em; }
+.sample-card .sample-id { color: var(--color-primary-strong); font-family: var(--font-data); letter-spacing: .04em; }
 .sample-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
 .sample-actions a { color: var(--color-information); font-size: .8rem; text-underline-offset: 2px; }
 .sample-actions .journey-button { min-height: 2.35rem; padding: var(--space-2) var(--space-3); }
@@ -138,8 +137,8 @@
 .modality-option:not(:disabled):hover,
 .case-option:hover,
 .case-option.selected { border-color: var(--color-primary); background: var(--color-surface); }
-.modality-available { border-color: var(--color-primary); background: var(--color-primary); color: var(--color-background); }
-.modality-available small { color: var(--color-background); opacity: 0.78; }
+.modality-available { border-color: var(--color-primary); background: var(--color-primary); color: var(--color-on-primary); }
+.modality-available small { color: var(--color-on-primary); opacity: 0.78; }
 .modality-unavailable { position: relative; cursor: not-allowed; opacity: 0.48; }
 .modality-name { font-size: 1rem; font-weight: 700; }
 .availability-badge { width: fit-content; padding: 0.15rem var(--space-2); border: 1px solid currentColor; border-radius: 999px; font-size: 0.7rem; }
@@ -241,9 +240,7 @@
 @media (prefers-reduced-motion: reduce) {
   .journey-button,
   .modality-option,
-  .case-option,
-  .topbar-action { transition: none; }
-  .journey-button:hover:not(:disabled) { transform: none; }
+  .case-option,  .journey-button:hover:not(:disabled) { transform: none; }
   .indeterminate-indicator::after { animation: none; }
   .journey-skeleton span { animation: none; }
 }

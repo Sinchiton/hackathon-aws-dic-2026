@@ -97,7 +97,7 @@
   border: 1px solid var(--section-color);
   border-radius: var(--radius-sm);
   background: var(--section-color);
-  color: var(--color-background);
+  color: var(--color-on-primary);
   cursor: pointer;
   font-family: var(--font-data);
   font-size: 0.65rem;

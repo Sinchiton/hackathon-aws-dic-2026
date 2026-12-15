@@ -1,0 +1,176 @@
+/* AppShell: navegación lateral compacta, cabecera fina y contenido fluido. */
+.shell {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.shell.is-collapsed { grid-template-columns: 64px minmax(0, 1fr); }
+
+.side {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  height: 100vh;
+  height: 100dvh;
+  min-width: 0;
+  padding: var(--space-5) var(--space-3);
+  border-right: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  color: var(--color-foreground);
+  text-decoration: none;
+}
+
+.brand:hover { color: var(--color-primary); }
+.brand strong { font-size: 1.05rem; letter-spacing: -0.02em; }
+
+.brand-mark {
+  display: grid;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-md);
+  color: var(--color-primary);
+  font-weight: 800;
+}
+
+.side-nav { display: grid; gap: var(--space-1); }
+
+.nav-link,
+.side-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  min-height: 40px;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-muted);
+  font-size: 0.9rem;
+  text-align: left;
+  text-decoration: none;
+}
+
+.nav-link:hover,
+.side-toggle:hover { background: var(--color-surface-secondary); color: var(--color-foreground); }
+.nav-link[aria-current='page'] { background: var(--color-primary-soft); color: var(--color-primary-strong); font-weight: 650; }
+
+.nav-icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.side-toggle { margin-top: auto; }
+.side-foot { margin: 0; padding-top: var(--space-3); border-top: 1px solid var(--color-border); color: var(--color-muted); font-size: 0.75rem; }
+
+.shell.is-collapsed .nav-label { display: none; }
+.shell.is-collapsed .nav-link,
+.shell.is-collapsed .side-toggle,
+.shell.is-collapsed .brand { justify-content: center; }
+.shell.is-collapsed .nav-link,
+.shell.is-collapsed .side-toggle { padding-inline: 0; }
+
+.app { min-width: 0; }
+
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 56px;
+  padding: var(--space-2) clamp(var(--space-4), 3vw, var(--space-6));
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  color: var(--color-muted);
+  font-size: 0.8125rem;
+}
+
+.crumbs a { color: var(--color-muted); text-decoration: none; }
+.crumbs a:hover { color: var(--color-primary); }
+.crumbs [aria-current='page'] { color: var(--color-foreground); font-weight: 600; }
+
+.topbar-action {
+  flex: none;
+  min-height: 36px;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-sm);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-size: 0.875rem;
+  font-weight: 650;
+  transition: background-color var(--motion-fast) ease;
+}
+
+.topbar-action:hover { background: var(--color-primary-strong); }
+
+main {
+  width: min(100%, 1680px);
+  min-width: 0;
+  margin: 0 auto;
+  padding: var(--space-5) clamp(var(--space-4), 3vw, var(--space-6)) var(--space-8);
+}
+
+/* Riel de iconos en pantallas medianas. */
+@media (max-width: 1249px) {
+  .shell,
+  .shell.is-collapsed { grid-template-columns: 64px minmax(0, 1fr); }
+  .nav-label,
+  .side-toggle { display: none; }
+  .nav-link,
+  .brand { justify-content: center; }
+  .nav-link { padding-inline: 0; }
+}
+
+/* En móvil la navegación pasa a una barra horizontal superior. */
+@media (max-width: 599px) {
+  .shell,
+  .shell.is-collapsed { display: block; }
+  .side {
+    position: static;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-3);
+    height: auto;
+    padding: var(--space-2) var(--space-3);
+    border-right: 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+  .side-nav { display: flex; flex-wrap: wrap; margin-left: auto; }
+  .side-foot { display: none; }
+  .top { position: static; min-height: 48px; }
+  .crumbs { flex: 1; font-size: 0.75rem; }
+  .topbar-action { padding-inline: var(--space-3); }
+}
