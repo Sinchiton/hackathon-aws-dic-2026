@@ -58,6 +58,12 @@ async function scenarios(page, vp) {
 
   await run('home', async n => { await page.goto(`${BASE}/#/`); await page.waitForTimeout(500); await check(page, n, tag); await shot(page, `${n}-${tag}`) })
   await run('intake', async n => { await page.goto(`${BASE}/#/nuevo`); await page.waitForTimeout(600); await check(page, n, tag); await shot(page, `${n}-${tag}`) })
+  await run('validating', async n => {
+    await page.goto(`${BASE}/#/nuevo`); await page.waitForTimeout(500)
+    await page.locator('.case-table button').first().click({ timeout: 3000 })
+    await page.waitForSelector('#validation-title', { timeout: 8000 }); await page.waitForTimeout(300)
+    await check(page, n, tag); await shot(page, `${n}-${tag}`)
+  })
   await run('processing', async n => {
     await page.route('**/api/cases/**', async route => { await new Promise(r => setTimeout(r, 2500)); await route.continue() })
     await page.goto(`${BASE}/#/caso/case-af-clean-1`); await page.waitForTimeout(500)

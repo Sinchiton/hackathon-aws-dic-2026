@@ -136,8 +136,8 @@ export function FocusOverview({ signal, range, samplingHz, onRangeChange }: {
       <rect className="focus-handle-hit focus-handle-start" x={windowX - 12} y={PLOT_TOP} width="24" height={PLOT_BOTTOM - PLOT_TOP} onPointerDown={event => beginDrag(event, 'resize-start')} />
       <rect className="focus-handle-hit focus-handle-end" x={windowX + windowWidth - 12} y={PLOT_TOP} width="24" height={PLOT_BOTTOM - PLOT_TOP} onPointerDown={event => beginDrag(event, 'resize-end')} />
       <rect className="focus-handle-visual" x={windowX - 1} y={PLOT_TOP + 11} width="2" height={PLOT_BOTTOM - PLOT_TOP - 22} /><rect className="focus-handle-visual" x={windowX + windowWidth - 1} y={PLOT_TOP + 11} width="2" height={PLOT_BOTTOM - PLOT_TOP - 22} />
-      <text className="focus-window-label" x={windowX + windowWidth / 2} y={PLOT_TOP - 2} textAnchor="middle">{rangeText}</text>
     </svg>
+    <p className="focus-range-label" aria-hidden="true">Ventana: {rangeText}</p>
     <div className="focus-timeline" aria-hidden="true">{markers.map(marker => <span key={marker} style={{ left: `${maximumSample ? marker / duration * 100 : 0}%` }}>{marker.toFixed(0)} s</span>)}</div>
     <div className="focus-shortcuts" aria-label="Duración de la ventana de foco">
       {[2, 4, 8].map(seconds => <button type="button" key={seconds} disabled={seconds > duration} onClick={() => scheduleRange(focusShortcutRange(rangeRef.current, seconds, signal.length, samplingHz))}>{seconds} s</button>)}

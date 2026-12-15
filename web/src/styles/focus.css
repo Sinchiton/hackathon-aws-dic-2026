@@ -60,12 +60,7 @@
   vector-effect: non-scaling-stroke;
 }
 
-.focus-window-label {
-  fill: var(--color-foreground);
-  font-family: var(--font-mono);
-  font-size: 15px;
-  pointer-events: none;
-}
+.focus-range-label { margin: var(--space-1) 0 0; color: var(--color-foreground); font-family: var(--font-mono); font-size: 0.75rem; text-align: right; }
 
 .focus-window:active {
   cursor: grabbing;
