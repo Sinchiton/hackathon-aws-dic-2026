@@ -11,7 +11,7 @@ test.describe('Subida real contra la API (modo catálogo)', () => {
     await page.goto('/#/nuevo')
     await page.locator('input[type=file]').setInputFiles([sample('A07042', 'hea'), sample('A07042', 'mat')])
     await page.getByRole('button', { name: 'Analizar examen' }).click()
-    await expect(page.getByRole('heading', { name: 'Patrón compatible con FA señalado' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Patrón compatible con fibrilación auricular señalado' })).toBeVisible()
     await expect(page.locator('#case-select')).toHaveValue(/upload-/)
   })
 
@@ -19,7 +19,7 @@ test.describe('Subida real contra la API (modo catálogo)', () => {
     await page.goto('/#/nuevo')
     await page.locator('input[type=file]').setInputFiles([sample('A03081', 'hea'), sample('A03081', 'mat')])
     await page.getByRole('button', { name: 'Analizar examen' }).click()
-    await expect(page.getByRole('heading', { name: 'Calidad de señal insuficiente: sin conclusión' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Examen no concluyente' })).toBeVisible()
   })
 
   test('un par alterado no está en el catálogo y se rechaza con mensaje claro', async ({ page }) => {
