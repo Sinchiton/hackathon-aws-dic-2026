@@ -1,8 +1,8 @@
-.copilot-panel { padding: var(--space-4); }
+.copilot-panel { min-width: 0; padding: var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); }
 .copilot-panel .section-heading p { margin: var(--space-1) 0 0; color: var(--color-muted); font-size: 0.82rem; line-height: 1.45; }
 .copilot-suggestions { display: grid; gap: var(--space-2); margin-top: var(--space-4); }
 .copilot-suggestions p { margin: 0; color: var(--color-muted); font-size: 0.85rem; }
-.copilot-suggestions button { padding: var(--space-2) var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: transparent; color: var(--color-foreground); text-align: left; font-size: 0.85rem; line-height: 1.35; }
+.copilot-suggestions button { padding: var(--space-2) var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: transparent; color: var(--color-foreground); text-align: left; font-size: 0.85rem; line-height: 1.35; overflow-wrap: anywhere; }
 .copilot-suggestions button:hover { border-color: var(--color-primary); }
 .copilot-skeleton { display: grid; gap: var(--space-2); margin: var(--space-4) 0; }
 .copilot-skeleton span { display: block; height: 0.8rem; border-radius: var(--radius-sm); background: var(--color-border); animation: copilot-pulse 1.2s ease-in-out infinite alternate; }
@@ -23,11 +23,11 @@
 .copilot-form textarea:focus { border-color: var(--color-primary); outline: 2px solid color-mix(in srgb, var(--color-primary) 32%, transparent); outline-offset: 1px; }
 .copilot-form-footer { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin-top: var(--space-2); color: var(--color-muted); font-family: var(--font-mono); font-size: 0.75rem; }
 .copilot-thread { color: var(--color-foreground); }
-.copilot-thread-log { display: grid; gap: var(--space-4); max-height: min(34rem, 58vh); margin-top: var(--space-4); padding-right: var(--space-1); overflow-y: auto; scroll-behavior: smooth; }
+.copilot-thread-log { display: grid; gap: var(--space-4); margin-top: var(--space-4); padding-right: var(--space-1); scroll-behavior: smooth; }
 .copilot-focus { display: grid; gap: var(--space-1); margin-top: var(--space-4); padding: var(--space-3); border: 1px solid var(--color-border); border-left: 2px solid var(--color-primary); background: color-mix(in srgb, var(--color-surface) 70%, transparent); font-family: var(--font-data, var(--font-sans)); }
 .copilot-focus span, .copilot-focus small { color: var(--color-muted); font-size: 0.75rem; }
 .copilot-focus strong { font-size: 0.88rem; font-weight: 600; line-height: 1.4; }
-.copilot-message { display: grid; gap: var(--space-1); max-width: 94%; }
+.copilot-message { display: grid; gap: var(--space-1); min-width: 0; max-width: 94%; }
 .copilot-message-user { justify-self: end; justify-items: end; }
 .copilot-message-label { color: var(--color-muted); font-size: 0.72rem; letter-spacing: 0.02em; }
 .copilot-message-context { color: var(--color-muted); font-family: var(--font-data, var(--font-sans)); font-size: 0.74rem; line-height: 1.35; }

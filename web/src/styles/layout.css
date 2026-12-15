@@ -170,9 +170,10 @@ summary {
 
 .workspace {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 380px);
   gap: var(--space-4);
   align-items: start;
+  min-width: 0;
 }
 
 .primary-column,
@@ -185,6 +186,7 @@ summary {
 
 .inspector-column {
   align-self: start;
+  min-height: 0;
 }
 
 .app-footer {
@@ -196,8 +198,12 @@ summary {
 
 @media (max-width: 1099px) {
   .workspace {
-    grid-template-columns: minmax(0, 1fr) minmax(280px, 320px);
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 340px);
   }
+}
+
+@media (min-width: 900px) {
+  .inspector-column { max-height: calc(100vh - 7rem); overflow-y: auto; }
 }
 
 @media (max-width: 899px) {
@@ -212,6 +218,8 @@ summary {
 
   .inspector-column {
     align-self: stretch;
+    max-height: none;
+    overflow: visible;
   }
 }
 
