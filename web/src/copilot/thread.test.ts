@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { copilotSuggestions } from './copilotSuggestions'
-import { initialThreadState, sectionQuestionPrefix, threadReducer } from './useCopilotThread'
+import { initialThreadState, rememberThread, restoreThread, sectionQuestionPrefix, threadReducer } from './useCopilotThread'
 import { FIXTURES } from '../fixtures'
 
 describe('hilo del copiloto', () => {
@@ -11,6 +11,13 @@ describe('hilo del copiloto', () => {
     const answered = threadReducer(asking, { type: 'success', message: assistant })
     expect(answered.messages).toEqual([user, assistant])
     expect(answered.pending).toBe(false)
+  })
+
+  it('conserva el hilo por análisis y no lo mezcla con otro', () => {
+    const user = { id: 'u1', role: 'user' as const, text: 'hola' }
+    rememberThread('caso-a', { messages: [user], pending: true })
+    expect(restoreThread('caso-a')).toEqual({ messages: [user], pending: false })
+    expect(restoreThread('caso-b')).toEqual(initialThreadState)
   })
 
   it('cambia las sugerencias al anclar una evidencia', () => {

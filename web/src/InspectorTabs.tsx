@@ -55,7 +55,7 @@ export function InspectorTabs({ data, selected, section, onLocate, capabilities 
         onClick={() => setActiveTab(tab)} onKeyDown={handleTabKeyDown}
       >{INSPECTOR_TAB_LABELS[tab]}{tab === 'findings' && <span className="tab-count">{data.evidence.length}</span>}{tab === 'literature' && <span className="tab-count">{data.sources.length}</span>}</button>)}
     </div>
-    <div className="inspector-panel panel-swap" key={`${activeTab}-${inspectorPanelKey(section, selected)}`} id={panelId} role="tabpanel" aria-labelledby={`${tabBaseId}-tab-${activeTab}`} tabIndex={0}>
+    <div className="inspector-panel panel-swap" key={activeTab === 'copilot' ? 'copilot' : `${activeTab}-${inspectorPanelKey(section, selected)}`} id={panelId} role="tabpanel" aria-labelledby={`${tabBaseId}-tab-${activeTab}`} tabIndex={0}>
       {activeTab === 'findings' && <>
         <section className="selected-evidence-panel" aria-live="polite">
           {selected
@@ -67,7 +67,7 @@ export function InspectorTabs({ data, selected, section, onLocate, capabilities 
         <EvidenceInspector fixture={data} onLocate={onLocate} onViewSource={viewSource} />
       </>}
       {activeTab === 'literature' && <ClinicalSources data={data} highlightedSourceId={highlightedSourceId} />}
-      {activeTab === 'copilot' && <CopilotPanel data={data} focus={selected} sectionContext={section ? formatSectionContext(section) : undefined} onLocate={onLocate} onViewSource={viewSource} enabled={capabilities.chat} />}
+      {activeTab === 'copilot' && <CopilotPanel key={data.id} data={data} focus={selected} sectionContext={section ? formatSectionContext(section) : undefined} onLocate={onLocate} onViewSource={viewSource} enabled={capabilities.chat} />}
     </div>
   </section>
 }
