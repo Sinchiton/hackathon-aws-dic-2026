@@ -1,5 +1,6 @@
 import type { ChatResponse } from '../api/client'
 import type { CaseData, EvidenceItem } from '../types'
+import { evidenceChipLabel, sourceChipLabel } from './referenceLabels'
 import { evidenceById, validCopilotIds } from './validation'
 import type { ThreadMessage } from './useCopilotThread'
 
@@ -20,8 +21,8 @@ function AssistantMessage({ response, data, onLocate, onViewSource }: {
     <span className="copilot-origin answer-origin">Amazon Bedrock</span>
     <p>{response.answer}</p>
     {(ids.evidence.length > 0 || ids.sources.length > 0) && <div className="copilot-chips" aria-label="Referencias de la respuesta">
-      {ids.evidence.map(id => { const item = evidenceById(data.evidence, id); return item && <button type="button" key={`evidence-${id}`} onClick={() => onLocate(item)}>Evidencia {id}</button> })}
-      {ids.sources.map(id => <button type="button" key={`source-${id}`} onClick={() => onViewSource(id)}>Fuente {id}</button>)}
+      {ids.evidence.map(id => { const item = evidenceById(data.evidence, id); return item && <button type="button" key={`evidence-${id}`} onClick={() => onLocate(item)} aria-label={`Ubicar evidencia: ${evidenceChipLabel(item, data)}`}>{evidenceChipLabel(item, data)}</button> })}
+      {ids.sources.map(id => <button type="button" key={`source-${id}`} onClick={() => onViewSource(id)}>{sourceChipLabel(id, data)}</button>)}
     </div>}
     {action && ((action.type === 'focus_evidence' && actionItem) || action.type === 'open_source') && <button
       type="button" className="journey-button secondary copilot-action"
