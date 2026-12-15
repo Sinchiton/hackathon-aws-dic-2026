@@ -59,12 +59,12 @@ export function useViewport(signal: number[], samplingHz: number) {
 
   const zoom = useCallback((factor: number) => {
     const current = rangeRef.current
-    setRange(zoomRange(current, factor, (current.start + current.end) / 2, signal.length))
-  }, [signal.length])
+    scheduleRange(zoomRange(current, factor, (current.start + current.end) / 2, signal.length))
+  }, [scheduleRange, signal.length])
 
   const pan = useCallback((delta: number) => {
-    setRange(panRange(rangeRef.current, delta, signal.length))
-  }, [signal.length])
+    scheduleRange(panRange(rangeRef.current, delta, signal.length))
+  }, [scheduleRange, signal.length])
 
   useEffect(() => {
     const next = { start: 0, end: Math.max(0, signal.length - 1) }

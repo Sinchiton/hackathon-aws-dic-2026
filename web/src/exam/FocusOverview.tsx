@@ -87,9 +87,17 @@ export function FocusOverview({ signal, range, samplingHz, onRangeChange }: {
     const lower = overview.slice().reverse().map((bucket, reverseIndex) => `${sampleToX((overview.length - 1 - reverseIndex) * maximumSample / Math.max(1, overview.length - 1))},${y(bucket.min)}`)
     return `M${upper.join(' L')} L${lower.join(' L')} Z`
   }, [bounds, maximumSample, overview])
+  const tracePath = useMemo(() => {
+    if (!overview.length) return ''
+    const y = (value: number) => PLOT_BOTTOM - ((value - bounds.min) / (bounds.max - bounds.min || 1)) * (PLOT_BOTTOM - PLOT_TOP)
+    return overview.map((bucket, index) => {
+      const sample = index * maximumSample / Math.max(1, overview.length - 1)
+      return `${index === 0 ? 'M' : 'L'}${sampleToX(sample)},${y((bucket.min + bucket.max) / 2)}`
+    }).join(' ')
+  }, [bounds, maximumSample, overview])
   const windowX = sampleToX(range.start)
   const windowWidth = Math.max(2, sampleToX(range.end) - windowX)
-  const rangeText = `desde ${(range.start / Math.max(1, samplingHz)).toFixed(2)} s hasta ${(range.end / Math.max(1, samplingHz)).toFixed(2)} s`
+  const rangeText = `${(range.start / Math.max(1, samplingHz)).toFixed(2)} – ${(range.end / Math.max(1, samplingHz)).toFixed(2)} s`
   const markerStep = Math.max(1, Math.ceil(duration / 4))
   const markers = Array.from({ length: Math.floor(duration / markerStep) + 1 }, (_, index) => Math.min(duration, index * markerStep))
   if (markers[markers.length - 1] < duration) markers.push(duration)
@@ -121,11 +129,14 @@ export function FocusOverview({ signal, range, samplingHz, onRangeChange }: {
   return <div className="focus-overview" ref={containerRef}>
     <svg viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`} role="group" aria-label="Vista general del registro ECG" onPointerMove={onPointerMove} onPointerUp={stopDrag} onPointerCancel={stopDrag}>
       <rect className="overview-hit-area" x={PLOT_LEFT} y={PLOT_TOP} width={PLOT_RIGHT - PLOT_LEFT} height={PLOT_BOTTOM - PLOT_TOP} onPointerDown={event => centerWindowAt(sampleForClientX(event.clientX, event.currentTarget.ownerSVGElement!))} />
-      <path className="overview-envelope" d={path} aria-hidden="true" /><line className="overview-axis" x1={PLOT_LEFT} x2={PLOT_RIGHT} y1={PLOT_BOTTOM} y2={PLOT_BOTTOM} />
+      <path className="overview-envelope" d={path} aria-hidden="true" />
+      <path className="overview-trace" d={tracePath} aria-hidden="true" />
+      <line className="overview-axis" x1={PLOT_LEFT} x2={PLOT_RIGHT} y1={PLOT_BOTTOM} y2={PLOT_BOTTOM} />
       <rect className="focus-window" x={windowX} y={PLOT_TOP} width={windowWidth} height={PLOT_BOTTOM - PLOT_TOP} role="slider" tabIndex={0} aria-label="Ventana de foco del detalle" aria-valuemin={0} aria-valuemax={maximumSample} aria-valuenow={Math.round((range.start + range.end) / 2)} aria-valuetext={rangeText} onPointerDown={event => beginDrag(event, 'pan')} onKeyDown={onWindowKeyDown} />
       <rect className="focus-handle-hit focus-handle-start" x={windowX - 12} y={PLOT_TOP} width="24" height={PLOT_BOTTOM - PLOT_TOP} onPointerDown={event => beginDrag(event, 'resize-start')} />
       <rect className="focus-handle-hit focus-handle-end" x={windowX + windowWidth - 12} y={PLOT_TOP} width="24" height={PLOT_BOTTOM - PLOT_TOP} onPointerDown={event => beginDrag(event, 'resize-end')} />
       <rect className="focus-handle-visual" x={windowX - 1} y={PLOT_TOP + 11} width="2" height={PLOT_BOTTOM - PLOT_TOP - 22} /><rect className="focus-handle-visual" x={windowX + windowWidth - 1} y={PLOT_TOP + 11} width="2" height={PLOT_BOTTOM - PLOT_TOP - 22} />
+      <text className="focus-window-label" x={windowX + windowWidth / 2} y={PLOT_TOP - 2} textAnchor="middle">{rangeText}</text>
     </svg>
     <div className="focus-timeline" aria-hidden="true">{markers.map(marker => <span key={marker} style={{ left: `${maximumSample ? marker / duration * 100 : 0}%` }}>{marker.toFixed(0)} s</span>)}</div>
     <div className="focus-shortcuts" aria-label="Duración de la ventana de foco">
