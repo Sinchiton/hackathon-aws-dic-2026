@@ -21,7 +21,7 @@ Estado de coordinación CP05. El esquema acordado en VISCA §5 se transcribe aqu
 - `conversation_token` nulo inicia una conversación. Para continuar, reenviar el token de la última respuesta junto con el token del mismo análisis. El cliente no envía mensajes anteriores ni define los roles.
 - `question` admite hasta 2.000 caracteres Unicode con el límite inicial. El servidor devuelve un error si lo supera. `explain_level` acepta `professional` o `plain`.
 - `focus_evidence_id` admite `null` o un ID perteneciente al análisis firmado.
-- El esquema compartido reserva `focus_interval` para un número o `null`. El valor numérico queda pendiente de confirmar con Sinchi. Usar `null` para la integración inicial. El contrato publicado actualmente en producción no acepta este campo.
+- El esquema compartido reserva `focus_interval` para un número o `null`. El candidato devuelve HTTP 400 para valores numéricos hasta acordar la colección, la base del índice, las ventanas de respaldo y el ID de la acción. Usar `null` para la integración inicial. El contrato publicado actualmente en producción no acepta este campo.
 
 ## Respuesta HTTP 200
 
@@ -44,6 +44,7 @@ Estado de coordinación CP05. El esquema acordado en VISCA §5 se transcribe aqu
 
 - `origin` admite `bedrock` y `deterministic`. Este último identifica una respuesta producida por código sin generación de Bedrock. `status` admite `ok`, `abstained` y `refused`. El estado del análisis y su abstención conservan la autoridad.
 - Las acciones tienen forma `{ "type": "...", "id": "..." }`. El catálogo de tipos es `focus_evidence`, `focus_interval`, `open_source`, `show_measurements`, `show_limitations` y `clear_selection`. El servidor puede devolver un subconjunto o `[]`. La acción de intervalo queda sujeta a la coordinación del selector.
+- `show_measurements`, `show_limitations` y `clear_selection` llevan `id: ""`. En v2, las referencias y `open_source` exigen un ID del catálogo firmado vinculado a al menos una evidencia del análisis.
 - Los IDs de evidencia y fuente se comprueban contra el análisis firmado. Los localizadores y los valores autorizados proceden de la API. El score del modelo es una magnitud sin calibración clínica.
 - El ejemplo de uso incluye ceros ilustrativos. Los contadores de Bedrock se obtienen de Converse cuando están disponibles.
 

@@ -54,17 +54,22 @@ mod tests {
         Source {
             id: "src-1".into(),
             title: "Synthetic source".into(),
+            kind: None,
             url: "https://example.invalid/source".into(),
+            doi: None,
             year: 2026,
+            venue: None,
             section: "methods".into(),
             review_status: "reviewed".into(),
             license_reuse_status: "synthetic".into(),
+            reuse: None,
         }
     }
 
     fn evidence(source_ids: Vec<&str>) -> EvidenceItem {
         EvidenceItem {
             id: "ev-1".into(),
+            scope: None,
             observation_id: None,
             locator: None,
             claim: "synthetic claim".into(),

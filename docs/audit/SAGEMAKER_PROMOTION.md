@@ -13,12 +13,15 @@ El SHA-256 de `model.json` es `5a084f95325f2d9c034e971bceb63e132e53db43a020ece8b
 
 El stack usa una clave S3 específica del job. La Lambda verifica el SHA-256 de los bytes antes de anunciar el ARN en `model_provenance` para salud, casos y análisis de catálogo. La ficha del modelo muestra esa procedencia cuando la API la declara.
 
-## Verificación en producción
+## Verificación de la promoción original
 
 - [VitalGraph AI](https://d3kkbzf1u0jgp3.cloudfront.net/) conserva la misma URL. El stack `vitalgraph` está en `UPDATE_COMPLETE`.
 - Versión del artefacto promovido en S3: `KttmwCu2182mPnVn59LlCVlYDrty94jk`. Versión anterior respaldada: `nTZTaToIcS6uRLb4kktCX.OE0BpUBtVB`.
 - Los diez casos ECG y los cinco pares del catálogo respondieron HTTP 200. A07042 señaló un patrón compatible con FA, A03081 se abstuvo y el par alterado devolvió `422 not_in_catalog`.
 - Se verificaron los buckets privados, HTTPS, las cabeceras de seguridad y los límites de API Gateway de 2/4 para la API y 1/1 para chat. Bedrock sigue desactivado.
+
+La publicación posterior habilitó Nova Lite. CP05 comprobó que `/api/health` conserva el ARN y SHA-256 de r007.
+[Despliegue vigente](DEPLOYS.md) · [Auditoría CP05](CP05_BACKEND_AUDIT.md).
 
 ## Rollback
 

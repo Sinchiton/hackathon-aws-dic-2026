@@ -10,9 +10,22 @@ pub enum Direction {
     Uncertain,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum EvidenceScope {
+    Local,
+    Global,
+    Temporal,
+    Quality,
+    Predictive,
+    Scientific,
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct EvidenceItem {
     pub id: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub scope: Option<EvidenceScope>,
     pub observation_id: Option<String>,
     pub locator: Option<Locator>,
     pub claim: String,
@@ -33,6 +46,7 @@ mod tests {
         for direction in [Direction::Support, Direction::Against, Direction::Uncertain] {
             let value = EvidenceItem {
                 id: "ev-1".into(),
+                scope: Some(super::EvidenceScope::Local),
                 observation_id: Some("obs-1".into()),
                 locator: Some(Locator::Text { start: 0, end: 10 }),
                 claim: "synthetic fixture claim".into(),

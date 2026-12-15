@@ -1,7 +1,8 @@
 # Entrenamiento en SageMaker: procedimiento y criterios de aceptación
 
-Estado (14-dic-2026): **el job de SageMaker todavía no se lanzó.** Este documento fija qué se entrena, con qué insumos y cuándo un resultado se acepta.
-La UI y el video dicen "entrenamiento local" hasta que exista un job real con ARN registrado en `COSTS.md`.
+Estado (14-dic-2026): el job r007 de SageMaker completó 38 s en una instancia de CPU. La API pública
+conserva su ARN y el SHA-256 del artefacto promovido. Este documento conserva el procedimiento original.
+CP05 no reentrenó el modelo. [Promoción de r007](SAGEMAKER_PROMOTION.md) · [Auditoría CP05](CP05_BACKEND_AUDIT.md).
 
 ## Qué se entrena y por qué con estos insumos
 
@@ -19,7 +20,7 @@ Resultado en Windows: `model.json` idéntico campo por campo a `artifacts/model.
 Lee el canal `SM_CHANNEL_TRAIN` (o `/opt/ml/input/data/train`), busca el CSV y toma `classes.csv` **del mismo directorio**; escribe en `SM_MODEL_DIR` (`model.json` y `metrics.json`). Debe ir con `--data-provenance challenge2017_public --target atrial_fibrillation`.
 Los dos CSV van juntos en el canal `train`. El trainer es determinista (RNG propio con semilla, sin hilos ni `HashMap`).
 
-## Job permitido
+## Configuración del job original
 
 Uno solo: 1× `ml.m5.xlarge`, `MaxRuntimeInSeconds` 900, sin endpoint, alarma de presupuesto activa **antes** de lanzarlo. Costo esperado: centavos (`COSTS.md`).
 

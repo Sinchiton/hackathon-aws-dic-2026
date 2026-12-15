@@ -19,3 +19,5 @@ bajo demanda. Se conservan los buckets, el repositorio ECR de entrenamiento y lo
 El chat usa Nova Lite bajo demanda con un máximo de 400 tokens de salida y throttling best effort de 1 petición/s.
 Los cargos por uso pueden incluir peticiones, duración, transferencia, ingesta de logs y tokens. El almacenamiento de S3,
 ECR y logs puede seguir generando costes mientras se conserven. [Handoff de costes](../handoff/UI_BEDROCK_DEPLOY.md#costes-del-stack-previsto).
+
+CP05 sigue en el worktree de backend. La publicación registrada arriba sigue vigente. Antes de actualizar el mismo stack quedan el acuerdo del selector y el smoke conjunto con Sinchi. [Auditoría CP05](CP05_BACKEND_AUDIT.md).

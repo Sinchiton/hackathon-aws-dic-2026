@@ -163,7 +163,10 @@ fn template_narrator_uses_only_report_facts() {
         )
         .expect("narrator fixture");
     let text = TemplateNarrator.narrate(&report);
-    assert!(text.contains("case-narrated"));
+    let prediction = report.prediction.as_ref().expect("measured prediction");
+    assert!(text.contains(&format!("{:.4}", prediction.score)));
+    assert!(!text.contains("case-narrated"));
+    assert!(!text.contains("RawScore"));
     assert!(text.contains("no calibrado"));
     assert!(text.contains("no es un diagnóstico"));
     assert!(!text.contains("No detectado no equivale a sano"));

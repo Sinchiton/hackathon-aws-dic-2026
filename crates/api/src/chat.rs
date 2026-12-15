@@ -2,34 +2,38 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use lambda_http::{Body, Request, Response};
 use vitalgraph_aws_adapter::ChatModel;
 
-use crate::http::generic_response;
 use crate::response::CaseResponse;
-use crate::state::AppState;
 
 #[path = "chat_answer.rs"]
 mod answer;
+#[path = "chat_context.rs"]
+mod context;
+#[path = "chat_conversation.rs"]
+mod conversation;
+#[path = "chat_endpoint.rs"]
+mod endpoint;
 #[path = "chat_limits.rs"]
 mod limits;
 #[path = "chat_protocol.rs"]
 mod protocol;
 #[path = "token.rs"]
 mod token;
+#[path = "chat_v2.rs"]
+mod v2;
+
+pub(crate) use endpoint::handle;
 
 #[cfg(test)]
 #[path = "chat_tests.rs"]
 mod tests;
 
 pub(crate) const TIMEOUT: Duration = Duration::from_secs(12);
-const MAX_BODY_BYTES: usize = token::MAX_TOKEN_BYTES + 4 * 1024;
-const MODEL_CALL_TIMEOUT: Duration = Duration::from_secs(10);
 const SIGNING_KEY_ENV: &str = "VITALGRAPH_SIGNING_KEY";
 const MODEL_ID_ENV: &str = "BEDROCK_MODEL_ID";
 const MAX_SIGNING_KEY_BYTES: usize = 32;
 const DEFAULT_MAX_TOKENS: u32 = 400;
-const MAX_FOCUS_EVIDENCE_ID_CHARS: usize = 64;
 
 #[derive(Clone)]
 pub(crate) struct ChatSettings {
@@ -127,98 +131,6 @@ pub(crate) fn issue_token(settings: &ChatSettings, response: &CaseResponse) -> O
     token::issue(settings.signing_key.as_deref()?, response)
 }
 
-pub(crate) async fn handle(request: Request, state: Arc<AppState>) -> Response<Body> {
-    if !is_json_content_type(request.headers().get("content-type")) {
-        return generic_response(415, "unsupported_media_type");
-    }
-    let body = match body_bytes(request.body()) {
-        Some(body) if body.len() <= MAX_BODY_BYTES => body,
-        Some(_) => return generic_response(413, "payload_too_large"),
-        None => return generic_response(400, "invalid_request"),
-    };
-    let request: protocol::ChatRequestBody = match serde_json::from_slice(&body) {
-        Ok(request) => request,
-        Err(_) => return generic_response(400, "invalid_request"),
-    };
-    let question = request.question.trim();
-    if question.is_empty() || question.chars().count() > 300 {
-        return generic_response(400, "invalid_request");
-    }
-    let Some(key) = state.chat.signing_key.as_deref() else {
-        return unavailable();
-    };
-    let verified = match token::verify(&request.analysis_token, key, unix_now()) {
-        Ok(token) => token,
-        Err(_) => return generic_response(401, "invalid_token"),
-    };
-    if request.focus_evidence_id.as_deref().is_some_and(|id| {
-        id.chars().count() > MAX_FOCUS_EVIDENCE_ID_CHARS
-            || !verified
-                .payload
-                .facts
-                .evidence
-                .iter()
-                .any(|fact| fact.id == id)
-    }) {
-        return generic_response(400, "invalid_request");
-    }
-    if !state.chat.enabled() || !state.chat.limiter.try_acquire() {
-        return if state.chat.enabled() {
-            generic_response(429, "throttled")
-        } else {
-            unavailable()
-        };
-    }
-    let Some(model) = state.chat.model.clone() else {
-        return unavailable();
-    };
-    let prompt = protocol::prompt_for(
-        &verified.payload.facts,
-        question,
-        request.focus_evidence_id.as_deref(),
-        state.chat.max_tokens,
-    );
-    let result = tokio::time::timeout(
-        MODEL_CALL_TIMEOUT,
-        tokio::task::spawn_blocking(move || model.complete(&prompt)),
-    )
-    .await;
-    let raw = match result {
-        Ok(Ok(Ok(raw))) => raw,
-        _ => return unavailable(),
-    };
-    let parsed = answer::extract_json_object(&raw)
-        .and_then(|json| serde_json::from_str::<protocol::ModelAnswer>(json).ok());
-    let Some(answer) = parsed else {
-        return unavailable();
-    };
-    match answer::validate(answer, &verified.payload.facts) {
-        Some(response) => crate::http::json_response(200, &response),
-        None => unavailable(),
-    }
-}
-
-fn is_json_content_type(value: Option<&lambda_http::http::HeaderValue>) -> bool {
-    value
-        .and_then(|value| value.to_str().ok())
-        .and_then(|value| value.split(';').next())
-        .map(str::trim)
-        == Some("application/json")
-}
-
-fn body_bytes(body: &Body) -> Option<Vec<u8>> {
-    match body {
-        Body::Empty => Some(Vec::new()),
-        Body::Text(text) => Some(text.as_bytes().to_vec()),
-        Body::Binary(bytes) => Some(bytes.clone()),
-        _ => None,
-    }
-}
-
-fn unavailable() -> Response<Body> {
-    generic_response(503, "chat_unavailable")
-}
-
 fn unix_now() -> u64 {
     use std::time::{SystemTime, UNIX_EPOCH};
     SystemTime::now()
@@ -230,3 +142,7 @@ fn unix_now() -> u64 {
 #[cfg(test)]
 #[path = "chat_token_tests.rs"]
 mod token_tests;
+
+#[cfg(test)]
+#[path = "chat_v2_tests.rs"]
+mod v2_tests;
