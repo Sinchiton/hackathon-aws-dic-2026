@@ -1,12 +1,12 @@
 # Handoff: rediseño de UI + chat anclado (para quien despliega)
 
-Estado: todo en `develop` (sin push al momento de escribir). **No desplegado.** Bedrock real **no se probó**:
+Estado: todo en `develop` y pusheado (incluye CP UI-04, ver `docs/audit/UI_CP04_REPORT.md`). **No desplegado.** Bedrock real **no se probó**:
 el chat se verificó solo con el cliente falso (27 tests de `vitalgraph-api`) y la UI con la API de producción en solo lectura.
 
 ## Qué cambió
 
-- Web: paleta sobria (`web/src/styles/tokens.css`), fuentes OFL auto-hospedadas
-  (`web/src/assets/fonts/`, licencias en `licenses/`), visor ECG con barra de 24 tramos, panel de tramo,
+- Web (CP UI-04, Clinical Light): paleta clara en `web/src/styles/tokens.css`, **sin archivos de fuente** (pila del sistema),
+  AppShell con nav lateral, inspector de 3 pestañas (Hallazgos/Literatura/Copiloto), visor ECG con barra de 24 tramos, panel de tramo,
   ejemplos cargables (`web/public/samples/`), ficha del modelo con procedencia de SageMaker.
 - API: `POST /api/chat` acepta `focus_evidence_id` opcional (validado contra los hechos firmados; 400 `invalid_request` si no existe).
 - El tramo seleccionado viaja como **prefijo de la pregunta** (`[Tramo 7 · RR 0,71 s · ...]`), no como hecho firmado.
@@ -20,8 +20,9 @@ el chat se verificó solo con el cliente falso (27 tests de `vitalgraph-api`) y 
    `bedrock:InvokeModel` solo a ese modelo y solo si el parámetro no está vacío. Pasar por `aws-cost-guard`.
 3. `VITALGRAPH_SIGNING_KEY` (≥ 32 bytes, solo en entorno, nunca en el repo) y `BEDROCK_MODEL_ID` en la Lambda;
    sin ambos `capabilities.chat` queda `false` y la UI muestra "copiloto no habilitado".
-4. CSP de CloudFront es `default-src 'self'`: las fuentes salen del mismo origen (`assetsInlineLimit: 0`, sin `data:`).
-   Verificar tras el deploy que las `woff2` cargan (pestaña Red / consola sin errores de CSP).
+4. CSP de CloudFront es `default-src 'self'`: la web ya no carga fuentes ni woff2 (el chequeo anterior quedó obsoleto).
+   Verificar tras el deploy que la consola no muestra errores de CSP y que `web/dist` no contiene woff2.
+5. Auditar overflow contra la URL pública: `BASE=<url> PW_CHROMIUM=<chrome> node web/e2e/responsive-audit.mjs` (esperado 0 fallos).
 
 ## Smoke test del chat (tras el deploy)
 
@@ -38,5 +39,5 @@ Límites vigentes: chat 1 req/s ráfaga 1, `max_tokens` ≤ 400, timeout 10 s.
 
 ## No verificado
 
-Bedrock real, latencia del chat, fuentes bajo la CSP de CloudFront, `e2e/` de Playwright (usa `pnpm build` y
-`cargo lambda watch`; no se corrió). Las capturas de revisión se tomaron con `vite dev` contra la API pública.
+Bedrock real, latencia del chat, aspecto bajo CloudFront, suite `e2e/` de Playwright (usa `pnpm build` y
+`cargo lambda watch`; no se corrió; `fase2.spec.ts` se actualizó sin ejecutar). Las capturas de revisión se tomaron con `vite dev` contra la API pública.
