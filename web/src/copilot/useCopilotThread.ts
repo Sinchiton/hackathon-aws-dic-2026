@@ -13,6 +13,7 @@ export interface ThreadState {
   retryQuestion?: string
 }
 
+export const CHAT_QUESTION_LIMIT = 300 // el servidor (chat.rs) rechaza más; subirlo requiere a Visca
 export const initialThreadState: ThreadState = { messages: [], pending: false }
 
 export type ThreadAction =
@@ -36,7 +37,7 @@ export function threadReducer(state: ThreadState, action: ThreadAction): ThreadS
 
 export function copilotErrorMessage(error: unknown): string {
   if (error instanceof ApiRequestError) return error.message
-  return error instanceof Error ? error.message : 'No se pudo consultar el copiloto. Podés reintentar.'
+  return error instanceof Error ? error.message : 'No se pudo consultar el copiloto. Puedes reintentar.'
 }
 
 export function sectionQuestionPrefix(sectionContext?: string) {
@@ -55,10 +56,10 @@ export function useCopilotThread(data: CaseData, focus?: EvidenceItem, sectionCo
   useEffect(() => {
     controller.current?.abort()
     dispatch({ type: 'reset' })
-  }, [data.id, focusId, sectionContext])
+  }, [data.id])
 
-  const execute = useCallback(async (question: string, appendUser: boolean) => {
-    if (!data.analysis_token) return
+  const execute = useCallback(async (question: string, appendUser: boolean): Promise<boolean> => {
+    if (!data.analysis_token) return false
     const requestQuestion = `${prefix}${question}`
     controller.current?.abort()
     const next = new AbortController()
@@ -71,9 +72,12 @@ export function useCopilotThread(data: CaseData, focus?: EvidenceItem, sectionCo
     })
     try {
       const response = await askCopilot(data.analysis_token, requestQuestion, next.signal, focusId)
-      if (!next.signal.aborted) dispatch({ type: 'success', message: { id: id(), role: 'assistant', response } })
+      if (next.signal.aborted) return false
+      dispatch({ type: 'success', message: { id: id(), role: 'assistant', response } })
+      return true
     } catch (error) {
       if (!next.signal.aborted) dispatch({ type: 'failure', question, error: copilotErrorMessage(error) })
+      return false
     }
   }, [data.analysis_token, focusId, prefix, sectionContext])
 
