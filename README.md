@@ -109,6 +109,22 @@ Instalación de herramientas: [`docs/context/SETUP_HERRAMIENTAS.md`](docs/contex
 - Solo datos públicos o de prueba. Sin PII: la carga solo acepta pares cuyo SHA-256 está en el catálogo público; no se guarda ni se registra su contenido.
 - Un resultado "no detectado" no equivale a salud normal. Sin validación clínica.
 
+### Datos y privacidad (revisión previa a hacer público el repo, 14-dic-2026)
+
+- **Secretos:** barrido de todo el historial y de todas las ramas con `gitleaks` 8.30.1 (141 commits, sin
+  hallazgos) más búsquedas propias de claves AWS, claves privadas y tokens: nada. Nunca se versionó un
+  `.env`; `.env.example` solo trae nombres de variables y dos valores no sensibles. La clave de firma del
+  contexto del copiloto no está en el repo: la plantilla SAM la resuelve desde AWS Secrets Manager.
+  Es una comprobación por patrones, no una auditoría completa.
+- **Datos:** solo registros públicos de PhysioNet (Challenge 2017, ODC-By 1.0) y sintéticos. No hay datos de
+  pacientes propios. Se retiró `docs/demo/JS00001.*` (PhysioNet `ecg-arrhythmia`, CC BY 4.0) porque su
+  encabezado trae edad y sexo y nada lo usaba; sigue en el historial anterior, que no se reescribió.
+- **Identificadores de infraestructura:** el ID de la cuenta AWS aparece en `scripts/deploy.ps1` (ARN del
+  entrenamiento r007) y lo devuelve `/api/health`. No es una credencial. Se ocultó en la documentación.
+- **Metadatos de Git:** los nombres y correos de autoría de los commits son visibles públicamente.
+- **Límites:** las capturas de `docs/audit/` no se revisaron una por una; lo que no está en `origin` no se
+  pudo escanear.
+
 ## Estructura
 
 ```text
