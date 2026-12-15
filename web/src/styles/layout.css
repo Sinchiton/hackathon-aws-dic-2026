@@ -203,7 +203,7 @@ summary {
 }
 
 @media (min-width: 900px) {
-  .inspector-column { max-height: calc(100vh - 7rem); overflow-y: auto; }
+  .inspector-column { position: sticky; top: 4.5rem; max-height: calc(100vh - 5.5rem); overflow-y: auto; overscroll-behavior: contain; }
 }
 
 @media (max-width: 899px) {
