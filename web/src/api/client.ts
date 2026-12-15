@@ -110,9 +110,14 @@ export interface ChatResponse {
 }
 
 export function mapChatError(status: number, code = '') {
+  if (code === 'question_too_long') return 'La pregunta supera el límite de caracteres: acórtala. Tu texto se conserva.'
+  if (code === 'token_expired') return 'El contexto del análisis expiró: vuelve a abrir el caso o a analizar el archivo. Tu texto se conserva.'
+  if (code === 'conversation_expired' || code === 'invalid_conversation_token') return 'La conversación expiró: inicia una nueva. Tu texto se conserva.'
+  if (code === 'response_rejected') return 'La respuesta no superó la validación y se descartó. Puedes reintentar.'
   if (status === 401 || code === 'invalid_token') return 'El análisis expiró: vuelve a analizar.'
-  if (status === 429 || status === 503 || code === 'throttled' || code === 'chat_unavailable') return 'El copiloto no está disponible.'
-  if (status === 400 || code === 'invalid_request') return 'La pregunta debe tener entre 1 y 300 caracteres.'
+  if (status === 429 || code === 'throttled') return 'Se alcanzó el límite de consultas: espera un momento y reintenta.'
+  if (status === 503 || code === 'chat_unavailable') return 'El copiloto no está disponible.'
+  if (status === 400 || code === 'invalid_request') return 'El servicio rechazó la solicitud (no necesariamente por su longitud). Tu texto se conserva: puedes reintentar.'
   return 'No se pudo consultar el copiloto. Puedes reintentar.'
 }
 

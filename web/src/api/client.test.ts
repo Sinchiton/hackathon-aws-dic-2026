@@ -44,6 +44,11 @@ describe('case API client', () => {
   it('traduce los estados del copiloto', () => {
     expect(mapChatError(401, 'invalid_token')).toContain('expiró')
     expect(mapChatError(503, 'chat_unavailable')).toContain('no está disponible')
+    expect(mapChatError(400, 'invalid_request')).not.toMatch(/entre 1 y 300/)
+    expect(mapChatError(400, 'question_too_long')).toContain('límite')
+    expect(mapChatError(401, 'token_expired')).toContain('contexto')
+    expect(mapChatError(401, 'conversation_expired')).toContain('nueva')
+    expect(mapChatError(502, 'response_rejected')).toContain('validación')
   })
 
   it('envía el foco solo cuando la llamada lo recibe', async () => {
