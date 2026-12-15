@@ -1,8 +1,7 @@
 export function ErrorState({ message, onRetry, onCases, onExample, showExample = true }: { message: string; onRetry: () => void; onCases: () => void; onExample: () => void; showExample?: boolean }) {
-  return <section className="journey-page" aria-labelledby="error-title">
-    <div className="journey-content narrow-content">
-      <p className="journey-kicker">Recorrido · error recuperable</p>
-      <h1 id="error-title">No se pudo completar el análisis</h1>
+  return <section className="journey-page narrow-page" aria-labelledby="error-title">
+    <header className="page-head"><h1 id="error-title">No se pudo completar el análisis</h1></header>
+    <div className="panel">
       <p className="journey-message error" role="alert">{message}</p>
       <div className="journey-actions">
         <button className="journey-button primary" type="button" onClick={onRetry}>Reintentar</button>
