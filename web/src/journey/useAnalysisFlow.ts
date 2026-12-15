@@ -39,7 +39,7 @@ export function parseHash(hash: string): HashRoute {
   let caseId = match[1]
   try { caseId = decodeURIComponent(caseId) } catch { /* se informa como ID inválido */ }
   if (isAllowedCaseId(caseId)) return { kind: 'case', caseId }
-  return { kind: 'intake', message: `El caso “${caseId}” no está permitido. Elegí uno de los casos públicos.` }
+  return { kind: 'intake', message: `El caso “${caseId}” no está permitido. Elige uno de los casos públicos.` }
 }
 
 export type FlowEvent = 'SELECT_CASE' | 'BEGIN_ANALYSIS' | 'RESOLVE' | 'FAIL' | 'CANCEL' | 'RETRY' | 'RESET'

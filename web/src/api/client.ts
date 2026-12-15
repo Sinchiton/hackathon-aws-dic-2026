@@ -81,10 +81,10 @@ export function mapAnalyzeError(status: number, code = '') {
   if (status === 413 || code === 'payload_too_large') return 'El par supera el límite de 96 KB.'
   if (status === 415 || code === 'unsupported_media_type') return 'La API requiere un cuerpo JSON con Content-Type application/json.'
   if (status === 422 && code === 'not_in_catalog') return 'Este par no está en el catálogo público permitido.'
-  if (status === 422 || code === 'invalid_record') return 'El registro no es válido: revisá la cabecera y el archivo de señal.'
-  if (status === 400) return 'La solicitud no es válida. Revisá el par elegido.'
+  if (status === 422 || code === 'invalid_record') return 'El registro no es válido: revisa la cabecera y el archivo de señal.'
+  if (status === 400) return 'La solicitud no es válida. Revisa el par elegido.'
   if (status === 404) return 'La carga no está habilitada en este despliegue.'
-  return 'No se pudo analizar el par. Podés corregirlo y reintentar.'
+  return 'No se pudo analizar el par. Puedes corregirlo y reintentar.'
 }
 
 export async function analyzeUpload(files: File[] | FileList, signal?: AbortSignal): Promise<CaseData> {
@@ -110,10 +110,10 @@ export interface ChatResponse {
 }
 
 export function mapChatError(status: number, code = '') {
-  if (status === 401 || code === 'invalid_token') return 'El análisis expiró: volvé a analizar.'
+  if (status === 401 || code === 'invalid_token') return 'El análisis expiró: vuelve a analizar.'
   if (status === 429 || status === 503 || code === 'throttled' || code === 'chat_unavailable') return 'El copiloto no está disponible.'
   if (status === 400 || code === 'invalid_request') return 'La pregunta debe tener entre 1 y 300 caracteres.'
-  return 'No se pudo consultar el copiloto. Podés reintentar.'
+  return 'No se pudo consultar el copiloto. Puedes reintentar.'
 }
 
 export async function askCopilot(analysisToken: string, question: string, signal?: AbortSignal, focusEvidenceId?: string): Promise<ChatResponse> {

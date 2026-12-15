@@ -62,7 +62,7 @@ export function InspectorTabs({ data, selected, section, onLocate, capabilities 
             ? <EvidenceDetail item={selected} data={data} maximum={maximum} onLocate={onLocate} onViewSource={viewSource} />
             : section
               ? <SectionDetail section={section} evidence={data.evidence} samplingHz={data.exam.modality.sampling_hz} onLocate={onLocate} />
-              : <><p className="eyebrow">Tramo seleccionado</p><h2>Elegí un tramo en la barra del ECG</h2><p className="inspector-empty">Las mediciones vinculadas aparecerán aquí con su contribución y limitaciones.</p></>}
+              : <><p className="eyebrow">Tramo seleccionado</p><h2>Elige un tramo en la barra del ECG</h2><p className="inspector-empty">Las mediciones vinculadas aparecerán aquí con su contribución y limitaciones.</p></>}
         </section>
         <EvidenceInspector fixture={data} onLocate={onLocate} onViewSource={viewSource} />
       </>}

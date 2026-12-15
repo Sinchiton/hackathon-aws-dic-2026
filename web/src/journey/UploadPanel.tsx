@@ -54,7 +54,7 @@ export function UploadPanel({ uploadEnabled, onAnalyzeUpload }: { uploadEnabled:
     <h2 id="upload-title" className="section-label">A · Cargar un examen permitido</h2>
     {uploadEnabled
       ? <div className={`upload-dropzone${dragging ? ' is-dragging' : ''}`} onDragOver={event => { event.preventDefault(); setDragging(true) }} onDragLeave={() => setDragging(false)} onDrop={onDrop}>
-        <p><strong>Arrastrá el .hea y el .mat juntos</strong> o</p>
+        <p><strong>Arrastra el .hea y el .mat juntos</strong> o</p>
         <label className="journey-button secondary compact upload-picker">Elegir archivos<input type="file" accept=".hea,.mat" multiple onChange={onInput} /></label>
       </div>
       : <p className="upload-disabled-message">La carga no está habilitada en este despliegue. Los ejemplos siguen disponibles para descarga.</p>}

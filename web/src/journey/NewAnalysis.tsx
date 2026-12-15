@@ -18,7 +18,7 @@ export function NewAnalysis({
   return <section className="journey-page intake-page" aria-labelledby="new-analysis-title">
     <header className="page-head">
       <h1 id="new-analysis-title">Nuevo análisis</h1>
-      <p className="page-lead">Elegí la modalidad y cargá un examen permitido, o abrí un caso de demostración.</p>
+      <p className="page-lead">Elige la modalidad y carga un examen permitido, o abre un caso de demostración.</p>
     </header>
     {invalidMessage && <p className="journey-message error" role="alert">{invalidMessage}</p>}
     <ModalitySelector />

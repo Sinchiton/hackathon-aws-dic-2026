@@ -35,8 +35,8 @@ export function validateUploadPair(files: Array<Pick<File, 'name' | 'size'>>, bo
   const hea = files.filter(file => extension(file.name) === 'hea')
   const mat = files.filter(file => extension(file.name) === 'mat')
   const other = files.filter(file => !['hea', 'mat'].includes(extension(file.name)))
-  if (hea.length !== 1) errors.push('Elegí exactamente un archivo .hea.')
-  if (mat.length !== 1) errors.push('Elegí exactamente un archivo .mat.')
+  if (hea.length !== 1) errors.push('Elige exactamente un archivo .hea.')
+  if (mat.length !== 1) errors.push('Elige exactamente un archivo .mat.')
   if (other.length > 0) errors.push('Solo se aceptan archivos .hea y .mat.')
   // Se rechaza antes de leer el archivo: un .hea/.mat enorme no debe colgar el navegador.
   if (files.some(file => file.size > MAX_ANALYZE_BODY_BYTES)) errors.push('Un archivo supera el límite de 96 KB.')

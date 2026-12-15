@@ -24,7 +24,7 @@ export function Home({ onNewAnalysis, onExplore }: { onNewAnalysis: () => void; 
       <div className="hero-copy">
         <p className="hero-kicker">VitalGraph AI · copiloto de evidencia</p>
         <h1 id="home-title">Del trazado a una revisión auditable.</h1>
-        <p className="hero-lead">Analizá exámenes públicos o de prueba y revisá cada medición con su evidencia. El resultado separa lo matemático de la revisión humana y se abstiene cuando la señal no alcanza.</p>
+        <p className="hero-lead">Analiza exámenes públicos o de prueba y revisa cada medición con su evidencia. El resultado separa lo matemático de la revisión humana y se abstiene cuando la señal no alcanza.</p>
         <div className="journey-actions">
           <button className="journey-button primary" type="button" onClick={onNewAnalysis}>Nuevo análisis</button>
           <button className="journey-button secondary" type="button" onClick={onExplore}>Explorar casos de demostración</button>

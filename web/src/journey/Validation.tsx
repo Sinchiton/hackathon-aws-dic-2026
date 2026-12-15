@@ -4,7 +4,7 @@ export function Validation({ data, onAnalyze, onBack }: { data: CaseData; onAnal
   return <section className="journey-page narrow-page" aria-labelledby="validation-title">
     <header className="page-head">
       <h1 id="validation-title">Validar examen</h1>
-      <p className="page-lead">Confirmá el caso elegido antes de solicitar el análisis.</p>
+      <p className="page-lead">Confirma el caso elegido antes de solicitar el análisis.</p>
     </header>
     <div className="panel">
       <dl className="validation-list">

@@ -47,8 +47,18 @@ Archivos principales: `web/src/clinicalLanguage.ts`, `AnalysisSummary.tsx`, `Abs
   Enter → `POST /api/chat` 200 en 1,8 s; el hilo conserva 3 mensajes tras elegir un tramo y tras ir a
   Hallazgos y volver; segundo turno (5 mensajes) con el contexto del tramo; otro caso arranca con 0;
   volver al original recupera 5; seleccionar un tramo no genera ninguna petición.
-- Specs de `web/e2e/vitalgraph.spec.ts`: se actualizó el texto esperado (`Intervalo R-R promedio`,
-  `Verificar la adquisición`), **pero no se ejecutaron**.
+- Specs e2e (`web/e2e/*.spec.ts`, 28 tests) con un config temporal: vite dev + proxy a la API desplegada +
+  Chrome instalado. **No** se usó el `playwright.config.ts` oficial (levanta `cargo lambda watch` y
+  `pnpm preview`, que exigen build). Primera corrida: 13 OK / 15 fallos. Causas: 14 eran los títulos del
+  resultado que CP05 cambió a propósito (se actualizaron los specs) y 1 (`fase2:71`, `/api/health` ×2) es un
+  artefacto de `StrictMode` en vite dev, **no** una regresión confirmada: hay que repetirlo contra
+  `pnpm preview`. Segunda corrida: 25 OK / 3 fallos (la acción de abstención por `insufficient_beats`,
+  el mismo `fase2:71`, y `workspace 1920px`, que pasa aislado: intermitente). Tras corregir la aserción de
+  abstención, esa pasa aislada. **No se repitió la suite completa tras el último ajuste.**
+  Los specs usaron datos de la API desplegada, no los de la API local para la que se escribieron.
+- La suite sobreescribe PNG versionados en `docs/audit/ui-focus-*.png`; se commitearon refrescados. La
+  captura `ui-focus-result-1366.png` muestra el resultado compacto, la leyenda y los botones
+  Anterior/Siguiente; el panel del copiloto no sale en ella.
 
 ## 4. Pendiente y riesgos
 
@@ -58,7 +68,8 @@ Archivos principales: `web/src/clinicalLanguage.ts`, `AnalysisSummary.tsx`, `Abs
   existe aún), cancelar/reintentar con UI propia, "conversación nueva", estados de chat completos (§9.7),
   inspector individual del segmento, `scope` por evidencia, pestaña Literatura con `review_status`, guía
   de lectura, modo expandido, descarte de respuesta tardía por `analysis_id` más allá del abort al desmontar.
-- Voseo residual en otros componentes (se barrió solo el copiloto y `api/client.ts` parcialmente).
+- Voseo: se barrió `web/src` (mensajes de error, upload, home, validación, etiqueta "Tú"); no se revisaron
+  `web/public/` ni textos que llegan del servidor.
 - Peticiones a Visca: `analysis_token` en `/api/analyze` (upload), límite > 300, `scope` y metadatos de fuente.
 - Texto de Bedrock: la respuesta del smoke dice "evaluado la **probabilidad** de fibrilación auricular" y a
   la vez que el score no es una probabilidad calibrada; contradice §9.3. Es del backend.

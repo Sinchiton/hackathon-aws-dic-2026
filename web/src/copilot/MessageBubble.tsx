@@ -37,7 +37,7 @@ function AssistantMessage({ response, data, onLocate, onViewSource }: {
 export function MessageBubble({ message, data, onLocate, onViewSource }: MessageBubbleProps) {
   const assistant = message.role === 'assistant'
   return <article className={`copilot-message copilot-message-${message.role}`}>
-    <div className="copilot-message-label">{assistant ? 'Copiloto' : 'Vos'}</div>
+    <div className="copilot-message-label">{assistant ? 'Copiloto' : 'Tú'}</div>
     <div className="copilot-bubble" {...(assistant ? { 'aria-live': 'polite' } : {})}>
       {assistant
         ? <AssistantMessage response={message.response} data={data} onLocate={onLocate} onViewSource={onViewSource} />
