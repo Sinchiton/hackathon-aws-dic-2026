@@ -22,7 +22,7 @@ describe('AnalysisSummary state mapping', () => {
   })
 
   it('labels insufficient beats as an abstention reason', () => {
-    expect(abstentionReasonLabel('insufficient_beats')).toBe('latidos insuficientes o incoherentes')
+    expect(abstentionReasonLabel('insufficient_beats')).toBe('Detección insuficiente de latidos')
   })
 })
 

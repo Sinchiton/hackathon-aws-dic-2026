@@ -53,7 +53,7 @@ test.describe('VitalGraph Studio', () => {
     page.on('request', request => requests.push(request.url()))
     await page.goto(openCase())
     await expect(page.getByRole('heading', { name: 'Patrón compatible con FA señalado' })).toBeVisible()
-    await expect(page.locator('.evidence-row strong', { hasText: 'Intervalo medio entre latidos' })).toBeVisible()
+    await expect(page.locator('.evidence-row strong', { hasText: 'Intervalo R-R promedio' })).toBeVisible()
     await expect(page.locator('.evidence-item').nth(1).locator('.measurement')).toContainText(' s')
     const beforePanels = caseRequests(requests).length
     const findingsTab = page.getByRole('tab', { name: 'Hallazgos' })
@@ -86,7 +86,7 @@ test.describe('VitalGraph Studio', () => {
     await expect(page.getByRole('heading', { name: 'Calidad de señal insuficiente: sin conclusión' })).toBeVisible()
     await expect(page.getByRole('alert')).toHaveCount(0)
     await expect(page.getByText('puntaje del modelo (no calibrado)', { exact: true })).toHaveCount(0)
-    await expect(page.locator('.summary-action')).toContainText('Readquirir la señal')
+    await expect(page.locator('.summary-action')).toContainText('Verificar la adquisición')
   })
 
   test('las pestañas usan teclado y el zoom no genera peticiones locales', async ({ page }) => {

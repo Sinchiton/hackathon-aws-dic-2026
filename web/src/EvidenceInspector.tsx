@@ -1,3 +1,4 @@
+import { humanizeText, measurementName } from './clinicalLanguage'
 import type { CaseData, Direction, EvidenceItem, Observation } from './types'
 import { directionLabels, featureDefinition, formatEsAr, FEATURE_DEFINITIONS, observationFor, sourceFor } from './evidence'
 
@@ -7,7 +8,7 @@ const units: Record<string, string> = { engineering_score: 'puntaje de ingenier�
 
 function observationName(observation?: Observation) {
   if (!observation) return ''
-  return FEATURE_DEFINITIONS[observation.code] ? featureDefinition(observation.code).name : observationNames[observation.code] ?? observation.code
+  return FEATURE_DEFINITIONS[observation.code] ? featureDefinition(observation.code).name : observationNames[observation.code] ?? measurementName(observation.code)
 }
 
 export function DivergingBar({ item, maximum }: { item: EvidenceItem; maximum: number }) {
@@ -22,7 +23,7 @@ function presentation(item: EvidenceItem, data: CaseData) {
   const observation = observationFor(item, data.observations)
   const contribution = item.contribution
   const feature = contribution ? featureDefinition(contribution.feature) : observation && FEATURE_DEFINITIONS[observation.code] ? featureDefinition(observation.code) : undefined
-  return { contribution, feature, title: feature?.name ?? (observationName(observation) || item.claim), measurement: observation ? `${formatEsAr(observation.value)} ${feature?.unit ?? units[observation.unit] ?? observation.unit}` : undefined, sources: item.source_ids.filter(id => Boolean(sourceFor(id, data.sources))) }
+  return { contribution, feature, title: feature?.name ?? (observationName(observation) || humanizeText(item.claim)), measurement: observation ? `${formatEsAr(observation.value)} ${feature?.unit ?? units[observation.unit] ?? observation.unit}` : undefined, sources: item.source_ids.filter(id => Boolean(sourceFor(id, data.sources))) }
 }
 
 export function EvidenceDetail({ item, data, maximum, onLocate, onViewSource }: { item: EvidenceItem; data: CaseData; maximum: number; onLocate: (item: EvidenceItem) => void; onViewSource: (sourceId: string) => void }) {
@@ -30,7 +31,7 @@ export function EvidenceDetail({ item, data, maximum, onLocate, onViewSource }: 
   return <>
     <div className="selected-evidence-heading"><div><p className="eyebrow">Tramo seleccionado</p><h2>{title}</h2>{measurement && <p className="measurement">{measurement}</p>}</div><span className={`direction-label ${item.direction}`}><span className="direction-icon" aria-hidden="true">{directionIcon[item.direction]}</span>{directionLabels[item.direction]}</span></div>
     <DivergingBar item={item} maximum={maximum} />
-    <div className="evidence-detail selected-evidence-detail"><p>{feature?.definition || item.claim}</p>{contribution && <p className="technical-copy">Contribución matemática al logit: <code>{formatEsAr(contribution.logit)}</code>. No implica causalidad.</p>}
+    <div className="evidence-detail selected-evidence-detail"><p>{feature?.definition || humanizeText(item.claim)}</p>{contribution && <p className="technical-copy">Contribución matemática al logit: <code>{formatEsAr(contribution.logit)}</code>. No implica causalidad.</p>}
       <div className="evidence-detail-actions"><button className="locator-link" type="button" onClick={() => onLocate(item)}>Ubicar en el ECG</button>{sources.length > 0 && <div className="evidence-source-chips" aria-label="Fuentes de esta evidencia">{sources.map((id, index) => <button type="button" key={id} onClick={() => onViewSource(id)}>[{index + 1}]</button>)}</div>}</div>
       {item.limitations.length > 0 && <details className="limitations-accordion"><summary>Limitaciones</summary><p>{item.limitations.join(' · ')}</p></details>}
     </div>
@@ -41,7 +42,7 @@ function EvidenceRow({ item, data, maximum, onLocate, onViewSource }: { item: Ev
   const { feature, measurement, title, sources } = presentation(item, data)
   return <details className={`evidence-item ${item.direction}`}>
     <summary className="evidence-row"><span className="evidence-row-copy"><strong>{title}</strong>{measurement && <span className="measurement">{measurement}</span>}</span><span className="direction-label"><span className="direction-icon" aria-hidden="true">{directionIcon[item.direction]}</span>{directionLabels[item.direction]}</span><DivergingBar item={item} maximum={maximum} /></summary>
-    <div className="evidence-detail"><p>{feature?.definition || item.claim}</p>{item.contribution && <p className="technical-copy">Contribución matemática al logit: <code>{formatEsAr(item.contribution.logit)}</code>. No implica causalidad.</p>}
+    <div className="evidence-detail"><p>{feature?.definition || humanizeText(item.claim)}</p>{item.contribution && <p className="technical-copy">Contribución matemática al logit: <code>{formatEsAr(item.contribution.logit)}</code>. No implica causalidad.</p>}
       <div className="evidence-detail-actions"><button className="locator-link" type="button" onClick={() => onLocate(item)}>Ubicar</button>{sources.length > 0 && <div className="evidence-source-chips" aria-label="Fuentes de esta evidencia">{sources.map((id, index) => <button type="button" key={id} onClick={() => onViewSource(id)}>[{index + 1}]</button>)}</div>}</div>
       {item.limitations.length > 0 && <details className="limitations-accordion"><summary>Limitaciones</summary><p>{item.limitations.join(' · ')}</p></details>}
       <details className="technical-details"><summary>Detalle técnico</summary><dl><div><dt>Método</dt><dd>{item.method}</dd></div><div><dt>ID</dt><dd>{item.id}</dd></div>{item.observation_id && <div><dt>Observación</dt><dd>{item.observation_id}</dd></div>}</dl></details>

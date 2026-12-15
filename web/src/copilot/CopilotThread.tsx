@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
+import { humanizeText } from '../clinicalLanguage'
 import type { CaseData, EvidenceItem } from '../types'
 import { copilotSuggestions } from './copilotSuggestions'
 import { MessageBubble } from './MessageBubble'
@@ -57,7 +58,7 @@ export function CopilotThread({ data, focus, sectionContext, onLocate, onViewSou
       <span>Tramo en foco</span><strong>{sectionContext}</strong>
     </div>}
     {enabled && data.analysis_token && focus && <div className="copilot-focus" aria-label="Evidencia en foco">
-      <span>Evidencia en foco</span><strong>{focus.claim}</strong><small>{focus.id}</small>
+      <span>Evidencia en foco</span><strong>{humanizeText(focus.claim)}</strong><small>{focus.id}</small>
     </div>}
     {canAsk && state.messages.length === 0 && !state.pending && !state.error && <div className="copilot-suggestions">
       <p>{focus || sectionContext ? 'Preguntas sobre este tramo:' : 'Puedes empezar con una pregunta:'}</p>

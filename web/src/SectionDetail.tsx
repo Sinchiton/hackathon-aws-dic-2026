@@ -1,4 +1,5 @@
 import type { EvidenceItem } from './types'
+import { humanizeText } from './clinicalLanguage'
 import { formatEsAr } from './evidence'
 import { overlappingEvidence, type RhythmClass, type SectionFocus } from './exam/sections'
 
@@ -55,7 +56,7 @@ export function SectionDetail({ section, evidence, samplingHz, onLocate }: {
     <div className="section-evidence">
       <h3>Evidencia del análisis que cubre este tramo</h3>
       {coveredEvidence.length > 0
-        ? <div className="section-evidence-list">{coveredEvidence.map(item => <button className="locator-link" type="button" key={item.id} onClick={() => onLocate(item)}>{item.id} · {item.claim}</button>)}</div>
+        ? <div className="section-evidence-list">{coveredEvidence.map(item => <button className="locator-link" type="button" key={item.id} onClick={() => onLocate(item)}>{item.id} · {humanizeText(item.claim)}</button>)}</div>
         : <p className="inspector-empty">No hay una evidencia con ventana localizada que cubra este tramo.</p>}
     </div>
     <p className="inspector-notice" role="note">Las evidencias del modelo son globales del registro; el tramo muestra su medición local.</p>
