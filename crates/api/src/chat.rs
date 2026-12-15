@@ -23,7 +23,7 @@ mod token;
 mod tests;
 
 pub(crate) const TIMEOUT: Duration = Duration::from_secs(12);
-const MAX_BODY_BYTES: usize = 8 * 1024;
+const MAX_BODY_BYTES: usize = token::MAX_TOKEN_BYTES + 4 * 1024;
 const MODEL_CALL_TIMEOUT: Duration = Duration::from_secs(10);
 const SIGNING_KEY_ENV: &str = "VITALGRAPH_SIGNING_KEY";
 const MODEL_ID_ENV: &str = "BEDROCK_MODEL_ID";
@@ -226,3 +226,7 @@ fn unix_now() -> u64 {
         .map(|duration| duration.as_secs())
         .unwrap_or(0)
 }
+
+#[cfg(test)]
+#[path = "chat_token_tests.rs"]
+mod token_tests;

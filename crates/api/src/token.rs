@@ -13,7 +13,7 @@ use vitalgraph_core::{
 use crate::response::CaseResponse;
 
 pub(super) const TOKEN_TTL_SECS: u64 = 15 * 60;
-pub(super) const MAX_TOKEN_BYTES: usize = 6 * 1024;
+pub(super) const MAX_TOKEN_BYTES: usize = 12 * 1024;
 
 type HmacSha256 = Hmac<Sha256>;
 

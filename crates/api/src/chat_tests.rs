@@ -6,8 +6,8 @@ use lambda_http::http::{HeaderValue, Method};
 use lambda_http::{Body, Request, Response};
 use std::sync::{Arc, Mutex};
 use vitalgraph_aws_adapter::{ChatModel, ChatModelError, ChatPrompt, FakeChatModel};
-const KEY: &[u8; 32] = b"01234567890123456789012345678901";
-fn json_request(value: serde_json::Value) -> Request {
+pub(super) const KEY: &[u8; 32] = b"01234567890123456789012345678901";
+pub(super) fn json_request(value: serde_json::Value) -> Request {
     let mut request = Request::new(Body::Text(value.to_string()));
     *request.method_mut() = Method::POST;
     *request.uri_mut() = "/chat".parse().expect("URI");
@@ -41,7 +41,7 @@ impl ChatModel for RecordingModel {
         Ok(self.response.clone())
     }
 }
-async fn text(response: Response<Body>) -> String {
+pub(super) async fn text(response: Response<Body>) -> String {
     match response.into_body() {
         Body::Text(value) => value,
         Body::Binary(value) => String::from_utf8(value).expect("UTF-8 JSON"),
@@ -60,7 +60,7 @@ async fn token(state: Arc<AppState>) -> String {
         .expect("analysis token")
         .into()
 }
-fn model_json() -> String {
+pub(super) fn model_json() -> String {
     r#"{"answer":"La evidencia está disponible para revisión humana.","evidence_ids":["ev-quality","ev-fake"],"source_ids":["src-fake"],"limitations":["Revisión humana requerida."],"suggested_action":{"type":"focus_evidence","id":"ev-fake"}}"#.into()
 }
 fn response_for(state: &AppState) -> CaseResponse {
@@ -174,7 +174,7 @@ async fn invalid_request_content_type_question_and_body_are_rejected() {
     );
     let unknown = json_request(serde_json::json!({"analysis_token":token,"question":"ok","unexpected":true}));
     assert_eq!(handler(unknown, Arc::clone(&state)).await.expect("response").status(), 400);
-    let mut large = Request::new(Body::Text("x".repeat(8 * 1024 + 1)));
+    let mut large = Request::new(Body::Text("x".repeat(16 * 1024 + 1)));
     *large.method_mut() = Method::POST;
     *large.uri_mut() = "/chat".parse().expect("URI");
     large
