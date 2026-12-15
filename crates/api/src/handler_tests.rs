@@ -181,7 +181,7 @@ fn real_cases_use_verified_model_and_quality_gates() {
         .expect("irregular analysis");
     assert_eq!(
         irregular_report.recommendation.action,
-        RecommendationAction::REVIEW
+        RecommendationAction::REACQUIRE_FOR_REVIEW
     );
 }
 

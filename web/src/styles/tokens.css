@@ -1,14 +1,28 @@
 :root {
-  color-scheme: dark;
-  --color-background: #0B111B;
-  --color-surface: #142131;
-  --color-border: #304358;
-  --color-primary: #78DBC5;
-  --color-warning: #F0BD75;
-  --color-error: #E58A8A;
-  --color-information: #8FBFE8;
-  --color-foreground: #EEF4FA;
-  --color-muted: #AABBCD;
+  color-scheme: light;
+
+  /* Clinical Light: predominantemente blanco, acento teal, sin marrón. */
+  --color-background: #F4F7FA;
+  --color-surface: #FFFFFF;
+  --color-surface-secondary: #EEF3F7;
+  --color-border: #D7E1E9;
+  --color-primary: #087E78;
+  --color-primary-strong: #066B65;
+  --color-primary-soft: #E0F3EF;
+  --color-on-primary: #FFFFFF;
+  --color-foreground: #172B3D;
+  --color-muted: #53677A;
+  --color-warning: #A15B12;
+  --color-warning-soft: #FFF5E6;
+  --color-error: #B42318;
+  --color-information: #456C9D;
+
+  /* Alias semánticos del visor y la contribución del modelo. */
+  --color-surface-raised: var(--color-surface-secondary);
+  --color-against-fill: var(--color-error);
+  --color-trace: var(--color-primary);
+
+  /* Escala de espaciado 4 / 8 / 12 / 16 / 24 / 32. */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
@@ -17,15 +31,19 @@
   --space-6: 1.5rem;
   --space-8: 2rem;
   --space-10: 2.5rem;
-  --radius-sm: 0.25rem;
+  --radius-sm: 0.375rem;
   --radius-md: 0.5rem;
-  --radius-lg: 0.75rem;
-  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
-}
+  --radius-lg: 0.625rem;
 
-@media (prefers-color-scheme: light) {
-  :root[data-theme="light"] {
-    color-scheme: light;
-  }
+  /* Sin archivos de fuente: pila del sistema (Inter si está instalada). */
+  --font-sans: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-display: var(--font-sans);
+  --font-body: var(--font-sans);
+  --font-data: var(--font-sans);
+  /* Monoespaciada solo para ids y mediciones. */
+  --font-mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+
+  --motion-fast: 140ms;
+  --motion-base: 240ms;
+  --ease-out: cubic-bezier(.2,.8,.2,1);
 }

@@ -1,3 +1,4 @@
+import { MEASUREMENT_NAMES, UNKNOWN_MEASUREMENT } from './clinicalLanguage'
 import type { Direction, EvidenceItem, Observation, Source }
   from './types'
 
@@ -9,31 +10,31 @@ export interface FeatureDefinition {
 
 export const FEATURE_DEFINITIONS: Record<string, FeatureDefinition> = {
   mean_rr_seconds: {
-    name: 'Intervalo medio entre latidos', unit: 's',
+    name: MEASUREMENT_NAMES.mean_rr_seconds, unit: 's',
     definition: 'Resume la media de los intervalos RR medidos en el tramo.',
   },
   sdnn_seconds: {
-    name: 'Variabilidad de intervalos', unit: 's',
+    name: MEASUREMENT_NAMES.sdnn_seconds, unit: 's',
     definition: 'Resume la desviación estándar muestral de los intervalos RR.',
   },
   rmssd_seconds: {
-    name: 'Diferencias sucesivas entre intervalos', unit: 's',
+    name: MEASUREMENT_NAMES.rmssd_seconds, unit: 's',
     definition: 'Resume la raíz de la media de las diferencias sucesivas al cuadrado.',
   },
   coefficient_of_variation: {
-    name: 'Variabilidad relativa de intervalos', unit: 'razón (sin unidad)',
+    name: MEASUREMENT_NAMES.coefficient_of_variation, unit: 'razón (sin unidad)',
     definition: 'Relaciona la desviación estándar de los RR con su media.',
   },
   pnn50: {
-    name: 'Pares consecutivos con cambio > 50 ms', unit: 'fracción (0–1)',
+    name: MEASUREMENT_NAMES.pnn50, unit: 'fracción (0–1)',
     definition: 'Es la fracción de diferencias sucesivas de RR mayores que 0,05 s.',
   },
   mean_frequency_hz: {
-    name: 'Frecuencia media de latidos', unit: 'Hz',
+    name: MEASUREMENT_NAMES.mean_frequency_hz, unit: 'Hz',
     definition: 'Resume la frecuencia media de latidos medida en el tramo.',
   },
   mean_rr_samples: {
-    name: 'Intervalo medio (muestras)', unit: 'muestras',
+    name: MEASUREMENT_NAMES.mean_rr_samples, unit: 'muestras',
     definition: 'Resume la media de los intervalos RR expresada en muestras.',
   },
 }
@@ -52,7 +53,7 @@ export function groupEvidence(items: EvidenceItem[], direction: Direction) {
 
 export function featureDefinition(feature: string): FeatureDefinition {
   return FEATURE_DEFINITIONS[feature] ?? {
-    name: feature, unit: '', definition: '',
+    name: UNKNOWN_MEASUREMENT, unit: '', definition: '',
   }
 }
 

@@ -50,7 +50,12 @@ pub(crate) async fn handle(request: Request, state: Arc<AppState>) -> Response<B
         }
     };
     match crate::cases::analyze_record(&state, &case) {
-        Some(response) => json_response(200, &response),
+        Some(mut response) => {
+            if !state.upload.is_catalog() {
+                response.analysis_token = None;
+            }
+            json_response(200, &response)
+        }
         None => generic_response(500, "internal_error"),
     }
 }

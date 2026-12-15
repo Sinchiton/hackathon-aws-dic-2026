@@ -1,5 +1,6 @@
 use vitalgraph_core::{
-    Contribution, Direction, EvidenceItem, Locator, Recommendation, RecommendationAction,
+    Contribution, Direction, EvidenceItem, EvidenceScope, Locator, Recommendation,
+    RecommendationAction,
 };
 use vitalgraph_exam_ecg::EcgAnalysis;
 use vitalgraph_model::Prediction as ModelPrediction;
@@ -23,6 +24,7 @@ pub(crate) fn quality_evidence(
 ) -> EvidenceItem {
     EvidenceItem {
         id: "ev-quality".into(),
+        scope: Some(EvidenceScope::Quality),
         observation_id: Some("obs-quality".into()),
         locator: Some(Locator::Signal {
             channel: config.channel.clone(),
@@ -59,6 +61,7 @@ pub(crate) fn contribution_evidence(
             };
             EvidenceItem {
                 id: format!("ev-feature-{}", index),
+                scope: Some(EvidenceScope::Predictive),
                 observation_id: Some(format!("obs-feature-{}", feature_index(&item.feature))),
                 locator: Some(feature_locator(analysis, fs_hz, &config.channel)),
                 claim: format!(
@@ -88,6 +91,7 @@ pub(crate) fn missing_feature_evidence(
 ) -> EvidenceItem {
     EvidenceItem {
         id: "ev-missing-feature".into(),
+        scope: Some(EvidenceScope::Quality),
         observation_id: None,
         locator: Some(feature_locator(analysis, fs_hz, &config.channel)),
         claim: format!(

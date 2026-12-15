@@ -1,4 +1,4 @@
-import type { CaseData } from '../types'
+import type { CaseData, ModelProvenance } from '../types'
 import { inspectUploadPair, type UploadSummary } from './upload'
 
 export const ALLOWED_CASE_IDS = [
@@ -22,7 +22,12 @@ export const ALLOWED_CASE_LABELS: Record<AllowedCaseId, string> = {
 
 export type UploadMode = 'catalog' | 'open' | 'off'
 export interface HealthCapabilities { chat: boolean; upload: UploadMode }
-export interface HealthResponse { status?: string; disclaimer?: string; capabilities?: Partial<HealthCapabilities> }
+export interface HealthResponse {
+  status?: string
+  disclaimer?: string
+  capabilities?: Partial<HealthCapabilities>
+  model_provenance?: ModelProvenance
+}
 
 export function normalizeCapabilities(value: unknown): HealthCapabilities {
   if (!value || typeof value !== 'object') return { chat: false, upload: 'off' }
@@ -76,10 +81,10 @@ export function mapAnalyzeError(status: number, code = '') {
   if (status === 413 || code === 'payload_too_large') return 'El par supera el límite de 96 KB.'
   if (status === 415 || code === 'unsupported_media_type') return 'La API requiere un cuerpo JSON con Content-Type application/json.'
   if (status === 422 && code === 'not_in_catalog') return 'Este par no está en el catálogo público permitido.'
-  if (status === 422 || code === 'invalid_record') return 'El registro no es válido: revisá la cabecera y el archivo de señal.'
-  if (status === 400) return 'La solicitud no es válida. Revisá el par elegido.'
+  if (status === 422 || code === 'invalid_record') return 'El registro no es válido: revisa la cabecera y el archivo de señal.'
+  if (status === 400) return 'La solicitud no es válida. Revisa el par elegido.'
   if (status === 404) return 'La carga no está habilitada en este despliegue.'
-  return 'No se pudo analizar el par. Podés corregirlo y reintentar.'
+  return 'No se pudo analizar el par. Puedes corregirlo y reintentar.'
 }
 
 export async function analyzeUpload(files: File[] | FileList, signal?: AbortSignal): Promise<CaseData> {
@@ -105,16 +110,23 @@ export interface ChatResponse {
 }
 
 export function mapChatError(status: number, code = '') {
-  if (status === 401 || code === 'invalid_token') return 'El análisis expiró: volvé a analizar.'
-  if (status === 429 || status === 503 || code === 'throttled' || code === 'chat_unavailable') return 'El copiloto no está disponible.'
-  if (status === 400 || code === 'invalid_request') return 'La pregunta debe tener entre 1 y 300 caracteres.'
-  return 'No se pudo consultar el copiloto. Podés reintentar.'
+  if (code === 'question_too_long') return 'La pregunta supera el límite de caracteres: acórtala. Tu texto se conserva.'
+  if (code === 'token_expired') return 'El contexto del análisis expiró: vuelve a abrir el caso o a analizar el archivo. Tu texto se conserva.'
+  if (code === 'conversation_expired' || code === 'invalid_conversation_token') return 'La conversación expiró: inicia una nueva. Tu texto se conserva.'
+  if (code === 'response_rejected') return 'La respuesta no superó la validación y se descartó. Puedes reintentar.'
+  if (status === 401 || code === 'invalid_token') return 'El análisis expiró: vuelve a analizar.'
+  if (status === 429 || code === 'throttled') return 'Se alcanzó el límite de consultas: espera un momento y reintenta.'
+  if (status === 503 || code === 'chat_unavailable') return 'El copiloto no está disponible.'
+  if (status === 400 || code === 'invalid_request') return 'El servicio rechazó la solicitud (no necesariamente por su longitud). Tu texto se conserva: puedes reintentar.'
+  return 'No se pudo consultar el copiloto. Puedes reintentar.'
 }
 
-export async function askCopilot(analysisToken: string, question: string, signal?: AbortSignal): Promise<ChatResponse> {
+export async function askCopilot(analysisToken: string, question: string, signal?: AbortSignal, focusEvidenceId?: string): Promise<ChatResponse> {
+  const payload: { analysis_token: string; question: string; focus_evidence_id?: string } = { analysis_token: analysisToken, question }
+  if (focusEvidenceId) payload.focus_evidence_id = focusEvidenceId
   const response = await fetch(`${apiBaseUrl()}/chat`, {
     method: 'POST', signal, headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ analysis_token: analysisToken, question }),
+    body: JSON.stringify(payload),
   })
   if (!response.ok) throw await jsonError(response, mapChatError)
   return await response.json() as ChatResponse

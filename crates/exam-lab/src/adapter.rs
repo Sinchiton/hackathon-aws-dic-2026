@@ -68,6 +68,7 @@ impl LabAdapter {
         };
         EvidenceItem {
             id: format!("evidence-{}", row.id),
+            scope: Some(vitalgraph_core::EvidenceScope::Local),
             observation_id: Some(row.id.clone()),
             locator: Some(Locator::Table {
                 row: row.row,

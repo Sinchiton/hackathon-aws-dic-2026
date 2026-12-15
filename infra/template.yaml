@@ -11,23 +11,54 @@ Parameters:
   BedrockModelId:
     Type: String
     Default: ''
-    Description: Vacío = TemplateNarrator (sin Bedrock). Se completa al final.
+    Description: Vacío desactiva las llamadas a Bedrock.
   BedrockMaxTokens:
     Type: Number
     Default: 300
+    MinValue: 1
+    MaxValue: 400
+  BedrockChatMaxTokens:
+    Type: Number
+    Default: 400
+    MinValue: 1
+    MaxValue: 400
+  ChatSigningSecretId:
+    Type: String
+    Default: ''
+    Description: ID opcional de un secreto existente con la clave HMAC.
+  ChatSigningKey:
+    Type: String
+    Default: ''
+    NoEcho: true
+    AllowedPattern: '(^$|^[A-Za-z0-9_-]{43,}$)'
+    Description: Clave HMAC generada en el entorno con al menos 32 bytes de entropía.
   ArtifactKey:
     Type: String
     Default: model/model.json
     Description: Clave en DataBucket del artefacto de modelo verificado (checksum SHA-256).
+  ArtifactSha256:
+    Type: String
+    Default: ''
+    AllowedPattern: '(^$|^[0-9a-f]{64}$)'
+  TrainingJobArn:
+    Type: String
+    Default: ''
+    AllowedPattern: '(^$|^arn:aws:sagemaker:[a-z0-9-]+:[0-9]{12}:training-job/[a-zA-Z0-9-]+$)'
 
 Conditions:
   UseBedrock: !Not [!Equals [!Ref BedrockModelId, '']]
+  UseChatSigningSecret: !And
+    - !Condition UseBedrock
+    - !Not [!Equals [!Ref ChatSigningSecretId, '']]
+  UseChatSigningKey: !And
+    - !Condition UseBedrock
+    - !Not [!Equals [!Ref ChatSigningKey, '']]
 
 Globals:
   Function:
     Runtime: provided.al2023
     Architectures: [arm64]
-    Timeout: 10
+    Timeout: 15
     MemorySize: 256
     Tags:
       project: !Ref ProjectTag
@@ -42,13 +73,24 @@ Resources:
     Properties:
       CodeUri: ../
       Handler: bootstrap
-      ReservedConcurrentExecutions: 5 # denial of wallet (aws-cost-guard)
       Environment:
         Variables:
           VITALGRAPH_CASES_BUCKET: !Ref DataBucket
           VITALGRAPH_ARTIFACT_KEY: !Ref ArtifactKey
+          VITALGRAPH_ARTIFACT_SHA256: !Ref ArtifactSha256
+          VITALGRAPH_TRAINING_JOB_ARN: !Ref TrainingJobArn
           BEDROCK_MODEL_ID: !Ref BedrockModelId
+          BEDROCK_NARRATION_ENABLED: 'false'
           BEDROCK_MAX_TOKENS: !Ref BedrockMaxTokens
+          BEDROCK_CHAT_MAX_TOKENS: !Ref BedrockChatMaxTokens
+          VITALGRAPH_UPLOAD_MODE: catalog
+          VITALGRAPH_SIGNING_KEY: !If
+            - UseChatSigningKey
+            - !Ref ChatSigningKey
+            - !If
+              - UseChatSigningSecret
+              - !Sub '{{resolve:secretsmanager:${ChatSigningSecretId}:SecretString}}'
+              - ''
           RUST_LOG: info
       Policies:
         - S3ReadPolicy:
@@ -59,8 +101,7 @@ Resources:
               - Effect: Allow
                 Action: [bedrock:InvokeModel]
                 Resource:
-                  - !Sub 'arn:${AWS::Partition}:bedrock:*::foundation-model/${BedrockModelId}'
-                  - !Sub 'arn:${AWS::Partition}:bedrock:*:${AWS::AccountId}:inference-profile/*${BedrockModelId}'
+                  - !Sub 'arn:${AWS::Partition}:bedrock:${AWS::Region}::foundation-model/${BedrockModelId}'
           - !Ref AWS::NoValue
       Events:
         Cases:
@@ -75,13 +116,29 @@ Resources:
             ApiId: !Ref HttpApi
             Path: /api/health
             Method: GET
+        Analyze:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /api/analyze
+            Method: POST
+        Chat:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /api/chat
+            Method: POST
+            RouteSettings:
+              ThrottlingRateLimit: 1
+              ThrottlingBurstLimit: 1
 
   HttpApi: # sin CORS: la web y la API comparten origen (CloudFront /api/*)
     Type: AWS::Serverless::HttpApi
     Properties:
       DefaultRouteSettings:
-        ThrottlingRateLimit: 5
-        ThrottlingBurstLimit: 10
+        # Objetivos por ruta para la demo pública (aplicación best effort).
+        ThrottlingRateLimit: 2
+        ThrottlingBurstLimit: 4
 
   ApiLogGroup:
     Type: AWS::Logs::LogGroup
@@ -158,7 +215,7 @@ Resources:
           - PathPattern: /api/*
             TargetOriginId: api
             ViewerProtocolPolicy: https-only # sin redirección: las llamadas de API no deben degradarse
-            AllowedMethods: [GET, HEAD, OPTIONS]
+            AllowedMethods: [GET, HEAD, OPTIONS, PUT, POST, PATCH, DELETE]
             CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad # Managed-CachingDisabled
             OriginRequestPolicyId: b689b0a8-53d0-40ab-baf2-68738e2966ac # AllViewerExceptHostHeader
             ResponseHeadersPolicyId: !Ref SecurityHeaders

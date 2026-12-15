@@ -1,6 +1,7 @@
 .focus-overview {
   --focus-overview-opacity: 0.4;
-  overflow: hidden;
+  max-width: 100%;
+  overflow: clip;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
   background: var(--color-background);
@@ -8,8 +9,9 @@
 
 .focus-overview svg {
   display: block;
+  max-width: 100%;
   width: 100%;
-  height: 72px;
+  height: clamp(88px, 14vw, 118px);
   touch-action: none;
 }
 
@@ -28,6 +30,14 @@
   vector-effect: non-scaling-stroke;
 }
 
+.overview-trace {
+  fill: none;
+  stroke: var(--color-trace);
+  stroke-width: 1.2;
+  opacity: 0.52;
+  vector-effect: non-scaling-stroke;
+}
+
 .overview-axis {
   stroke: var(--color-muted);
   stroke-width: 0.7;
@@ -36,19 +46,21 @@
 
 .overview-label {
   fill: var(--color-muted);
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   font-size: 9px;
 }
 
 .focus-window {
-  fill: var(--color-primary);
-  fill-opacity: 0.14;
+  fill: color-mix(in srgb, var(--color-primary) 16%, transparent);
+  fill-opacity: 1;
   stroke: var(--color-primary);
   stroke-width: 1;
   cursor: grab;
   outline: none;
   vector-effect: non-scaling-stroke;
 }
+
+.focus-range-label { margin: var(--space-1) 0 0; color: var(--color-foreground); font-family: var(--font-mono); font-size: 0.75rem; text-align: right; }
 
 .focus-window:active {
   cursor: grabbing;
@@ -57,6 +69,97 @@
 .focus-window:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 3px;
+}
+
+.section-strip {
+  margin-top: 0;
+  border: 1px solid var(--color-border);
+  border-top: 0;
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+  background: var(--color-surface-raised);
+}
+
+.section-strip-heading,
+.section-strip-legend {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3) 0;
+  color: var(--color-muted);
+  font-family: var(--font-data);
+  font-size: 0.68rem;
+}
+
+.section-strip-track {
+  max-width: 100%;
+  position: relative;
+  height: 2.8rem;
+  margin: 0;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-background);
+}
+
+.section-strip-segment {
+  position: absolute;
+  top: 0.55rem;
+  z-index: 1;
+  min-width: 0;
+  height: 1.65rem;
+  overflow: hidden;
+  padding: 0 var(--space-1);
+  border: 1px solid var(--section-color);
+  border-radius: var(--radius-sm);
+  background: var(--section-color);
+  color: var(--color-on-primary);
+  cursor: pointer;
+  font-family: var(--font-data);
+  font-size: 0.65rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.section-strip-segment span { overflow-wrap: anywhere; }
+
+.section-strip-segment.has-unknown-rhythm {
+  border-color: var(--color-border);
+  background: transparent;
+  color: var(--color-muted);
+}
+
+.section-strip-segment.is-selected {
+  z-index: 2;
+  box-shadow: 0 0 0 1px var(--color-foreground);
+}
+
+.section-strip-segment:hover,
+.section-strip-segment:focus-visible {
+  z-index: 3;
+  outline: 2px solid var(--color-foreground);
+  outline-offset: 2px;
+}
+
+.section-strip-selection {
+  position: absolute;
+  top: 0.3rem;
+  z-index: 2;
+  height: 2.15rem;
+  border: 2px solid var(--color-trace);
+  border-radius: var(--radius-sm);
+  pointer-events: none;
+  transition: left var(--motion-base) var(--ease-out), width var(--motion-base) var(--ease-out);
+}
+
+.section-strip-legend {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  padding: var(--space-2) var(--space-3);
+  font-size: 0.62rem;
+}
+
+.section-strip-legend span + span::before {
+  margin: 0 var(--space-1);
+  content: '·';
+  color: var(--color-border);
 }
 
 .focus-handle-hit {
@@ -75,7 +178,7 @@
   height: 1.5rem;
   margin: 0 var(--space-3);
   color: var(--color-muted);
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
   font-size: 0.75rem;
 }
 
@@ -117,13 +220,37 @@
 
 @media (max-width: 420px) {
   .focus-overview svg {
-    height: 64px;
+    height: 88px;
   }
+
+  .section-strip-segment span { display: none; }
+  .section-strip-heading,
+  .section-strip-legend { padding-inline: var(--space-2); }
+  .focus-timeline { margin-inline: var(--space-2); font-size: 0.68rem; }
+  .focus-shortcuts { padding-inline: var(--space-2); }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .section-strip-selection {
+    transition-duration: 0s;
+  }
+
   .focus-overview * {
     animation-duration: 0s !important;
     transition-duration: 0s !important;
   }
 }
+
+.section-strip-nav { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); min-width: 0; }
+.section-strip-nav p { flex: 1; margin: 0; min-width: 0; color: var(--color-foreground); font-size: 0.8rem; text-align: center; overflow-wrap: anywhere; }
+.section-strip-nav button { flex-shrink: 0; padding: var(--space-1) var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-surface); color: var(--color-foreground); font: inherit; font-size: 0.8rem; cursor: pointer; }
+.section-strip-nav button:disabled { opacity: 0.45; cursor: default; }
+ul.section-strip-legend { display: grid; gap: var(--space-1); margin: 0; padding: var(--space-2) var(--space-3); list-style: none; color: var(--color-muted); font-size: 0.75rem; line-height: 1.4; }
+.section-strip-legend .swatch { display: inline-block; width: 0.7rem; height: 0.7rem; margin-right: var(--space-2); border: 1px solid var(--color-border); border-radius: 2px; vertical-align: -1px; }
+.section-strip-legend .swatch.typical { background: color-mix(in srgb, var(--color-primary) 48%, transparent); }
+.section-strip-legend .swatch.deviant { background: color-mix(in srgb, var(--color-warning) 72%, transparent); }
+.section-strip-legend .swatch.unknown { background: var(--color-surface-secondary, #EEF3F7); }
+.section-strip-legend .swatch.selected { border: 2px solid var(--color-foreground); }
+.section-strip.is-dense .section-strip-segment:not(.is-selected) span { display: none; }
+.section-strip.is-dense .section-strip-segment:not(.is-selected):hover span { display: inline; }
+@media (max-width: 420px) { .section-strip-nav { flex-wrap: wrap; } .section-strip-nav p { order: -1; flex-basis: 100%; } }

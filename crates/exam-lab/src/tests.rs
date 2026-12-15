@@ -35,11 +35,15 @@ fn contract_serializes_locates_and_validates_references() {
     let source = Source {
         id: SYNTHETIC_SOURCE_ID.into(),
         title: "Synthetic laboratory fixture".into(),
+        kind: None,
         url: "https://example.invalid/vitalgraph/synthetic-lab".into(),
+        doi: None,
         year: 2026,
+        venue: None,
         section: "fixture".into(),
         review_status: "not-clinical".into(),
         license_reuse_status: "synthetic".into(),
+        reuse: None,
     };
     let recommendation = Recommendation {
         action: RecommendationAction::REVIEW,

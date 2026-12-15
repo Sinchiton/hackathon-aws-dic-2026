@@ -13,19 +13,19 @@ test.describe('VitalGraph Studio', () => {
     await expect(page.getByText('API', { exact: true })).toBeVisible()
     await expect(page.locator('#case-select')).toHaveValue('case-af-clean-1')
     await expect(page.locator('#case-select option')).toHaveCount(10)
-    await expect(page.getByRole('heading', { name: 'Patrón compatible con FA señalado' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Patrón compatible con fibrilación auricular señalado' })).toBeVisible()
     const initial = caseRequests(requests).length
 
     await page.locator('#case-select').selectOption('case-regular')
-    await expect(page.getByRole('heading', { name: 'Patrón no señalado por el modelo' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Patrón de fibrilación auricular no detectado por el modelo' })).toBeVisible()
     expect(caseRequests(requests).length).toBe(initial + 1)
 
     await page.locator('#case-select').selectOption('case-noisy')
-    await expect(page.getByRole('heading', { name: 'Calidad de señal insuficiente: sin conclusión' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Examen no concluyente' })).toBeVisible()
     expect(caseRequests(requests).length).toBe(initial + 2)
 
     await page.locator('#case-select').selectOption('case-irregular')
-    await expect(page.getByRole('heading', { name: 'Calidad de señal insuficiente: sin conclusión' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Examen no concluyente' })).toBeVisible()
     expect(caseRequests(requests).length).toBe(initial + 3)
   })
 
@@ -33,7 +33,7 @@ test.describe('VitalGraph Studio', () => {
     const requests: string[] = []
     page.on('request', request => requests.push(request.url()))
     await page.goto(openCase())
-    await expect(page.getByRole('heading', { name: 'Patrón compatible con FA señalado' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Patrón compatible con fibrilación auricular señalado' })).toBeVisible()
     const beforeLocal = caseRequests(requests).length
     await page.locator('.evidence-row').nth(1).click()
     await page.getByRole('button', { name: 'Ubicar', exact: true }).first().click()
@@ -52,8 +52,8 @@ test.describe('VitalGraph Studio', () => {
     const requests: string[] = []
     page.on('request', request => requests.push(request.url()))
     await page.goto(openCase())
-    await expect(page.getByRole('heading', { name: 'Patrón compatible con FA señalado' })).toBeVisible()
-    await expect(page.locator('.evidence-row strong', { hasText: 'Intervalo medio entre latidos' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Patrón compatible con fibrilación auricular señalado' })).toBeVisible()
+    await expect(page.locator('.evidence-row strong', { hasText: 'Intervalo R-R promedio' })).toBeVisible()
     await expect(page.locator('.evidence-item').nth(1).locator('.measurement')).toContainText(' s')
     const beforePanels = caseRequests(requests).length
     const findingsTab = page.getByRole('tab', { name: 'Hallazgos' })
@@ -83,42 +83,45 @@ test.describe('VitalGraph Studio', () => {
   test('abstención no muestra puntaje', async ({ page }) => {
     await page.goto(openCase())
     await page.locator('#case-select').selectOption('case-noisy')
-    await expect(page.getByRole('heading', { name: 'Calidad de señal insuficiente: sin conclusión' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Examen no concluyente' })).toBeVisible()
     await expect(page.getByRole('alert')).toHaveCount(0)
     await expect(page.getByText('puntaje del modelo (no calibrado)', { exact: true })).toHaveCount(0)
-    await expect(page.locator('.summary-action')).toContainText('Readquirir la señal')
+    await expect(page.locator('.summary-action')).toContainText('Revisar el trazado original')
   })
 
   test('las pestañas usan teclado y el zoom no genera peticiones locales', async ({ page }) => {
     const requests: string[] = []
     page.on('request', request => requests.push(request.url()))
     await page.goto(openCase())
-    await expect(page.getByRole('heading', { name: 'Patrón compatible con FA señalado' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Patrón compatible con fibrilación auricular señalado' })).toBeVisible()
     const before = caseRequests(requests).length
     const findings = page.getByRole('tab', { name: 'Hallazgos' })
     await findings.focus()
     await page.keyboard.press('End')
-    await expect(page.getByRole('tab', { name: 'Literatura' })).toBeFocused()
+    await expect(page.getByRole('tab', { name: 'Copiloto' })).toBeFocused()
     await page.keyboard.press('Home')
     await expect(findings).toBeFocused()
     await page.getByRole('button', { name: 'Acercar' }).click()
     expect(caseRequests(requests).length).toBe(before)
   })
 
-  test('el workspace conserva un solo scroll en escritorio', async ({ page }) => {
+  test('el workspace mantiene los controles a la vista y acota el scroll del inspector en escritorio', async ({ page }) => {
     for (const viewport of [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }]) {
       await page.setViewportSize(viewport)
       await page.goto(openCase())
-      await expect(page.getByRole('heading', { name: 'Patrón compatible con FA señalado' })).toBeVisible()
-      const summaryHeight = await page.locator('.analysis-summary').evaluate(element => element.getBoundingClientRect().height)
-      expect(summaryHeight).toBeLessThan(viewport.height * 0.3)
+      await expect(page.getByRole('heading', { name: 'Patrón compatible con fibrilación auricular señalado' })).toBeVisible()
+      await expect(page.locator('.viewer-toolbar').first()).toBeInViewport()
+      await expect(page.locator('.technical-summary')).not.toHaveAttribute('open', '')
       const internalScrollers = await page.locator('.workspace *').evaluateAll(elements => elements
         .filter(element => {
           const style = getComputedStyle(element)
-          return !element.closest('.ecg-viewer') && ['auto', 'scroll'].includes(style.overflowY) && element.scrollHeight > element.clientHeight
+          return !element.closest('.ecg-viewer') && !element.classList.contains('inspector-column') &&
+            ['auto', 'scroll'].includes(style.overflowY) && element.scrollHeight > element.clientHeight
         })
         .map(element => element.className))
       expect(internalScrollers).toEqual([])
+      const inspectorHeight = await page.locator('.inspector-column').evaluate(element => element.getBoundingClientRect().height)
+      expect(inspectorHeight).toBeLessThan(viewport.height)
     }
   })
 })
@@ -132,7 +135,7 @@ test.describe('Recorrido', () => {
     await expect(page.getByRole('heading', { name: 'Validar examen' })).toBeVisible()
     await expect(page.getByText('case-regular', { exact: true })).toBeVisible()
     await page.getByRole('button', { name: 'Analizar examen' }).click()
-    await expect(page.getByRole('heading', { name: 'Patrón no señalado por el modelo' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Patrón de fibrilación auricular no detectado por el modelo' })).toBeVisible()
   })
 
   test('una respuesta obsoleta no reemplaza al caso activo', async ({ page }) => {
@@ -143,10 +146,10 @@ test.describe('Recorrido', () => {
     await page.goto(openCase('case-irregular'))
     await expect(page.getByRole('heading', { name: 'Analizando examen' })).toBeVisible()
     await page.evaluate(() => { window.location.hash = '#/caso/case-regular' })
-    await expect(page.getByRole('heading', { name: 'Patrón no señalado por el modelo' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Patrón de fibrilación auricular no detectado por el modelo' })).toBeVisible()
     await page.waitForTimeout(800)
     await expect(page.locator('#case-select')).toHaveValue('case-regular')
-    await expect(page.getByRole('heading', { name: 'Patrón no señalado por el modelo' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Patrón de fibrilación auricular no detectado por el modelo' })).toBeVisible()
   })
 
   test('caída de API ofrece reintento y fixture rotulada', async ({ page }) => {
@@ -189,11 +192,11 @@ test.describe('Recorrido', () => {
     await page.locator('.home-page .primary').focus()
     await page.keyboard.press('Enter')
     await expect(page.getByRole('heading', { name: 'Nuevo análisis' })).toBeVisible()
-    await page.locator('.case-option').first().focus()
+    await page.getByRole('button', { name: 'Analizar Ritmo regular', exact: true }).focus()
     await page.keyboard.press('Enter')
     await expect(page.getByRole('heading', { name: 'Validar examen' })).toBeVisible()
     const transition = await page.locator('.journey-button').first().evaluate(element => getComputedStyle(element).transitionDuration)
-    expect(transition).toBe('0s')
+    expect(transition.split(',').every(duration => parseFloat(duration) <= 0.00001)).toBe(true)
   })
 })
 
@@ -215,28 +218,28 @@ test.describe('Capturas responsive', () => {
   test('result 1366px', async ({ page }) => {
     await page.setViewportSize({ width: 1366, height: 768 })
     await page.goto(openCase())
-    await expect(page.getByRole('heading', { name: 'Patrón compatible con FA señalado' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Patrón compatible con fibrilación auricular señalado' })).toBeVisible()
     await page.screenshot({ path: auditCapture('ui-focus-result-1366.png'), fullPage: true })
   })
 
   test('workspace 1366px', async ({ page }) => {
     await page.setViewportSize({ width: 1366, height: 768 })
     await page.goto(openCase())
-    await expect(page.getByRole('heading', { name: 'Patrón compatible con FA señalado' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Patrón compatible con fibrilación auricular señalado' })).toBeVisible()
     await page.screenshot({ path: auditCapture('ui-focus-workspace-1366.png'), fullPage: true })
   })
 
   test('workspace 1920px', async ({ page }) => {
     await page.setViewportSize({ width: 1920, height: 1080 })
     await page.goto(openCase())
-    await expect(page.getByRole('heading', { name: 'Patrón compatible con FA señalado' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Patrón compatible con fibrilación auricular señalado' })).toBeVisible()
     await page.screenshot({ path: auditCapture('ui-focus-workspace-1920.png'), fullPage: true })
   })
 
   test('workspace 390px no desborda', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto(openCase())
-    await expect(page.getByRole('heading', { name: 'Patrón compatible con FA señalado' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Patrón compatible con fibrilación auricular señalado' })).toBeVisible()
     const noOverflow = await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)
     expect(noOverflow).toBe(true)
     await page.screenshot({ path: auditCapture('ui-focus-workspace-390.png'), fullPage: true })

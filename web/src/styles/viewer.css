@@ -1,9 +1,12 @@
 .ecg-viewer {
   padding: var(--space-4);
 }
-
 .viewer-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
   align-items: center;
+  gap: var(--space-3);
   margin-top: var(--space-4);
   padding-top: var(--space-3);
   border-top: 1px solid var(--color-border);
@@ -43,6 +46,7 @@
 
 .chart-wrap {
   position: relative;
+  max-width: 100%;
   margin-top: var(--space-3);
   overflow: hidden;
   border: 1px solid var(--color-border);
@@ -52,9 +56,10 @@
 
 .chart-wrap svg {
   display: block;
+  max-width: 100%;
   width: 100%;
-  height: auto;
-  min-height: 260px;
+  height: clamp(200px, 32vh, 360px);
+  min-height: 0;
   touch-action: none;
 }
 
@@ -76,6 +81,7 @@
 }
 
 .focus-region-heading span {
+  overflow-wrap: anywhere;
   color: var(--color-muted);
   font-family: var(--font-mono);
   font-size: 0.66rem;
@@ -89,16 +95,32 @@
   margin-top: 0;
 }
 
-.grid-line {
+.paper-grid {
   stroke: var(--color-border);
-  stroke-dasharray: 2 6;
-  stroke-width: 0.7;
+  stroke-width: 0.6;
+  opacity: 0.45;
+}
+
+.minor-grid-line {
+  fill: none;
+  stroke: var(--color-border);
+  stroke-width: 0.5;
+  opacity: 0.6;
+}
+
+.major-grid-line {
+  fill: none;
+  stroke: var(--color-border);
+  stroke-width: 0.9;
+  opacity: 1;
 }
 
 .trace {
   fill: none;
-  stroke: var(--color-primary);
+  stroke: var(--color-trace);
   stroke-width: 1.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
   vector-effect: non-scaling-stroke;
 }
 
@@ -107,31 +129,43 @@
   stroke-width: 0.7;
 }
 
+.axis-tick {
+  stroke: var(--color-muted);
+  stroke-width: 0.7;
+}
+
 .axis-label {
   fill: var(--color-muted);
-  font-family: var(--font-mono);
+  font-family: var(--font-data);
+  font-size: 11px;
+}
+
+.axis-label-y { text-anchor: end; }
+.axis-label-x { text-anchor: middle; }
+
+.axis-unit {
+  fill: var(--color-muted);
+  font-family: var(--font-data);
   font-size: 10px;
 }
 
 .evidence-window {
-  fill: var(--color-warning);
-  fill-opacity: 0.12;
-  stroke: var(--color-warning);
+  fill: var(--color-trace);
+  fill-opacity: 0.1;
+  stroke: var(--color-trace);
   stroke-dasharray: 4 4;
   stroke-width: 1;
 }
 
-.rr-window {
-  fill: none;
-  stroke: var(--color-information);
-  stroke-dasharray: 3 3;
-  stroke-width: 1;
+.rr-band {
+  fill: var(--color-primary);
+  opacity: 0.55;
 }
 
 .r-peak {
-  fill: var(--color-warning);
-  stroke: var(--color-background);
-  stroke-width: 1;
+  stroke: var(--color-warning);
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
 }
 
 .crosshair {
@@ -141,6 +175,8 @@
 }
 
 .cursor-readout {
+  max-width: calc(100% - var(--space-4));
+  overflow-wrap: anywhere;
   position: absolute;
   top: var(--space-3);
   right: var(--space-3);
@@ -151,6 +187,18 @@
   color: var(--color-foreground);
   font-family: var(--font-mono);
   font-size: 0.7rem;
+}
+
+.cursor-tooltip rect {
+  fill: var(--color-surface-raised);
+  stroke: var(--color-border);
+  stroke-width: 0.8;
+}
+
+.cursor-tooltip text {
+  fill: var(--color-foreground);
+  font-family: var(--font-data);
+  font-size: 10px;
 }
 
 .signal-foot {
@@ -196,4 +244,12 @@
     flex-direction: column;
     gap: var(--space-1);
   }
+}
+
+@media (max-width: 420px) {
+  .ecg-viewer { padding: var(--space-3); }
+  .viewer-toolbar { align-items: flex-start; }
+  .viewer-controls, .layer-controls { width: 100%; justify-content: flex-start; }
+  .layer-toggle { padding-inline: 0; }
+  .chart-wrap svg { height: clamp(200px, 32vh, 300px); }
 }

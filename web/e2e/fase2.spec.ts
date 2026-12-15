@@ -16,10 +16,10 @@ test.describe('Fase 2 · capacidades e intake', () => {
   test('modalidades futuras quedan atenuadas y la carga se apaga sin capability', async ({ page }) => {
     await mockHealth(page, {})
     await page.goto('/#/nuevo')
-    await expect(page.getByRole('button', { name: /Laboratorio.*No disponible/ })).toBeDisabled()
-    await expect(page.getByRole('button', { name: /Radiología.*No disponible/ })).toBeDisabled()
-    await expect(page.getByRole('button', { name: /Documentos.*No disponible/ })).toBeDisabled()
-    await expect(page.getByText('La carga de archivos no está habilitada en este despliegue')).toBeVisible()
+    await expect(page.getByRole('button', { name: /Laboratorio/ })).toBeDisabled()
+    await expect(page.getByRole('button', { name: /Radiología/ })).toBeDisabled()
+    await expect(page.getByRole('button', { name: /Documentos/ })).toBeDisabled()
+    await expect(page.getByText('La carga no está habilitada en este despliegue')).toBeVisible()
   })
 
   test('valida un par antes de enviar y maneja un registro inválido', async ({ page }) => {
@@ -53,25 +53,35 @@ test.describe('Fase 2 · capacidades e intake', () => {
 })
 
 test.describe('Fase 2 · inspector y cero peticiones locales', () => {
-  test('Copiloto no aparece sin chat y aparece solo cuando health lo declara', async ({ page }) => {
+  test('Copiloto sin chat no ofrece formulario y lo ofrece solo cuando health lo declara', async ({ page }) => {
     await mockHealth(page, { chat: false })
     await mockCase(page)
     await page.goto('/#/caso/case-irregular')
-    await expect(page.getByRole('tab', { name: 'Copiloto' })).toHaveCount(0)
+    await page.getByRole('tab', { name: 'Copiloto' }).click()
+    await expect(page.getByText('El copiloto no está habilitado en este despliegue.')).toBeVisible()
+    await expect(page.getByRole('textbox', { name: 'Tu pregunta' })).toHaveCount(0)
 
     await page.unroute('**/api/health')
     await page.route('**/api/health', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(health({ chat: true })) }))
     await page.reload()
-    await expect(page.getByRole('tab', { name: 'Copiloto' })).toBeVisible()
+    await page.getByRole('tab', { name: 'Copiloto' }).click()
+    await expect(page.getByRole('textbox', { name: 'Tu pregunta' })).toBeVisible()
   })
 
   test('mover la lente, hacer zoom y cambiar pestañas no genera requests de API', async ({ page }) => {
     const requests: string[] = []
-    await mockHealth(page, { chat: false })
+    await page.route('**/api/health', route => route.fulfill({ json: {
+      ...health({ chat: false }),
+      model_provenance: { provider: 'amazon_sagemaker', training_job_arn: 'arn:aws:sagemaker:us-east-2:000000000000:training-job/fixture', artifact_sha256: '0'.repeat(64) },
+    } }))
     await mockCase(page)
     page.on('request', request => requests.push(request.url()))
     await page.goto('/#/caso/case-irregular')
     await expect(page.getByRole('heading', { name: /Patrón compatible/ })).toBeVisible()
+    await page.locator('details.model-card summary').click()
+    await expect(page.getByText('Entrenado en Amazon SageMaker')).toBeVisible()
+    await page.locator('details.model-card summary').click()
+    expect(requests.filter(url => url.endsWith('/api/health'))).toHaveLength(1)
     const apiBefore = requests.filter(url => url.includes('/api/')).length
     await page.getByRole('slider', { name: 'Ventana de foco del detalle' }).press('ArrowRight')
     await page.getByRole('button', { name: 'Acercar' }).click()

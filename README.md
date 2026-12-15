@@ -3,11 +3,11 @@
 Proyecto para la **Hackathon AWS desde Cero** de [Código Facilito](https://codigofacilito.com/aws/hackathon)
 y AWS (11 al 14 de diciembre de 2026). **Reto 1: Copilotos inteligentes.**
 
-> **Estado (14-dic-2026):** pipeline completo y probado en local con **datos reales públicos**
-> (PhysioNet/CinC Challenge 2017): compuerta de integridad, carga de pares `.hea+.mat` del catálogo
-> y copiloto con contexto firmado. **Sin verificar contra AWS real:** el deploy, el entrenamiento en
-> SageMaker y Bedrock (ver [`docs/audit/UI_FASE2_REPORT.md`](docs/audit/UI_FASE2_REPORT.md) y
-> [`docs/audit/DEPLOY_CHECKLIST.md`](docs/audit/DEPLOY_CHECKLIST.md)). Sin validación clínica.
+> **Estado (14-dic-2026):** demo desplegada en AWS sobre datos públicos de PhysioNet/CinC Challenge 2017.
+> En producción se verificaron el visor ECG, la carga de pares `.hea+.mat` del catálogo, la abstención por latidos
+> insuficientes y el copiloto con Amazon Nova Lite bajo demanda. La API verifica la procedencia del modelo r007
+> entrenado en SageMaker. Uso de investigación y demostración, sin validación clínica.
+> [Registro de despliegues](docs/audit/DEPLOYS.md) · [Promoción de r007](docs/audit/SAGEMAKER_PROMOTION.md).
 
 ## Resultados reales (no clínicos)
 
@@ -38,7 +38,12 @@ exigen, AFPDB sustituye el objetivo (no se suma otro modelo).
 - **Qué hace hoy:** elegir uno de 10 casos o subir un par `.hea+.mat` del catálogo público
   ([`web/public/samples/`](web/public/samples/README.md)), ver evidencia localizable en el trazado y, si
   Bedrock está habilitado, preguntarle al copiloto (el servidor firma los hechos; el cliente no aporta cifras).
-- **Demo en línea:** _pendiente_
+- **Frontend (CP05):** lenguaje médico en español sin códigos internos en la vista principal, resultado
+  compacto con abstención explicada por su motivo real, leyenda de tramos basada en las reglas reales del
+  visor, inspector fijo al desplazar y copiloto con hilo que sobrevive al cambio de tramo (límite de 300
+  caracteres: se bloquea el envío, nunca se trunca). Evidencia y limitaciones en
+  [`docs/audit/UI_CP05_REPORT.md`](docs/audit/UI_CP05_REPORT.md).
+- **Demo en línea** [VitalGraph AI](https://d3kkbzf1u0jgp3.cloudfront.net/)
 - **Video (≤ 5 min):** _pendiente_
 
 ## Stack
@@ -53,17 +58,15 @@ exigen, AFPDB sustituye el objetivo (no se suma otro modelo).
 
 ## Cómo usamos AWS
 
-_Se completa al cerrar H2–H3: por cada servicio, qué hace y por qué ese servicio._
-
 | Servicio | Rol en la solución |
 | --- | --- |
 | SageMaker + ECR | entrenamiento del modelo (artefacto JSON versionado) |
 | S3 / CloudFront | datos de casos, artefacto y web estática |
 | Lambda + API Gateway | inferencia y evidencia (Rust) |
-| Bedrock | redacta la recomendación desde hechos y fuentes permitidas |
+| Bedrock | Nova Lite responde las preguntas del copiloto con contexto firmado y referencias permitidas. La explicación inicial del ECG se genera con una plantilla. |
 
 Rutas de la API: `GET /api/health`, `GET /api/cases/{id}`, `POST /api/analyze`, `POST /api/chat` ([contrato](docs/design/API_FASE2.md)).
-Diagrama de arquitectura: _pendiente_ (`docs/architecture/`).
+[Diagrama de arquitectura](docs/architecture/ARCHITECTURE.md).
 
 ## Cómo trabajamos
 
@@ -105,6 +108,22 @@ Instalación de herramientas: [`docs/context/SETUP_HERRAMIENTAS.md`](docs/contex
   "denial of wallet": `.claude/skills/aws-cost-guard`.
 - Solo datos públicos o de prueba. Sin PII: la carga solo acepta pares cuyo SHA-256 está en el catálogo público; no se guarda ni se registra su contenido.
 - Un resultado "no detectado" no equivale a salud normal. Sin validación clínica.
+
+### Datos y privacidad (revisión previa a hacer público el repo, 14-dic-2026)
+
+- **Secretos:** barrido de todo el historial y de todas las ramas con `gitleaks` 8.30.1 (141 commits, sin
+  hallazgos) más búsquedas propias de claves AWS, claves privadas y tokens: nada. Nunca se versionó un
+  `.env`; `.env.example` solo trae nombres de variables y dos valores no sensibles. La clave de firma del
+  contexto del copiloto no está en el repo: la plantilla SAM la resuelve desde AWS Secrets Manager.
+  Es una comprobación por patrones, no una auditoría completa.
+- **Datos:** solo registros públicos de PhysioNet (Challenge 2017, ODC-By 1.0) y sintéticos. No hay datos de
+  pacientes propios. Se retiró `docs/demo/JS00001.*` (PhysioNet `ecg-arrhythmia`, CC BY 4.0) porque su
+  encabezado trae edad y sexo y nada lo usaba; sigue en el historial anterior, que no se reescribió.
+- **Identificadores de infraestructura:** el ID de la cuenta AWS aparece en `scripts/deploy.ps1` (ARN del
+  entrenamiento r007) y lo devuelve `/api/health`. No es una credencial. Se ocultó en la documentación.
+- **Metadatos de Git:** los nombres y correos de autoría de los commits son visibles públicamente.
+- **Límites:** las capturas de `docs/audit/` no se revisaron una por una; lo que no está en `origin` no se
+  pudo escanear.
 
 ## Estructura
 

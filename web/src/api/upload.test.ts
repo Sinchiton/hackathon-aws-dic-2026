@@ -6,7 +6,7 @@ const file = (name: string, size = 10) => ({ name, size }) as File
 describe('validación del par de archivos', () => {
   it('exige una cabecera y una señal con extensiones admitidas', () => {
     expect(validateUploadPair([file('registro.csv')])).toContain('Solo se aceptan archivos .hea y .mat.')
-    expect(validateUploadPair([file('registro.hea'), file('otro.hea'), file('registro.mat')])).toContain('Elegí exactamente un archivo .hea.')
+    expect(validateUploadPair([file('registro.hea'), file('otro.hea'), file('registro.mat')])).toContain('Elige exactamente un archivo .hea.')
     expect(validateUploadPair([file('registro.hea'), file('registro.mat')])).toEqual([])
   })
 

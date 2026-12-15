@@ -1,23 +1,16 @@
-import { useEffect, useRef, useState } from 'react'
-import { fetchHealth, normalizeCapabilities, type HealthCapabilities } from './client'
-
-const DISABLED: HealthCapabilities = { chat: false, upload: 'off' }
+import { useEffect, useState } from 'react'
+import { fetchHealth, normalizeCapabilities, type HealthResponse } from './client'
 
 export function useCapabilities() {
-  const [capabilities, setCapabilities] = useState<HealthCapabilities>(DISABLED)
-  const [loading, setLoading] = useState(true)
-  const requested = useRef(false)
+  const [health, setHealth] = useState<HealthResponse>()
 
   useEffect(() => {
-    if (requested.current) return
-    requested.current = true
     const controller = new AbortController()
     void fetchHealth(controller.signal)
-      .then(value => setCapabilities(normalizeCapabilities(value)))
-      .catch(() => setCapabilities(DISABLED))
-      .finally(() => setLoading(false))
+      .then(value => { if (!controller.signal.aborted) setHealth(value) })
+      .catch(() => undefined)
     return () => controller.abort()
   }, [])
 
-  return { capabilities, loading }
+  return { capabilities: normalizeCapabilities(health), healthProvenance: health?.model_provenance }
 }

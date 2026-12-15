@@ -29,10 +29,16 @@ const pairs = [
   ['texto', '--color-muted', '--color-background', 4.5],
   ['texto', '--color-foreground', '--color-surface', 4.5],
   ['texto', '--color-muted', '--color-surface', 4.5],
-  ['UI', '--color-primary', '--color-surface', 3],
-  ['UI', '--color-warning', '--color-surface', 3],
-  ['UI', '--color-error', '--color-surface', 3],
-  ['UI', '--color-information', '--color-surface', 3],
+  ['texto', '--color-muted', '--color-surface-secondary', 4.5],
+  ['texto', '--color-primary', '--color-surface', 4.5],
+  ['texto', '--color-primary-strong', '--color-primary-soft', 4.5],
+  ['texto', '--color-on-primary', '--color-primary', 4.5],
+  ['texto', '--color-warning', '--color-warning-soft', 4.5],
+  ['texto', '--color-warning', '--color-surface', 4.5],
+  ['texto', '--color-error', '--color-surface', 4.5],
+  ['texto', '--color-information', '--color-surface', 4.5],
+  ['UI', '--color-primary', '--color-background', 3],
+  ['UI', '--color-border', '--color-surface', 1.1],
 ]
 
 let failed = false

@@ -14,12 +14,12 @@ mod validation;
 
 pub use abstention::{abstain, AbstainReason, Abstention};
 pub use contribution::Contribution;
-pub use evidence::{Direction, EvidenceItem};
+pub use evidence::{Direction, EvidenceItem, EvidenceScope};
 pub use exam::{Exam, ModalityMetadata};
 pub use locator::Locator;
 pub use observation::{Observation, ObservationValue};
 pub use prediction::{Prediction, ScoreKind};
 pub use quality::Quality;
 pub use recommendation::{Recommendation, RecommendationAction};
-pub use source::Source;
+pub use source::{Source, SourceKind};
 pub use validation::{validate_references, ReferenceValidationError};

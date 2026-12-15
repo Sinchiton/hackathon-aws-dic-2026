@@ -17,3 +17,7 @@
 .model-limits h3 { margin: 0; color: var(--color-foreground); font-size: 0.82rem; }
 .model-limits ul { margin: var(--space-2) 0 0; padding-left: 1.1rem; }
 .model-limits li { margin-top: var(--space-2); font-size: 0.78rem; line-height: 1.45; }
+.model-training { padding-top: var(--space-3); border-top: 1px solid var(--color-border); }
+.model-training strong { color: var(--color-primary-strong); }
+.model-training code { overflow-wrap: anywhere; color: var(--color-foreground); font-family: var(--font-mono); }
+.model-training button { margin-left: var(--space-1); padding: .15rem .4rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: transparent; color: var(--color-information); font-size: .72rem; }

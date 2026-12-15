@@ -79,6 +79,7 @@ async fn dispatch(request: Request, state: Arc<AppState>) -> (Response<Body>, Se
                     chat: state.chat.enabled(),
                     upload: state.upload.mode(),
                 },
+                model_provenance: state.model_provenance.clone(),
             },
         ),
         Route::Case(id) => cases::get_case(&state, id),
