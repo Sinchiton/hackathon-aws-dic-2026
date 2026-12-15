@@ -16,7 +16,7 @@ description: Design, implement and audit VitalGraph's medical research frontend,
 - Preserve Rust-first backend, existing model artifacts, real results and AWS Free plan. Do not introduce a new framework, Python backend, heavy 3D stack or unapproved cloud resource for aesthetics.
 - UI is a research demonstration for public or synthetic data, not a medical device. No PHI or real patient uploads in the public hackathon deployment. Do not hide uncertainty or fabricate findings.
 
-## 2. Design identity
+## 2. Design identity (paleta y tipografía: reemplazadas por §10 Clinical Light)
 - Cinematic, restrained, clinical, precise. Use the supplied reference's dark teal depth, negative space, crisp typography and progressive disclosure, not its literal 3D environment or blocking loader.
 - Palette (initial; validate contrast): canvas #0B111B, shell #0E1822, surface #142131, raised #192B3A, border #304358, primary #78DBC5, review #F0BD75, error #E58A8A, info #8FBFE8, foreground #EEF4FA, muted #AABBCD. Keep teal for interaction, amber for review, neutral for negative model output; never imply a healthy patient.
 - Typography: existing sans or local/system fallback; mono only for values/IDs. Body 14–16px, secondary 12–14px, headings 20–32px, hero fluid 36–56px. No tiny legal disclaimers. Grid spacing 4/8px, radii 8–12px, clear solid buttons. Primary filled, secondary outline, tertiary text; one primary action per region. Show hover, focus, disabled, loading and error.
@@ -65,3 +65,13 @@ Update specs, commit small coherent changes, run existing tests/lint/build, veri
 - **Porcentajes:** solo si el contrato trae `prediction.probability` y no hay abstención ni aviso de integridad.
 - **Rendimiento:** cero llamadas cloud por mover lente, zoom o pestañas; sin Three.js, WebGL, WASM ni dependencias pesadas sin necesidad demostrada.
 
+
+## 10. CP UI-04: Clinical Light (vigente)
+
+- **Paleta única** en `web/src/styles/tokens.css` (sin colores sueltos en CSS/TSX): fondo #F4F7FA, superficie #FFFFFF, secundaria #EEF3F7, borde #D7E1E9, primario #087E78 (fuerte #066B65, suave #E0F3EF, texto sobre primario #FFFFFF), texto #172B3D, atenuado #53677A, aviso #A15B12/#FFF5E6, error #B42318, información #456C9D. Sin marrón ni oscuro. `node web/scripts/contrast.mjs` valida AA.
+- **Tipografía**: una sola pila del sistema (`--font-sans`: Inter si está instalada, si no system-ui/Segoe UI). **No hay archivos de fuente** (CSP `default-src 'self'`, menos peso). `--font-mono` solo para ids y mediciones. Sin serif en el flujo operativo. Cuerpo 14–16 px, secundario 12–14, títulos 20–26, hero 40–56.
+- **AppShell** (`components/AppShell.tsx`, `styles/shell.css`): nav lateral compacta plegable (riel de iconos < 1250 px, barra superior < 600 px), cabecera 56 px con migas y "Nuevo análisis" visible. Cada ruta tiene su propia composición; nada de tarjetas gigantes envolviendo pantallas.
+- **Anti-desborde (criterio duro)**: `box-sizing:border-box`; `min-width:0` en hijos de grid/flex; `minmax(0,1fr)`; `max-inline-size:100%` en svg/canvas/img; `overflow-wrap:anywhere` en URLs/ids/títulos; toolbars con `flex-wrap`; títulos y badges de fuentes en líneas separadas (la meta envuelve). **Prohibido `overflow-x:hidden` para esconder** un desborde; se arregla la causa. Evitar scrolls anidados.
+- **Inspector**: pestañas Hallazgos / Literatura / Copiloto (ARIA + flechas/Home/End). Copiloto con entrada solo si `capabilities.chat`. Detalle técnico (RawScore, enums, ids) secundario y plegado; la explicación determinista no se rotula Bedrock.
+- **Datos**: etiqueta del dataset (`reference_class`) y licencia/atribución son campos distintos; ODC-By se muestra una vez, centralizada.
+- **Verificación obligatoria** antes de mergear UI: `cd web && BASE=http://127.0.0.1:5173 PW_CHROMIUM=<chrome> node e2e/responsive-audit.mjs` (con `vite dev` + API local en :9000; sin build). Cubre 1920×1080, 1536×864, 1366×768, 1024×768, 768×1024, 390×844, 320×700 y zoom 125/150 % emulado, rutas home/intake/processing/error/resultado (5 casos), pestañas, acordeones expandidos y tramos; exige `scrollWidth <= clientWidth + 1`. No se altera el harness para aceptar un defecto. Filtros: `VPS=1920x,390x ONLY=result:case-af-clean-1 SHOTS=<dir>`.

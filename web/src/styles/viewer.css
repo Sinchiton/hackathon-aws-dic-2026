@@ -2,7 +2,11 @@
   padding: var(--space-4);
 }
 .viewer-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
   align-items: center;
+  gap: var(--space-3);
   margin-top: var(--space-4);
   padding-top: var(--space-3);
   border-top: 1px solid var(--color-border);
@@ -42,6 +46,7 @@
 
 .chart-wrap {
   position: relative;
+  max-width: 100%;
   margin-top: var(--space-3);
   overflow: hidden;
   border: 1px solid var(--color-border);
@@ -51,9 +56,10 @@
 
 .chart-wrap svg {
   display: block;
+  max-width: 100%;
   width: 100%;
-  height: auto;
-  min-height: 350px;
+  height: clamp(200px, 32vh, 360px);
+  min-height: 0;
   touch-action: none;
 }
 
@@ -75,6 +81,7 @@
 }
 
 .focus-region-heading span {
+  overflow-wrap: anywhere;
   color: var(--color-muted);
   font-family: var(--font-mono);
   font-size: 0.66rem;
@@ -168,6 +175,8 @@
 }
 
 .cursor-readout {
+  max-width: calc(100% - var(--space-4));
+  overflow-wrap: anywhere;
   position: absolute;
   top: var(--space-3);
   right: var(--space-3);
@@ -235,4 +244,12 @@
     flex-direction: column;
     gap: var(--space-1);
   }
+}
+
+@media (max-width: 420px) {
+  .ecg-viewer { padding: var(--space-3); }
+  .viewer-toolbar { align-items: flex-start; }
+  .viewer-controls, .layer-controls { width: 100%; justify-content: flex-start; }
+  .layer-toggle { padding-inline: 0; }
+  .chart-wrap svg { height: clamp(200px, 32vh, 300px); }
 }

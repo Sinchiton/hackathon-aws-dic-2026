@@ -44,7 +44,7 @@ export function CopilotThread({ data, focus, sectionContext, onLocate, onViewSou
   return <section className="copilot-panel copilot-thread" aria-labelledby="copilot-title">
     <div className="section-heading">
       <div><h2 id="copilot-title">Copiloto</h2><p>Responde solo desde los hechos y fuentes de este análisis.</p></div>
-      <span className="copilot-origin">Amazon Bedrock</span>
+      {enabled && <span className="copilot-origin">Amazon Bedrock</span>}
     </div>
     {!enabled && <p className="copilot-disabled" role="status">El copiloto no está habilitado en este despliegue.</p>}
     {enabled && !data.analysis_token && <p className="copilot-empty">Este análisis no tiene un contexto firmado para el copiloto.</p>}
@@ -64,10 +64,10 @@ export function CopilotThread({ data, focus, sectionContext, onLocate, onViewSou
       <div ref={endOfThread} />
     </div>}
     {state.error && <div className="copilot-error" role="alert"><p>{state.error}</p><button type="button" className="locator-link" onClick={() => retry()}>Reintentar</button></div>}
-    <form className="copilot-form" onSubmit={submit}>
+    {enabled && <form className="copilot-form" onSubmit={submit}>
       <label htmlFor="copilot-question">Tu pregunta</label>
       <textarea id="copilot-question" maxLength={questionLimit} value={question} onChange={event => setQuestion(event.target.value)} onKeyDown={handleKeyDown} placeholder="Escribí una pregunta sobre este análisis" disabled={!canAsk || state.pending} />
       <div className="copilot-form-footer"><span>{question.length}/{questionLimit} · Enter envía · Shift+Enter nueva línea</span><button className="journey-button primary" type="submit" disabled={!canAsk || !question.trim() || state.pending}>Preguntar</button></div>
-    </form>
+    </form>}
   </section>
 }
