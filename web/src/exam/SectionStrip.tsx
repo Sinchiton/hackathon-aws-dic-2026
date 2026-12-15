@@ -6,11 +6,13 @@ const TRACK_START = 4.8
 const TRACK_WIDTH = 93.2
 
 function rhythmLabel(section: EcgSection) {
-  if (section.rhythmClass === 'longer') return 'Más largo'
-  if (section.rhythmClass === 'shorter') return 'Más corto'
-  if (section.rhythmClass === 'typical') return 'Típico'
+  if (section.rhythmClass === 'longer') return 'Más largo que el promedio'
+  if (section.rhythmClass === 'shorter') return 'Más corto que el promedio'
+  if (section.rhythmClass === 'typical') return 'Cercano al promedio'
   return 'Sin medición local'
 }
+
+const rhythmSymbol = (section: EcgSection) => section.rhythmClass === 'longer' ? '▲' : section.rhythmClass === 'shorter' ? '▼' : section.rhythmClass === 'typical' ? '●' : '○'
 
 function formatDuration(seconds: number) {
   return `${seconds.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} s`
@@ -52,14 +54,24 @@ export function SectionStrip({ sections, signalLength, selectedSection, onSelect
     if (nextIndexBounded >= 0) buttonRefs.current[nextIndexBounded]?.focus()
   }
 
+  const activeIndex = sections.findIndex(section => section.id === activeId)
+  const step = (delta: number) => {
+    const next = sections[activeIndex < 0 ? (delta > 0 ? 0 : sections.length - 1) : Math.min(sections.length - 1, Math.max(0, activeIndex + delta))]
+    if (next) select(next)
+  }
   const maximum = Math.max(1, signalLength - 1)
   const active = sections.find(section => section.id === activeId)
   const position = (sample: number) => Math.min(100, Math.max(0, sample / maximum * 100))
   const activeLeft = active ? TRACK_START + position(active.range.start) * TRACK_WIDTH / 100 : 0
   const activeWidth = active ? Math.max(0.4, (position(active.range.end) - position(active.range.start)) * TRACK_WIDTH / 100) : 0
 
-  return <div className="section-strip" aria-label="Secciones temporales del ECG">
+  return <div className={`section-strip${sections.length > 12 ? ' is-dense' : ''}`} aria-label="Secciones temporales del ECG">
     <div className="section-strip-heading"><span>Secciones</span><span>{sections.length} tramos · seleccione para enfocar</span></div>
+    <div className="section-strip-nav">
+      <button type="button" onClick={() => step(-1)} disabled={activeIndex <= 0 && activeIndex !== -1}>← Anterior</button>
+      <p role="status" aria-live="polite">{active ? `${rhythmSymbol(active)} ${sectionTitle(active)} (${activeIndex + 1} de ${sections.length})` : 'Ningún tramo seleccionado'}</p>
+      <button type="button" onClick={() => step(1)} disabled={activeIndex === sections.length - 1}>Siguiente →</button>
+    </div>
     <div className="section-strip-track" role="listbox" aria-label="Tramos de la señal">
       {active && <span className="section-strip-selection" aria-hidden="true" style={{ left: `${activeLeft}%`, width: `${activeWidth}%` }} />}
       {sections.map((section, index) => {
@@ -87,6 +99,11 @@ export function SectionStrip({ sections, signalLength, selectedSection, onSelect
         </button>
       })}
     </div>
-    <div className="section-strip-legend" aria-hidden="true"><span>Típico</span><span>Más largo/corto</span><span>Sin medición</span></div>
+    <ul className="section-strip-legend" aria-label="Leyenda de los tramos">
+      <li><i className="swatch typical" aria-hidden="true" />● Cercano al promedio: dentro de ±1 desviación estándar del intervalo R-R promedio del registro.</li>
+      <li><i className="swatch deviant" aria-hidden="true" />▲▼ Más largo o más corto: se aparta más de 1 desviación estándar del promedio. Es una regla descriptiva, no indica enfermedad.</li>
+      <li><i className="swatch unknown" aria-hidden="true" />○ Sin medición local o sin desviación calculable.</li>
+      <li><i className="swatch selected" aria-hidden="true" />Contorno: tramo seleccionado.</li>
+    </ul>
   </div>
 }
