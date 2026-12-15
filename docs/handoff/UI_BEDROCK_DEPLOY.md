@@ -1,8 +1,8 @@
 # Handoff: rediseño de UI + chat anclado (para quien despliega)
 
-CP UI-04 está en producción con r007 y Nova Lite bajo demanda. La referencia de publicación es el
+CP05 está en producción con r007 y Nova Lite bajo demanda. La referencia de publicación es el
 [registro de despliegues](../audit/DEPLOYS.md) y el [resultado público de salud](https://d3kkbzf1u0jgp3.cloudfront.net/api/health).
-CP05 se valida en una rama separada. Su integración requiere coordinación con Sinchi.
+La web entregada conserva chat v1. El smoke de navegador y la activación en la web del contrato v2 requieren coordinación con Sinchi.
 
 ## Qué cambió
 
@@ -52,5 +52,4 @@ Límites vigentes: chat 1 req/s ráfaga 1, `max_tokens` ≤ 400, timeout 10 s.
   aprovisionada de Lambda, NAT y servidores permanentes. El entrenamiento r007 consta como un job completado.
 
 CloudFront/CSP y el chat v1 se verificaron en la publicación vigente. La [auditoría CP05](../audit/CP05_BACKEND_AUDIT.md)
-registró otra llamada real con contexto firmado de una carga. Para v2, comprobar la secuencia de conversación
-y registrar los resultados una vez coordinado un nuevo deploy.
+registra el sondeo real v1 y la secuencia v2 en loopback. Queda por ejecutar el recorrido de navegador de v2 cuando se integre al frontend.
