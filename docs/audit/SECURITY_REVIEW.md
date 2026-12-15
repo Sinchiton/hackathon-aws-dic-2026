@@ -41,3 +41,15 @@ Estados: `OK` con evidencia · `PEND` (requiere AWS real o red) · `N/A` con mot
    **PEND** confirmar tras el deploy que una petición con `Origin` ajeno no recibe `access-control-allow-origin`.
 3. **Guardrails de Bedrock:** no configurados; riesgo acotado porque no hay entrada libre y la salida se filtra.
 4. **Auditoría de dependencias:** pendiente (ver #19).
+
+## CP05
+
+El sondeo público obtuvo CSP de mismo origen y `frame-ancestors 'none'`, sin acceso CORS para un origen ajeno.
+El rol solo permite `bedrock:InvokeModel` sobre el ARN de Nova Lite regional.
+[Evidencia probada](CP05_BACKEND_AUDIT.md).
+
+En v2 se firma el historial con dominio HMAC separado, se valida su pertenencia al análisis y se descartan citas,
+acciones e IDs ajenos. El texto libre se revisa por cantidades, enlaces y patrones clínicos no permitidos;
+la abstención se explica con una plantilla. Los filtros léxicos tienen límites y no garantizan comprensión
+semántica de cualquier salida. No se agregan Guardrails ni se registran preguntas o tokens.
+[ADR 0004](ADR-0004-conversacion-firmada.md).

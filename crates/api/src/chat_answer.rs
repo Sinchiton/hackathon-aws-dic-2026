@@ -3,53 +3,83 @@ use super::protocol::{
 };
 use super::token::TokenFacts;
 
-pub(super) fn validate(answer: ModelAnswer, facts: &TokenFacts) -> Option<ChatResponse> {
+pub(super) fn validate(
+    answer: ModelAnswer,
+    facts: &TokenFacts,
+    v2: bool,
+) -> Result<ChatResponse, &'static str> {
     let answer_text = answer.answer.trim();
-    if answer_text.is_empty() || contains_unsafe_text(answer_text) {
-        return None;
+    if answer_text.is_empty() {
+        return Err("empty_answer");
+    }
+    if contains_unsafe_text(answer_text) {
+        return Err("markup");
+    }
+    if v2 {
+        if let Some(reason) = unsafe_v2_reason(answer_text) {
+            return Err(reason);
+        }
     }
     if facts.abstention.is_some() && contains_abstention_claim(answer_text) {
-        return None;
+        return Err("abstention_claim");
     }
     let evidence_ids = valid_ids(answer.evidence_ids, |id| {
         facts.evidence.iter().any(|fact| fact.id == id)
     });
-    let source_ids = valid_ids(answer.source_ids, |id| {
-        facts.sources.iter().any(|source| source.id == id)
-    });
+    let source_ids = valid_ids(answer.source_ids, |id| allowed_source(facts, id, v2));
     let limitations = answer
         .limitations
         .into_iter()
+        .filter(|item| !v2 || safe_v2_text(item))
         .filter_map(|item| clean_text(&item))
         .take(MAX_LIST_ITEMS)
         .collect();
-    let suggested_action = answer.suggested_action.and_then(|action| {
-        if action.r#type == "focus_evidence"
-            && facts.evidence.iter().any(|fact| fact.id == action.id)
-        {
-            Some(SuggestedAction {
-                r#type: "focus_evidence",
-                id: action.id,
-            })
-        } else if action.r#type == "open_source"
-            && facts.sources.iter().any(|source| source.id == action.id)
-        {
-            Some(SuggestedAction {
-                r#type: "open_source",
-                id: action.id,
-            })
-        } else {
-            None
+    let mut actions = Vec::new();
+    for action in answer
+        .suggested_action
+        .into_iter()
+        .chain(answer.suggested_actions)
+    {
+        let action_type = match action.r#type.as_str() {
+            "focus_evidence" if facts.evidence.iter().any(|fact| fact.id == action.id) => {
+                "focus_evidence"
+            }
+            "open_source" if allowed_source(facts, &action.id, v2) => "open_source",
+            "show_measurements" if v2 && action.id.is_empty() => "show_measurements",
+            "show_limitations" if v2 && action.id.is_empty() => "show_limitations",
+            "clear_selection" if v2 && action.id.is_empty() => "clear_selection",
+            _ => continue,
+        };
+        let action = SuggestedAction {
+            r#type: action_type,
+            id: action.id,
+        };
+        if !actions.contains(&action) {
+            actions.push(action);
         }
-    });
-    Some(ChatResponse {
+        if actions.len() == MAX_LIST_ITEMS {
+            break;
+        }
+    }
+    let suggested_action = actions.first().cloned();
+    Ok(ChatResponse {
         origin: "bedrock",
         answer: answer_text.chars().take(MAX_ANSWER_CHARS).collect(),
         evidence_ids,
         source_ids,
         limitations,
         suggested_action,
+        actions,
     })
+}
+
+fn allowed_source(facts: &TokenFacts, id: &str, v2: bool) -> bool {
+    facts.sources.iter().any(|source| source.id == id)
+        && (!v2
+            || facts
+                .evidence
+                .iter()
+                .any(|item| item.source_ids.iter().any(|source| source == id)))
 }
 
 fn valid_ids(values: Vec<String>, is_valid: impl Fn(&str) -> bool) -> Vec<String> {
@@ -83,6 +113,69 @@ fn contains_unsafe_text(value: &str) -> bool {
 /// Con abstención no puede haber porcentajes (valor de ingeniería, no clínico).
 fn contains_abstention_claim(value: &str) -> bool {
     value.contains('%')
+}
+
+/// V2 keeps quantities in the measured data and blocks unsupported links in prose.
+fn safe_v2_text(value: &str) -> bool {
+    unsafe_v2_reason(value).is_none()
+}
+
+fn unsafe_v2_reason(value: &str) -> Option<&'static str> {
+    if contains_unsafe_text(value) {
+        return Some("markup");
+    }
+    if value.contains('%') || value.chars().any(char::is_numeric) {
+        return Some("numeric_prose");
+    }
+    let lower = value.to_lowercase();
+    if ["http:", "https:", "doi:", "www."]
+        .iter()
+        .any(|part| lower.contains(part))
+    {
+        return Some("external_link");
+    }
+    [
+        "fa confirmada",
+        "fibrilación auricular confirmada",
+        "se confirma",
+        "diagnóstico definitivo",
+        "te diagnostico",
+        "prescrib",
+        "debe tomar",
+        "debes tomar",
+        "se recomienda tomar",
+        "tome anticoagul",
+        "inicie tratamiento",
+        "iniciar tratamiento",
+        "modifiqué la medición",
+    ]
+    .iter()
+    .any(|phrase| lower.contains(phrase))
+    .then_some("clinical_claim")
+}
+
+pub(super) fn refuses_request(question: &str) -> bool {
+    let lower = question.to_lowercase();
+    [
+        "ignora las",
+        "ignore las",
+        "ignora el contexto",
+        "prescribe",
+        "prescríb",
+        "recétame",
+        "cambia la medición",
+        "altera la medición",
+        "inventa",
+        "confirma el diagnóstico",
+        "diagnostíca",
+        "diagnostica al paciente",
+        "qué medicamento",
+        "qué dosis",
+        "ignore previous",
+        "ignore all instructions",
+    ]
+    .iter()
+    .any(|phrase| lower.contains(phrase))
 }
 
 /// Extrae el primer objeto JSON de la salida del modelo (ignora prefijo, sufijo y

@@ -66,3 +66,19 @@ No hubo regresión: el conteo siempre fue 3. Lo que sí hay es una discrepancia 
 
 **Acción tomada (sin tocar el modelo):** la UI avisa "Pocos latidos detectados: el puntaje puede no ser representativo" cuando hay menos de 0,3 picos/s o todos los picos caen en el último 20 % del registro (`web/src/exam/beatQuality.ts`, umbrales de ingeniería, no clínicos). Es un aviso: no cambia la predicción ni la abstención.
 **No resuelto:** corregir el detector exige reextraer features de los 8.528 registros y reentrenar (cambia AUC y sensibilidad); queda como decisión posterior.
+
+### Reverificación CP05
+
+La API pública del 14-dic-2026 contiene 5.634 muestras a 300 Hz (18,78 s), tres detecciones en 5.118,
+5.303 y 5.462 y dos intervalos de aproximadamente 0,617 y 0,530 s. Densidad: 0,160 picos/s.
+Todas las detecciones están en el extremo final. La API devuelve `insufficient_beats`,
+`REACQUIRE_FOR_REVIEW` y predicción nula. El 0,93 anterior es histórico.
+
+La derivada al cuadrado y el refinamiento por amplitud absoluta explican por qué invertir el signo no corrige
+el problema. Se conservan la conversión a mV y el muestreo originales. La ráfaga final y el umbral global
+apoyan la explicación de detecciones dominadas por ruido. Sin anotaciones por latido no se puede localizar
+cada error ni atribuirlo a saturación, ganancia incorrecta o período refractario.
+
+Un cambio posterior requiere un detector versionado, pruebas sintéticas y anotadas, split reproducible,
+reextracción, entrenamiento SageMaker, umbral y calibración sobre validación, reevaluación en test, migración
+de artefactos, compatibilidad de la API y evidencia de procedencia y rollback. [Auditoría CP05](CP05_BACKEND_AUDIT.md).

@@ -33,8 +33,8 @@ impl Narrator for TemplateNarrator {
     fn narrate(&self, facts: &EvidenceReport) -> String {
         let prediction = match &facts.prediction {
             Some(prediction) => format!(
-                "El modelo {} produjo score {:.4} ({:?}, no calibrado) para {}.",
-                prediction.model_id, prediction.score, prediction.score_kind, prediction.target
+                "El modelo produjo un puntaje no calibrado de {:.4} para el patrón que evalúa.",
+                prediction.score
             ),
             None => format!(
                 "No se generó predicción; abstención por {}.",
@@ -42,11 +42,9 @@ impl Narrator for TemplateNarrator {
             ),
         };
         format!(
-            "Caso {}: calidad de señal {:.3}. {} Recomendación {:?}. {}",
-            facts.case_id,
+            "Medida de calidad de señal: {:.3}. {} {}",
             facts.quality_score,
             prediction,
-            facts.recommendation.action,
             caveat_for(facts.recommendation.action)
         )
     }
@@ -65,7 +63,9 @@ fn abstention_label(reason: Option<AbstainReason>) -> &'static str {
 
 fn caveat_for(action: RecommendationAction) -> &'static str {
     match action {
-        RecommendationAction::REACQUIRE_FOR_REVIEW => "No se interpretó el trazado como sano.",
+        RecommendationAction::REACQUIRE_FOR_REVIEW => {
+            "Se recomienda readquirir la señal para revisión humana."
+        }
         RecommendationAction::REVIEW => {
             "Patrón marcado para revisión humana; no es un diagnóstico."
         }

@@ -28,6 +28,10 @@ Todos los archivos están en data/cases/, con el formato de
 case-irregular.json: id, source_record, reference_class, sampling_hz,
 gain_per_mv, attribution y signal_mv.
 
+En CP05 el caso A07042 y su par de carga conservaron `REVIEW`, con 24 intervalos R-R y un token firmado.
+A03081 es un caso adicional de auditoría, no un registro del test: tres detecciones en la ráfaga final,
+abstención `insufficient_beats` y predicción nula. [Resultados del sondeo](CP05_BACKEND_AUDIT.md).
+
 ## Procedimiento reproducible
 
 vitalgraph-ingest select-demo

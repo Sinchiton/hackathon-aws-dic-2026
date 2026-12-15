@@ -1,7 +1,8 @@
 # Handoff: rediseño de UI + chat anclado (para quien despliega)
 
-Estado del candidato CP UI-04: validación local en `develop`; publicación pendiente de autorización.
-El modelo r007 ya está promovido según [el registro de SageMaker](../audit/SAGEMAKER_PROMOTION.md).
+CP05 está en producción con r007 y Nova Lite bajo demanda. La referencia de publicación es el
+[registro de despliegues](../audit/DEPLOYS.md) y el [resultado público de salud](https://d3kkbzf1u0jgp3.cloudfront.net/api/health).
+La web entregada conserva chat v1. El smoke de navegador y la activación en la web del contrato v2 requieren coordinación con Sinchi.
 
 ## Qué cambió
 
@@ -10,7 +11,7 @@ El modelo r007 ya está promovido según [el registro de SageMaker](../audit/SAG
   ejemplos cargables (`web/public/samples/`), ficha del modelo con procedencia de SageMaker.
 - API: `POST /api/chat` acepta `focus_evidence_id` opcional (validado contra los hechos firmados; 400 `invalid_request` si no existe).
 - El tramo seleccionado viaja como **prefijo de la pregunta** (`[Tramo 7 · RR 0,71 s · ...]`), no como hecho firmado.
-  Es dato no confiable por diseño; el modelo puede repetirlo. Pendiente futuro: `focus_section` firmado en el token.
+  Es dato no confiable por diseño. La semántica del futuro `focus_interval` numérico necesita un acuerdo de interfaz.
 
 ## Antes de desplegar
 
@@ -18,15 +19,16 @@ El modelo r007 ya está promovido según [el registro de SageMaker](../audit/SAG
    y verifica el SHA-256 de los bytes en la clave `model/sagemaker/vitalgraph-fa-r007-20261214-183643/model.json`
    antes de actualizar. Pasa los tres parámetros explícitamente a SAM, conserva el objeto y verifica
    `model_provenance` en `/api/health` antes de sincronizar casos y frontend.
-2. Bedrock está desactivado por defecto. Si se autoriza habilitarlo, usar el ID exacto del foundation model regional
-   en `us-east-2`. La política IAM de la plantilla concede `bedrock:InvokeModel` sobre ese ARN.
-3. Para habilitar el chat, pasar también el ID del secreto de firma existente. Antes del smoke test,
-   comprobar `capabilities.chat`; sin habilitación la UI muestra "copiloto no habilitado".
+2. La configuración vigente usa `amazon.nova-lite-v1:0` en `us-east-2`. El permiso `bedrock:InvokeModel`
+   se limita al ARN de ese modelo. Conservar el límite de salida y el throttling documentados.
+3. La publicación vigente usó un parámetro `NoEcho` para la firma. El script general contempla un ID de
+   Secrets Manager cuando habilita chat. Al preparar el siguiente change set, coordinar cómo se conserva
+   la firma y el modo de chat actual. Comprobar `capabilities.chat` antes del smoke.
 4. CSP de CloudFront es `default-src 'self'`: la web ya no carga fuentes ni woff2 (el chequeo anterior quedó obsoleto).
    Verificar tras el deploy que la consola no muestra errores de CSP y que `web/dist` no contiene woff2.
 5. Auditar overflow contra la URL pública: `BASE=<url> PW_CHROMIUM=<chrome> node web/e2e/responsive-audit.mjs` (esperado 0 fallos).
 
-## Smoke test del chat (si se autoriza su activación)
+## Smoke test del chat vigente
 
 ```powershell
 $b = 'https://d3kkbzf1u0jgp3.cloudfront.net/api'
@@ -49,6 +51,5 @@ Límites vigentes: chat 1 req/s ráfaga 1, `max_tokens` ≤ 400, timeout 10 s.
 - La plantilla de publicación usa Lambda bajo demanda. Carece de endpoint SageMaker, capacidad
   aprovisionada de Lambda, NAT y servidores permanentes. El entrenamiento r007 consta como un job completado.
 
-Quedan para una publicación autorizada las comprobaciones sobre CloudFront/CSP y, si se activa el chat,
-la primera respuesta real y su latencia. Registrar el commit y los resultados del smoke test en
-[`docs/audit/DEPLOYS.md`](../audit/DEPLOYS.md).
+CloudFront/CSP y el chat v1 se verificaron en la publicación vigente. La [auditoría CP05](../audit/CP05_BACKEND_AUDIT.md)
+registra el sondeo real v1 y la secuencia v2 en loopback. Queda por ejecutar el recorrido de navegador de v2 cuando se integre al frontend.

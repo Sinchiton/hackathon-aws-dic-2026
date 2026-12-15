@@ -21,7 +21,7 @@ pub use bedrock::{BedrockNarrator, DEFAULT_MAX_TOKENS};
 pub use case_repository::{ObjectStoreCaseRepository, MAX_CASE_SAMPLES};
 #[cfg(feature = "aws")]
 pub use chat_model::BedrockChatModel;
-pub use chat_model::{ChatModel, ChatModelError, ChatPrompt, FakeChatModel};
+pub use chat_model::{ChatModel, ChatModelError, ChatOutput, ChatPrompt, ChatTurn, FakeChatModel};
 #[cfg(feature = "aws")]
 pub use s3::{S3ObjectStore, DEFAULT_MAX_OBJECT_BYTES};
 

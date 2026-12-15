@@ -82,3 +82,13 @@ Apagar el chat el 17-dic-2026 al finalizar la evaluación, hora de Ecuador, o an
 ante abuso o alerta. Actualizar el mismo stack con `BedrockModelId` vacío y
 comprobar `capabilities.chat=false`. Teardown completo después del 17-dic y del
 anuncio de ganadores.
+
+## Auditoría CP05
+
+El sondeo conservó Free Plan `ACTIVE` con US$139,996121 de crédito visible. Una petición con token de la carga
+A07042 devolvió respuesta de Nova Lite en 1.545 ms extremo a extremo. V1 no expone los tokens usados ni aísla el
+tiempo de Bedrock. El historial firmado de v2 no agrega almacenamiento ni capacidad aprovisionada. Conserva
+400 tokens de salida como máximo. Las cifras del apartado anterior son escenarios, no facturas.
+
+La secuencia v2 final usó cuatro invocaciones Nova Lite bajo demanda, con 3.611 tokens de entrada y 406 de salida. Los intentos de corrección también consumieron tokens. La latencia del manejador local fue de 592 a 1.488 ms. Esta medición no incluye duración o memoria de Lambda en producción. Se conserva el modelo r007 en S3 y siguen aplicando los costes potenciales de almacenamiento de S3, ECR y CloudWatch Logs. Las peticiones, la inferencia, la duración, los logs ingeridos y la transferencia dependen del uso.
+[Evidencia](CP05_BACKEND_AUDIT.md).

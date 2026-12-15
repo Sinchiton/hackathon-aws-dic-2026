@@ -50,3 +50,8 @@ convendría uno más bajo; no se eligió mirando test.
 - Sin ID de paciente: una persona puede estar en train y test (posible fuga). El test oficial del Challenge es privado: estos
   números **no son comparables** con su ranking.
 - Features y umbrales de ingeniería, sin validación clínica. Nada aquí es diagnóstico.
+
+En CP05 se conservó la línea base r007. Los 1.401 registros evaluables de test contienen 70 verdaderos positivos,
+61 falsos negativos, 113 falsos positivos y 1.157 verdaderos negativos (FA contra el resto). Los conteos derivan
+de los totales publicados y excluyen las 306 abstenciones. No se recalculó el test con la compuerta posterior.
+A03081 se usa para comprobar abstención y pertenece al split de entrenamiento reproducido.

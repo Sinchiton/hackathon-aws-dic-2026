@@ -48,7 +48,7 @@ async fn failing_narrator_uses_template_fallback() {
     assert!(value["narrative"]
         .as_str()
         .expect("narrative")
-        .contains("Caso"));
+        .contains("Medida de calidad de señal"));
     assert_eq!(value["narrative_source"], "template");
 }
 
@@ -65,6 +65,6 @@ async fn diagnostic_narrator_output_is_discarded() {
     assert!(value["narrative"]
         .as_str()
         .expect("narrative")
-        .contains("Caso"));
+        .contains("Medida de calidad de señal"));
     assert_eq!(value["narrative_source"], "template");
 }
