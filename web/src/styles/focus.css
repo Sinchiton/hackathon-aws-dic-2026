@@ -63,7 +63,7 @@
 .focus-window-label {
   fill: var(--color-foreground);
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 15px;
   pointer-events: none;
 }
 
