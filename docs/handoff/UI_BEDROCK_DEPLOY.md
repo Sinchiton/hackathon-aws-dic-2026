@@ -1,7 +1,7 @@
 # Handoff: rediseño de UI + chat anclado (para quien despliega)
 
-Estado: todo en `develop` y pusheado (incluye CP UI-04, ver `docs/audit/UI_CP04_REPORT.md`). **No desplegado.** Bedrock real **no se probó**:
-el chat se verificó solo con el cliente falso (27 tests de `vitalgraph-api`) y la UI con la API de producción en solo lectura.
+Estado del candidato CP UI-04: validación local en `develop`; publicación pendiente de autorización.
+El modelo r007 ya está promovido según [el registro de SageMaker](../audit/SAGEMAKER_PROMOTION.md).
 
 ## Qué cambió
 
@@ -14,17 +14,19 @@ el chat se verificó solo con el cliente falso (27 tests de `vitalgraph-api`) y 
 
 ## Antes de desplegar
 
-1. **Mergear primero la rama de procedencia de SageMaker** (`feature/model-sagemaker-provenance`, sin commit en este repo).
-   `/api/health` en producción ya devuelve `model_provenance`; redesplegar `develop` sin ese código lo borraría.
-2. `BedrockModelId` habilitado en `us-east-2` (id exacto o inference profile). `infra/template.yaml` ya concede
-   `bedrock:InvokeModel` solo a ese modelo y solo si el parámetro no está vacío. Pasar por `aws-cost-guard`.
-3. `VITALGRAPH_SIGNING_KEY` (≥ 32 bytes, solo en entorno, nunca en el repo) y `BEDROCK_MODEL_ID` en la Lambda;
-   sin ambos `capabilities.chat` queda `false` y la UI muestra "copiloto no habilitado".
+1. Usar `scripts/deploy.ps1` para actualizar el stack existente. El script comprueba los tres parámetros r007
+   y verifica el SHA-256 de los bytes en la clave `model/sagemaker/vitalgraph-fa-r007-20261214-183643/model.json`
+   antes de actualizar. Pasa los tres parámetros explícitamente a SAM, conserva el objeto y verifica
+   `model_provenance` en `/api/health` antes de sincronizar casos y frontend.
+2. Bedrock está desactivado por defecto. Si se autoriza habilitarlo, usar el ID exacto del foundation model regional
+   en `us-east-2`. La política IAM de la plantilla concede `bedrock:InvokeModel` sobre ese ARN.
+3. Para habilitar el chat, pasar también el ID del secreto de firma existente. Antes del smoke test,
+   comprobar `capabilities.chat`; sin habilitación la UI muestra "copiloto no habilitado".
 4. CSP de CloudFront es `default-src 'self'`: la web ya no carga fuentes ni woff2 (el chequeo anterior quedó obsoleto).
    Verificar tras el deploy que la consola no muestra errores de CSP y que `web/dist` no contiene woff2.
 5. Auditar overflow contra la URL pública: `BASE=<url> PW_CHROMIUM=<chrome> node web/e2e/responsive-audit.mjs` (esperado 0 fallos).
 
-## Smoke test del chat (tras el deploy)
+## Smoke test del chat (si se autoriza su activación)
 
 ```powershell
 $b = 'https://d3kkbzf1u0jgp3.cloudfront.net/api'
@@ -37,7 +39,16 @@ Invoke-RestMethod -Method Post -Uri "$b/chat" -ContentType 'application/json' -B
 Revisar a mano al menos una respuesta con abstención (A03081): no debe dar clase ni porcentaje.
 Límites vigentes: chat 1 req/s ráfaga 1, `max_tokens` ≤ 400, timeout 10 s.
 
-## No verificado
+## Costes del stack previsto
 
-Bedrock real, latencia del chat, aspecto bajo CloudFront, suite `e2e/` de Playwright (usa `pnpm build` y
-`cargo lambda watch`; no se corrió; `fase2.spec.ts` se actualizó sin ejecutar). Las capturas de revisión se tomaron con `vite dev` contra la API pública.
+- Por uso: peticiones y transferencia de CloudFront, peticiones de API Gateway y S3, invocaciones y duración
+  de Lambda, e ingesta de logs. Si se habilita Bedrock, se suma el consumo de tokens del chat.
+- Persistentes: almacenamiento de objetos S3 (incluidas versiones anteriores en el bucket de datos),
+  almacenamiento de logs con retención de tres días y, si se utiliza, el secreto existente de Secrets Manager.
+  Contabilizar también cualquier artefacto de entrenamiento que siga almacenado fuera del stack.
+- La plantilla de publicación usa Lambda bajo demanda. Carece de endpoint SageMaker, capacidad
+  aprovisionada de Lambda, NAT y servidores permanentes. El entrenamiento r007 consta como un job completado.
+
+Quedan para una publicación autorizada las comprobaciones sobre CloudFront/CSP y, si se activa el chat,
+la primera respuesta real y su latencia. Registrar el commit y los resultados del smoke test en
+[`docs/audit/DEPLOYS.md`](../audit/DEPLOYS.md).

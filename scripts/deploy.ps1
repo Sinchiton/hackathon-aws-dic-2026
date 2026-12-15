@@ -1,5 +1,6 @@
 ﻿# Despliegue único después de validar el candidato y aplicar aws-cost-guard.
 # Reutilización: -TemplateFile <candidata con CodeUri al bootstrap> -WebDist <dist validado>.
+# Actualiza un stack existente con r007 ya promovido.
 param(
     [Parameter(Mandatory = $true)][ValidateNotNullOrEmpty()][string]$Profile,
     [Parameter(Mandatory = $true)][ValidateNotNullOrEmpty()][string]$Region,
@@ -9,7 +10,6 @@ param(
     [string]$WebDist,
     [string]$BedrockModelId = '',
     [string]$ChatSigningSecretId = '',
-    [string]$ModelJson = 'artifacts\model.json',
     [string]$CasesDir = 'data\cases',
     [switch]$Yes,
     [switch]$DryRun
@@ -66,6 +66,11 @@ function Invoke-JsonSmoke {
 $repo = Split-Path -Parent $PSScriptRoot
 $sourceTemplate = Join-Path $repo 'infra\template.yaml'
 $awsContext = @('--profile', $Profile, '--region', $Region)
+$r007 = [ordered]@{
+    ArtifactKey = 'model/sagemaker/vitalgraph-fa-r007-20261214-183643/model.json'
+    ArtifactSha256 = '5a084f95325f2d9c034e971bceb63e132e53db43a020ece8bee47490a8ca4b35'
+    TrainingJobArn = 'arn:aws:sagemaker:us-east-2:146164799994:training-job/vitalgraph-fa-r007-20261214-183643'
+}
 $reuseLambda = [bool]$TemplateFile
 $reuseWeb = [bool]$WebDist
 $chatEnabled = [bool]$BedrockModelId
@@ -79,10 +84,8 @@ if ($reuseWeb) { $WebDist = (Resolve-Path -LiteralPath $WebDist).Path }
 
 Push-Location $repo
 try {
-    $modelPath = (Resolve-Path -LiteralPath $ModelJson).Path
     $casePath = (Resolve-Path -LiteralPath $CasesDir).Path
-    if (-not (Test-Path -LiteralPath $modelPath -PathType Leaf) -or
-        -not (Test-Path -LiteralPath $casePath -PathType Container)) { throw 'Modelo o directorio de casos inválidos.' }
+    if (-not (Test-Path -LiteralPath $casePath -PathType Container)) { throw 'Directorio de casos inválido.' }
     foreach ($caseId in 'case-regular', 'case-irregular', 'case-noisy', 'case-af-clean-1', 'case-af-clean-2',
         'case-af-false-negative', 'case-noisy-demo', 'case-normal-1', 'case-normal-2', 'case-other-1') {
         if (-not (Test-Path -LiteralPath (Join-Path $casePath "$caseId.json") -PathType Leaf)) {
@@ -154,6 +157,22 @@ try {
         throw 'El perfil no corresponde a una identidad de trabajo de la cuenta esperada.'
     }
 
+    $stack = (Invoke-Checked 'aws' (@('cloudformation', 'describe-stacks', '--stack-name', $StackName,
+            '--output', 'json') + $awsContext) | Out-String | ConvertFrom-Json).Stacks[0]
+    foreach ($name in $r007.Keys) {
+        $parameter = $stack.Parameters | Where-Object { $_.ParameterKey -ceq $name }
+        if ($parameter.ParameterValue -cne $r007[$name]) { throw "El stack no conserva el parámetro r007 $name." }
+    }
+    $modelBucket = ($stack.Outputs | Where-Object { $_.OutputKey -ceq 'DataBucketName' }).OutputValue
+    if (-not $modelBucket) { throw 'El stack no publicó el bucket de datos del modelo r007.' }
+    $verifiedModel = [IO.Path]::GetTempFileName()
+    try {
+        Invoke-Checked 'aws' (@('s3api', 'get-object', '--bucket', $modelBucket, '--key', $r007.ArtifactKey,
+            '--expected-bucket-owner', $ExpectedAccountId, $verifiedModel) + $awsContext) | Out-Null
+        $actualSha = (Get-FileHash -LiteralPath $verifiedModel -Algorithm SHA256).Hash.ToLowerInvariant()
+        if ($actualSha -cne $r007.ArtifactSha256) { throw 'El SHA-256 del modelo promovido r007 no coincide.' }
+    } finally { Remove-Item -LiteralPath $verifiedModel }
+
     Write-Host "Cuenta verificada. Perfil: $Profile | Región: $Region | Plantilla: $TemplateFile"
     if (-not $Yes -and (Read-Host 'Esto crea recursos en AWS. Escribí "si" para continuar') -cne 'si') {
         throw 'Cancelado por el usuario.'
@@ -165,6 +184,7 @@ try {
     # Omitir el parámetro conservaría el valor previo al revertir el chat.
     $deployArgs += @('--parameter-overrides',
         "BedrockModelId='$BedrockModelId'", "ChatSigningSecretId='$ChatSigningSecretId'")
+    foreach ($name in $r007.Keys) { $deployArgs += "$name=$($r007[$name])" }
     Invoke-Checked 'sam' ($deployArgs + $awsContext)
 
     $outputs = Invoke-Checked 'aws' (@('cloudformation', 'describe-stacks', '--stack-name', $StackName,
@@ -180,7 +200,14 @@ try {
     $bucket = $values.DataBucketName
     $webBucket = $values.WebBucketName
     $dist = $values.DistributionId
-    Invoke-Checked 'aws' (@('s3', 'cp', $modelPath, "s3://$bucket/model/model.json") + $awsContext)
+    if ($bucket -cne $modelBucket) { throw 'El bucket de datos cambió durante la actualización.' }
+    $health = Invoke-Checked 'curl.exe' @('-sSf', '--max-time', '30', "$api/health") | Out-String | ConvertFrom-Json
+    if ($health.status -ne 'ok' -or $health.capabilities.upload -ne 'catalog' -or
+        $health.capabilities.chat -ne $chatEnabled -or $health.model_provenance.provider -cne 'amazon_sagemaker' -or
+        $health.model_provenance.training_job_arn -cne $r007.TrainingJobArn -or
+        $health.model_provenance.artifact_sha256 -cne $r007.ArtifactSha256) {
+        throw 'Capacidades o procedencia r007 inesperadas en /api/health.'
+    }
     Invoke-Checked 'aws' (@('s3', 'sync', $casePath, "s3://$bucket/cases/", '--delete') + $awsContext)
     Invoke-Checked 'aws' (@('s3', 'sync', $WebDist, "s3://$webBucket/", '--delete') + $awsContext)
     Invoke-Checked 'aws' (@('cloudfront', 'create-invalidation', '--distribution-id', $dist, '--paths', '/*') + $awsContext) | Out-Null
@@ -191,9 +218,6 @@ try {
         if (-not ($headers -match "^${name}:")) { throw "Falta la cabecera $name en CloudFront." }
     }
     Assert-HttpStatus ($web -replace '^https://', 'http://') @('301', '302', '307', '308')
-    $health = Invoke-Checked 'curl.exe' @('-sSf', '--max-time', '30', "$api/health") | Out-String | ConvertFrom-Json
-    if ($health.status -ne 'ok' -or $health.capabilities.upload -ne 'catalog' -or
-        $health.capabilities.chat -ne $chatEnabled) { throw 'Capacidades inesperadas en /api/health.' }
     if ($chatEnabled) {
         # La prueba de Converse de la etapa C se ejecuta aparte una sola vez.
         Write-Host "WEB: $web | API: $api"
