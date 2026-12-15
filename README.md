@@ -38,6 +38,11 @@ exigen, AFPDB sustituye el objetivo (no se suma otro modelo).
 - **Qué hace hoy:** elegir uno de 10 casos o subir un par `.hea+.mat` del catálogo público
   ([`web/public/samples/`](web/public/samples/README.md)), ver evidencia localizable en el trazado y, si
   Bedrock está habilitado, preguntarle al copiloto (el servidor firma los hechos; el cliente no aporta cifras).
+- **Frontend (CP05):** lenguaje médico en español sin códigos internos en la vista principal, resultado
+  compacto con abstención explicada por su motivo real, leyenda de tramos basada en las reglas reales del
+  visor, inspector fijo al desplazar y copiloto con hilo que sobrevive al cambio de tramo (límite de 300
+  caracteres: se bloquea el envío, nunca se trunca). Evidencia y limitaciones en
+  [`docs/audit/UI_CP05_REPORT.md`](docs/audit/UI_CP05_REPORT.md).
 - **Demo en línea** [VitalGraph AI](https://d3kkbzf1u0jgp3.cloudfront.net/)
 - **Video (≤ 5 min):** _pendiente_
 
