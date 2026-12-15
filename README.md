@@ -3,11 +3,11 @@
 Proyecto para la **Hackathon AWS desde Cero** de [Código Facilito](https://codigofacilito.com/aws/hackathon)
 y AWS (11 al 14 de diciembre de 2026). **Reto 1: Copilotos inteligentes.**
 
-> **Estado (14-dic-2026):** pipeline completo y probado en local con **datos reales públicos**
-> (PhysioNet/CinC Challenge 2017): compuerta de integridad, carga de pares `.hea+.mat` del catálogo
-> y copiloto con contexto firmado. **Sin verificar contra AWS real:** el deploy, el entrenamiento en
-> SageMaker y Bedrock (ver [`docs/audit/UI_FASE2_REPORT.md`](docs/audit/UI_FASE2_REPORT.md) y
-> [`docs/audit/DEPLOY_CHECKLIST.md`](docs/audit/DEPLOY_CHECKLIST.md)). Sin validación clínica.
+> **Estado (14-dic-2026):** demo desplegada en AWS sobre datos públicos de PhysioNet/CinC Challenge 2017.
+> En producción se verificaron el visor ECG, la carga de pares `.hea+.mat` del catálogo, la abstención por latidos
+> insuficientes y el copiloto con Amazon Nova Lite bajo demanda. La API verifica la procedencia del modelo r007
+> entrenado en SageMaker. Uso de investigación y demostración, sin validación clínica.
+> [Registro de despliegues](docs/audit/DEPLOYS.md) · [Promoción de r007](docs/audit/SAGEMAKER_PROMOTION.md).
 
 ## Resultados reales (no clínicos)
 
@@ -38,7 +38,7 @@ exigen, AFPDB sustituye el objetivo (no se suma otro modelo).
 - **Qué hace hoy:** elegir uno de 10 casos o subir un par `.hea+.mat` del catálogo público
   ([`web/public/samples/`](web/public/samples/README.md)), ver evidencia localizable en el trazado y, si
   Bedrock está habilitado, preguntarle al copiloto (el servidor firma los hechos; el cliente no aporta cifras).
-- **Demo en línea:** _pendiente_
+- **Demo en línea** [VitalGraph AI](https://d3kkbzf1u0jgp3.cloudfront.net/)
 - **Video (≤ 5 min):** _pendiente_
 
 ## Stack
@@ -53,17 +53,15 @@ exigen, AFPDB sustituye el objetivo (no se suma otro modelo).
 
 ## Cómo usamos AWS
 
-_Se completa al cerrar H2–H3: por cada servicio, qué hace y por qué ese servicio._
-
 | Servicio | Rol en la solución |
 | --- | --- |
 | SageMaker + ECR | entrenamiento del modelo (artefacto JSON versionado) |
 | S3 / CloudFront | datos de casos, artefacto y web estática |
 | Lambda + API Gateway | inferencia y evidencia (Rust) |
-| Bedrock | redacta la recomendación desde hechos y fuentes permitidas |
+| Bedrock | Nova Lite responde las preguntas del copiloto con contexto firmado y referencias permitidas. La explicación inicial del ECG se genera con una plantilla. |
 
 Rutas de la API: `GET /api/health`, `GET /api/cases/{id}`, `POST /api/analyze`, `POST /api/chat` ([contrato](docs/design/API_FASE2.md)).
-Diagrama de arquitectura: _pendiente_ (`docs/architecture/`).
+[Diagrama de arquitectura](docs/architecture/ARCHITECTURE.md).
 
 ## Cómo trabajamos
 
