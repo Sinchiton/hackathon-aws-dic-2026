@@ -46,17 +46,26 @@ export function sectionQuestionPrefix(sectionContext?: string) {
   return prefix.length > 120 ? `${prefix.slice(0, 119)}…` : prefix
 }
 
+// Hilo por análisis: sobrevive al cambio de pestaña y de tramo; cada análisis tiene el suyo.
+const threadStore = new Map<string, ThreadState>()
+
+export function restoreThread(analysisId: string): ThreadState {
+  const stored = threadStore.get(analysisId)
+  return stored ? { ...stored, pending: false } : initialThreadState
+}
+
+export function rememberThread(analysisId: string, state: ThreadState) {
+  threadStore.set(analysisId, state)
+}
+
 export function useCopilotThread(data: CaseData, focus?: EvidenceItem, sectionContext?: string) {
-  const [state, dispatch] = useReducer(threadReducer, initialThreadState)
+  const [state, dispatch] = useReducer(threadReducer, data.id, restoreThread)
   const controller = useRef<AbortController>()
   const messageNumber = useRef(0)
   const focusId = focus?.id
   const prefix = sectionQuestionPrefix(sectionContext)
 
-  useEffect(() => {
-    controller.current?.abort()
-    dispatch({ type: 'reset' })
-  }, [data.id])
+  useEffect(() => { rememberThread(data.id, state) }, [data.id, state])
 
   const execute = useCallback(async (question: string, appendUser: boolean): Promise<boolean> => {
     if (!data.analysis_token) return false
