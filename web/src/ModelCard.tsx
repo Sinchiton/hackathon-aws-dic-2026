@@ -1,19 +1,10 @@
-import { useEffect, useState } from 'react'
-import { fetchHealth } from './api/client'
+import { useState } from 'react'
 import type { CaseData, ModelProvenance } from './types'
 
-export function ModelCard({ data, source }: { data: CaseData; source: 'api' | 'fixture' }) {
+export function ModelCard({ data, source, healthProvenance }: { data: CaseData; source: 'api' | 'fixture'; healthProvenance?: ModelProvenance }) {
   const prediction = data.prediction
-  const [healthProvenance, setHealthProvenance] = useState<ModelProvenance>()
   const [expandedHash, setExpandedHash] = useState(false)
-  const caseProvenance = data.model_provenance
-  useEffect(() => {
-    if (source !== 'api' || caseProvenance) return
-    const controller = new AbortController()
-    void fetchHealth(controller.signal).then(health => setHealthProvenance(health.model_provenance)).catch(() => undefined)
-    return () => controller.abort()
-  }, [source, caseProvenance])
-  const provenance = source === 'api' ? caseProvenance ?? healthProvenance : undefined
+  const provenance = source === 'api' ? data.model_provenance ?? healthProvenance : undefined
   const hash = provenance?.artifact_sha256
   const shortHash = hash && !expandedHash ? `${hash.slice(0, 12)}…` : hash
   return <details className="model-card">

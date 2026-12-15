@@ -15,7 +15,7 @@ import type { EvidenceItem } from './types'
 
 export default function App() {
   const flow = useAnalysisFlow()
-  const { capabilities } = useCapabilities()
+  const { capabilities, healthProvenance } = useCapabilities()
   const [selected, setSelected] = useState<EvidenceItem>()
 
   useEffect(() => setSelected(undefined), [flow.caseId])
@@ -36,7 +36,7 @@ export default function App() {
       {flow.state === 'validating' && flow.data && <Validation data={flow.data} onAnalyze={flow.analyzeSelected} onBack={flow.goToNewAnalysis} />}
       {flow.state === 'analyzing' && <Processing caseId={flow.caseId} onCancel={flow.cancelAnalysis} />}
       {flow.state === 'error' && <ErrorState message={flow.errorMessage} showExample={Boolean(flow.caseId)} onRetry={flow.retry} onCases={flow.goToCases} onExample={flow.showExample} />}
-      {flow.state === 'result' && flow.data && <ResultWorkspace data={flow.data} caseId={flow.caseId ?? flow.data.id} source={flow.source} capabilities={capabilities} fallbackReason={flow.fallbackReason} selected={selected} onSelect={setSelected} onChange={flow.selectCase} onRetry={flow.retry} onNewAnalysis={flow.goToNewAnalysis} onCases={flow.goToCases} />}
+      {flow.state === 'result' && flow.data && <ResultWorkspace data={flow.data} caseId={flow.caseId ?? flow.data.id} source={flow.source} capabilities={capabilities} healthProvenance={healthProvenance} fallbackReason={flow.fallbackReason} selected={selected} onSelect={setSelected} onChange={flow.selectCase} onRetry={flow.retry} onNewAnalysis={flow.goToNewAnalysis} onCases={flow.goToCases} />}
       {flow.state !== 'home' && <AppFooter />}
     </div>
   </AppShell>

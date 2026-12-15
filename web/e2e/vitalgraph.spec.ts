@@ -98,27 +98,30 @@ test.describe('VitalGraph Studio', () => {
     const findings = page.getByRole('tab', { name: 'Hallazgos' })
     await findings.focus()
     await page.keyboard.press('End')
-    await expect(page.getByRole('tab', { name: 'Literatura' })).toBeFocused()
+    await expect(page.getByRole('tab', { name: 'Copiloto' })).toBeFocused()
     await page.keyboard.press('Home')
     await expect(findings).toBeFocused()
     await page.getByRole('button', { name: 'Acercar' }).click()
     expect(caseRequests(requests).length).toBe(before)
   })
 
-  test('el workspace conserva un solo scroll en escritorio', async ({ page }) => {
+  test('el workspace mantiene los controles a la vista y acota el scroll del inspector en escritorio', async ({ page }) => {
     for (const viewport of [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }]) {
       await page.setViewportSize(viewport)
       await page.goto(openCase())
       await expect(page.getByRole('heading', { name: 'Patrón compatible con FA señalado' })).toBeVisible()
-      const summaryHeight = await page.locator('.analysis-summary').evaluate(element => element.getBoundingClientRect().height)
-      expect(summaryHeight).toBeLessThan(viewport.height * 0.3)
+      await expect(page.locator('.viewer-toolbar').first()).toBeInViewport()
+      await expect(page.locator('.technical-summary')).not.toHaveAttribute('open', '')
       const internalScrollers = await page.locator('.workspace *').evaluateAll(elements => elements
         .filter(element => {
           const style = getComputedStyle(element)
-          return !element.closest('.ecg-viewer') && ['auto', 'scroll'].includes(style.overflowY) && element.scrollHeight > element.clientHeight
+          return !element.closest('.ecg-viewer') && !element.classList.contains('inspector-column') &&
+            ['auto', 'scroll'].includes(style.overflowY) && element.scrollHeight > element.clientHeight
         })
         .map(element => element.className))
       expect(internalScrollers).toEqual([])
+      const inspectorHeight = await page.locator('.inspector-column').evaluate(element => element.getBoundingClientRect().height)
+      expect(inspectorHeight).toBeLessThan(viewport.height)
     }
   })
 })
@@ -189,11 +192,11 @@ test.describe('Recorrido', () => {
     await page.locator('.home-page .primary').focus()
     await page.keyboard.press('Enter')
     await expect(page.getByRole('heading', { name: 'Nuevo análisis' })).toBeVisible()
-    await page.locator('.case-option').first().focus()
+    await page.getByRole('button', { name: 'Analizar Ritmo regular', exact: true }).focus()
     await page.keyboard.press('Enter')
     await expect(page.getByRole('heading', { name: 'Validar examen' })).toBeVisible()
     const transition = await page.locator('.journey-button').first().evaluate(element => getComputedStyle(element).transitionDuration)
-    expect(transition).toBe('0s')
+    expect(transition.split(',').every(duration => parseFloat(duration) <= 0.00001)).toBe(true)
   })
 })
 

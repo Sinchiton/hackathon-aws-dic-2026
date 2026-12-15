@@ -44,8 +44,9 @@ async function shot(page, name) {
 }
 
 async function openCase(page, id, wait = 1500) {
+  if (page.url() === `${BASE}/#/caso/${id}`) await page.goto(`${BASE}/#/`)
   await page.goto(`${BASE}/#/caso/${id}`)
-  await page.waitForSelector('.analysis-summary, .error-state, [role=alert]', { timeout: 15000 }).catch(() => {})
+  await page.waitForSelector('.analysis-summary', { timeout: 15000 })
   await page.waitForTimeout(wait)
 }
 
@@ -66,16 +67,21 @@ async function scenarios(page, vp) {
   })
   await run('processing', async n => {
     await page.route('**/api/cases/**', async route => { await new Promise(r => setTimeout(r, 2500)); await route.continue() })
-    await page.goto(`${BASE}/#/caso/case-af-clean-1`); await page.waitForTimeout(500)
-    await check(page, n, tag); await shot(page, `${n}-${tag}`)
-    await page.unroute('**/api/cases/**')
+    try {
+      await page.goto(`${BASE}/#/caso/case-af-clean-1`)
+      await page.waitForSelector('#processing-title')
+      await check(page, n, tag); await shot(page, `${n}-${tag}`)
+    } finally { await page.unrouteAll({ behavior: 'wait' }) }
   })
   await run('error', async n => {
+    await page.goto(`${BASE}/#/`)
     await page.route('**/api/cases/**', route => route.abort())
     await page.route('**/api/analyze', route => route.abort())
-    await page.goto(`${BASE}/#/caso/case-af-clean-1`); await page.waitForTimeout(1500)
-    await check(page, n, tag); await shot(page, `${n}-${tag}`)
-    await page.unroute('**/api/cases/**'); await page.unroute('**/api/analyze')
+    try {
+      await page.goto(`${BASE}/#/caso/case-af-clean-1`)
+      await page.waitForSelector('#error-title')
+      await check(page, n, tag); await shot(page, `${n}-${tag}`)
+    } finally { await page.unrouteAll({ behavior: 'wait' }) }
   })
 
   for (const id of CASES) {

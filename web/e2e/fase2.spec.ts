@@ -70,11 +70,18 @@ test.describe('Fase 2 · inspector y cero peticiones locales', () => {
 
   test('mover la lente, hacer zoom y cambiar pestañas no genera requests de API', async ({ page }) => {
     const requests: string[] = []
-    await mockHealth(page, { chat: false })
+    await page.route('**/api/health', route => route.fulfill({ json: {
+      ...health({ chat: false }),
+      model_provenance: { provider: 'amazon_sagemaker', training_job_arn: 'arn:aws:sagemaker:us-east-2:000000000000:training-job/fixture', artifact_sha256: '0'.repeat(64) },
+    } }))
     await mockCase(page)
     page.on('request', request => requests.push(request.url()))
     await page.goto('/#/caso/case-irregular')
     await expect(page.getByRole('heading', { name: /Patrón compatible/ })).toBeVisible()
+    await page.locator('details.model-card summary').click()
+    await expect(page.getByText('Entrenado en Amazon SageMaker')).toBeVisible()
+    await page.locator('details.model-card summary').click()
+    expect(requests.filter(url => url.endsWith('/api/health'))).toHaveLength(1)
     const apiBefore = requests.filter(url => url.includes('/api/')).length
     await page.getByRole('slider', { name: 'Ventana de foco del detalle' }).press('ArrowRight')
     await page.getByRole('button', { name: 'Acercar' }).click()

@@ -5,12 +5,13 @@ import { ExamRenderer } from './exam/ExamRenderer'
 import { Finish } from './journey/Finish'
 import { InspectorTabs } from './InspectorTabs'
 import { ModelCard } from './ModelCard'
-import type { CaseData, EvidenceItem } from './types'
+import type { CaseData, EvidenceItem, ModelProvenance } from './types'
 import type { HealthCapabilities } from './api/client'
 import type { SectionFocus } from './exam/sections'
 
-export function ResultWorkspace({ data, caseId, source, capabilities, fallbackReason, selected, onSelect, onChange, onRetry, onNewAnalysis, onCases }: {
+export function ResultWorkspace({ data, caseId, source, capabilities, healthProvenance, fallbackReason, selected, onSelect, onChange, onRetry, onNewAnalysis, onCases }: {
   data: CaseData; caseId: string; source: 'api' | 'fixture'; capabilities: HealthCapabilities; fallbackReason: string; selected?: EvidenceItem
+  healthProvenance?: ModelProvenance
   onSelect: (item: EvidenceItem | undefined) => void; onChange: (caseId: string) => void; onRetry: () => void; onNewAnalysis: () => void; onCases: () => void
 }) {
   const [section, setSection] = useState<SectionFocus>()
@@ -33,7 +34,7 @@ export function ResultWorkspace({ data, caseId, source, capabilities, fallbackRe
       </div>
       <aside className="inspector-column" aria-label="Inspector de evidencia">
         <InspectorTabs data={data} selected={selected} section={section} capabilities={capabilities} onLocate={locateEvidence} />
-        <ModelCard data={data} source={source} />
+        <ModelCard data={data} source={source} healthProvenance={healthProvenance} />
       </aside>
     </div>
     <Finish onNewAnalysis={onNewAnalysis} onCases={onCases} />
