@@ -1,6 +1,6 @@
 # Promoción del modelo r007 de Amazon SageMaker
 
-- Job completado: `arn:aws:sagemaker:us-east-2:146164799994:training-job/vitalgraph-fa-r007-20261214-183643`.
+- Job completado: `arn:aws:sagemaker:us-east-2:<ID_DE_CUENTA>:training-job/vitalgraph-fa-r007-20261214-183643`.
 - Entrenamiento en Ohio con una instancia `ml.m5.xlarge`, 38 s de entrenamiento y 38 s facturables.
 - PhysioNet/CinC Challenge 2017 r007, DOI `10.13026/d3hm-sf11`, licencia ODC-By 1.0 y semilla 42.
 - Split de 5.116 registros de entrenamiento, 1.705 de validación y 1.707 de test. Los siete casos de demostración permanecieron en test.

@@ -1,6 +1,6 @@
 # Demo JS00001: registro fuera de dominio (ejemplo de rechazo)
 
-Par `JS00001.hea` + `JS00001.mat` de un ECG de 12 derivaciones. **VitalGraph no lo analiza, y eso es lo que
+Par `JS00001.hea` + `JS00001.mat` de un ECG de 12 derivaciones. **Los archivos ya no están en el repositorio** (ver «Retirada»); se descargan de PhysioNet con los comandos de abajo. **VitalGraph no lo analiza, y eso es lo que
 se quiere mostrar**: el sistema rechaza datos fuera de su dominio en vez de inventar un resultado.
 Solo investigación; no es diagnóstico ni evidencia clínica.
 
@@ -18,7 +18,14 @@ curl -L -O https://physionet.org/files/ecg-arrhythmia/1.0.0/WFDBRecords/01/010/J
 curl -L -O https://physionet.org/files/ecg-arrhythmia/1.0.0/WFDBRecords/01/010/JS00001.mat
 ```
 
-## Archivos (byte a byte; `.gitattributes` evita que git cambie los saltos de línea)
+## Retirada del repositorio
+
+Se quitaron `JS00001.hea` y `JS00001.mat` del árbol de trabajo el 14-dic-2026 para no publicar edad ni sexo
+de un registro que ningún flujo de VitalGraph necesita (ningún test ni script los referenciaba). Siguen
+presentes en el historial de Git anterior a ese commit; no se reescribió el historial. Para reproducir el
+ejemplo hay que descargarlos y comprobar los hash de la tabla siguiente.
+
+## Archivos de referencia (byte a byte; `.gitattributes` evita que git cambie los saltos de línea)
 
 | Archivo | Bytes | SHA-256 |
 | --- | ---: | --- |
