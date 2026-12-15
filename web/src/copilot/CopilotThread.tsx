@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 
 import type { CaseData, EvidenceItem } from '../types'
 import { copilotSuggestions } from './copilotSuggestions'
 import { MessageBubble } from './MessageBubble'
-import { sectionQuestionPrefix, useCopilotThread } from './useCopilotThread'
+import { CHAT_QUESTION_LIMIT, sectionQuestionPrefix, useCopilotThread } from './useCopilotThread'
 
 export interface CopilotThreadProps {
   data: CaseData
@@ -19,8 +19,12 @@ export function CopilotThread({ data, focus, sectionContext, onLocate, onViewSou
   const endOfThread = useRef<HTMLDivElement>(null)
   const suggestions = copilotSuggestions(focus, sectionContext)
   const contextPrefix = sectionQuestionPrefix(sectionContext)
-  const questionLimit = Math.max(0, 300 - contextPrefix.length)
+  const questionLimit = Math.max(0, CHAT_QUESTION_LIMIT - contextPrefix.length)
   const canAsk = Boolean(data.analysis_token) && enabled
+  const overLimit = question.trim().length > questionLimit
+  const blockedReason = !data.analysis_token
+    ? 'Puedes escribir tu pregunta, pero el envío requiere un análisis con contexto firmado.'
+    : overLimit ? `La pregunta supera el límite de ${questionLimit} caracteres: acórtala para enviarla.` : ''
 
   useEffect(() => {
     endOfThread.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
@@ -31,7 +35,8 @@ export function CopilotThread({ data, focus, sectionContext, onLocate, onViewSou
     const trimmed = question.trim()
     if (!canAsk || state.pending || !trimmed || trimmed.length > questionLimit) return
     setQuestion('')
-    void ask(trimmed)
+    // El borrador se conserva ante cualquier error: se restaura si el usuario no escribió otra cosa.
+    void ask(trimmed).then(ok => { if (!ok) setQuestion(current => current || trimmed) })
   }
 
   const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -55,7 +60,7 @@ export function CopilotThread({ data, focus, sectionContext, onLocate, onViewSou
       <span>Evidencia en foco</span><strong>{focus.claim}</strong><small>{focus.id}</small>
     </div>}
     {canAsk && state.messages.length === 0 && !state.pending && !state.error && <div className="copilot-suggestions">
-      <p>{focus || sectionContext ? 'Preguntas sobre este tramo:' : 'Podés empezar con una pregunta:'}</p>
+      <p>{focus || sectionContext ? 'Preguntas sobre este tramo:' : 'Puedes empezar con una pregunta:'}</p>
       {suggestions.map(suggestion => <button type="button" key={suggestion} onClick={() => setQuestion(suggestion)}>{suggestion}</button>)}
     </div>}
     {canAsk && (state.messages.length > 0 || state.pending) && <div className="copilot-thread-log" aria-label="Hilo de conversación">
@@ -66,8 +71,9 @@ export function CopilotThread({ data, focus, sectionContext, onLocate, onViewSou
     {state.error && <div className="copilot-error" role="alert"><p>{state.error}</p><button type="button" className="locator-link" onClick={() => retry()}>Reintentar</button></div>}
     {enabled && <form className="copilot-form" onSubmit={submit}>
       <label htmlFor="copilot-question">Tu pregunta</label>
-      <textarea id="copilot-question" maxLength={questionLimit} value={question} onChange={event => setQuestion(event.target.value)} onKeyDown={handleKeyDown} placeholder="Escribí una pregunta sobre este análisis" disabled={!canAsk || state.pending} />
-      <div className="copilot-form-footer"><span>{question.length}/{questionLimit} · Enter envía · Shift+Enter nueva línea</span><button className="journey-button primary" type="submit" disabled={!canAsk || !question.trim() || state.pending}>Preguntar</button></div>
+      <textarea id="copilot-question" value={question} onChange={event => setQuestion(event.target.value)} onKeyDown={handleKeyDown} placeholder="Escribe una pregunta sobre este análisis" aria-describedby="copilot-hint" />
+      <div className="copilot-form-footer"><span id="copilot-hint" className={overLimit ? 'copilot-over-limit' : undefined}>{question.length}/{questionLimit} · Enter envía · Shift+Enter nueva línea</span><button className="journey-button primary" type="submit" disabled={!canAsk || !question.trim() || state.pending || overLimit}>Preguntar</button></div>
+      {blockedReason && <p className="copilot-blocked" role="status">{blockedReason}</p>}
     </form>}
   </section>
 }

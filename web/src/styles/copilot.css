@@ -47,3 +47,10 @@
   .copilot-thread-log { scroll-behavior: auto; }
   .copilot-bubble, .copilot-chips button, .copilot-suggestions button, .copilot-error { transition: none; }
 }
+.copilot-thread { display: flex; flex-direction: column; min-height: 0; }
+.copilot-thread-log { max-height: min(46vh, 28rem); overflow-y: auto; min-height: 0; }
+.copilot-form { position: sticky; bottom: 0; background: var(--color-surface); z-index: 1; margin-top: var(--space-4); }
+.copilot-form-footer { flex-wrap: wrap; }
+.copilot-form-footer button { flex-shrink: 0; }
+.copilot-over-limit { color: var(--color-error, #B42318); }
+.copilot-blocked { margin: var(--space-2) 0 0; color: var(--color-muted); font-size: 0.8rem; }
