@@ -12,8 +12,8 @@ describe('evidence presentation contract', () => {
       'mean_rr_seconds', 'sdnn_seconds', 'rmssd_seconds', 'coefficient_of_variation',
       'pnn50', 'mean_frequency_hz', 'mean_rr_samples',
     ])
-    expect(featureDefinition('mean_rr_seconds')).toMatchObject({ name: 'Intervalo medio entre latidos', unit: 's' })
-    expect(featureDefinition('sdnn_seconds')).toMatchObject({ name: 'Variabilidad de intervalos', unit: 's' })
+    expect(featureDefinition('mean_rr_seconds')).toMatchObject({ name: 'Intervalo R-R promedio', unit: 's' })
+    expect(featureDefinition('sdnn_seconds')).toMatchObject({ name: 'Desviación estándar de los intervalos detectados', unit: 's' })
     expect(featureDefinition('pnn50')).toMatchObject({ unit: 'fracción (0–1)' })
   })
 
